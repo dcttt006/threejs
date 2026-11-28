@@ -1,8 +1,15 @@
-# Makes the three pictures tools/arena_build.py needs for the Johan Cruijff ArenA:
+# Makes the pictures tools/arena_build.py needs for the Johan Cruijff ArenA:
 #   tools/arena/portrait.png    the black and white portrait on the north tower
 #   tools/arena/foundation.png  the yellow Johan Cruyff Foundation disc on the ground
 #   tools/arena/ajax.png        AJAX in seats: one pixel a seat, one row a row of seats
-#   tools/arena/banners.png     the championship banners under the roof: 8 x 4 in one picture
+#   tools/arena/banners.png     the championship banners: 8 x 4 in one picture (no longer hung)
+#   tools/arena/head.png        the Ajax head in white seats in the far side's second
+#                               ring, read seat by seat off the photo of 2023 (below)
+#   tools/arena/xxx.png         the XXX of Amsterdam in a strip of seats
+#   tools/arena/band_E.png .. band_W.png   the red band on the front of the second
+#                               ring, a picture a side with its words as on the photos
+#   tools/arena/boards.png      the red LED boards round the pitch
+#   tools/arena/ground.png      the ground round the stadium from OpenStreetMap
 #   python3 tools/arena_assets.py [photo.jpg]
 #
 # The portrait: "Johan Cruijff (1974)", Rob Mieremet / Anefo, Nationaal Archief,
@@ -165,8 +172,180 @@ def banners():
     sheet.save(os.path.join(OUT, 'banners.png'))
 
 
-portrait()
-foundation()
+# ---------------------------------------------------------------- the Ajax head in the seats
+# read off "AjaxArena2023-1.jpg" (Wikimedia Commons, CC BY-SA 4.0): the
+# upper ring of the far side seen almost square on; the crop round the head,
+# its rows unwarped (each row's pitch grows towards the camera), a seat white
+# where most of its cell is white
+HEAD_URL = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/AjaxArena2023-1.jpg/3840px-AjaxArena2023-1.jpg'
+
+
+def head():
+    import io
+    req = urllib.request.Request(HEAD_URL, headers={'User-Agent': 'stadium-texture-script/1.0'})
+    try:
+        im = Image.open(io.BytesIO(urllib.request.urlopen(req).read())).convert('RGB')
+    except Exception as ex:
+        print('head: no photo', ex)
+        return
+    k = im.width / 2353.0
+    a = np.asarray(im.crop((int(1100 * k), int(436 * k), int(1470 * k), int(756 * k))), 'f') / 255
+    h, w = a.shape[:2]
+    white = ((a.min(2) > 0.55) & (a.max(2) - a.min(2) < 0.18)).astype('f')
+    pitch = lambda y: (16.6 + 0.0125 * y / (k / 1.632)) * (k / 1.632)
+    ys = np.arange(h)
+    rc = np.cumsum(1.0 / pitch(ys)) - 10 * (k / 1.632) / pitch(10 * (k / 1.632))
+    R, C = int(np.ceil(rc[-1])), 40
+    acc = np.zeros((R + 1, C)); cnt = np.zeros((R + 1, C))
+    xc = w / 2 + 4 * (k / 1.632)
+    for y in range(h):
+        r = int(np.floor(rc[y]))
+        if r < 0:
+            continue
+        si = np.floor((np.arange(w) - xc) / pitch(y) + C / 2).astype(int)
+        ok = (si >= 0) & (si < C)
+        np.add.at(acc[r], si[ok], white[y, ok])
+        np.add.at(cnt[r], si[ok], 1)
+    m = (acc / np.maximum(cnt, 1)) > 0.22
+    rows = np.where(m.any(1))[0]; cols = np.where(m.any(0))[0]
+    m = m[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1]
+    Image.fromarray((m * 255).astype(np.uint8)).save(os.path.join(OUT, 'head.png'))
+    for r in m:
+        print(''.join('#' if v else '.' for v in r))
+    print('head.png', m.shape)
+
+
+def xxx():
+    # the three St Andrew's crosses of Amsterdam stacked in a strip 5 seats wide
+    X = ['#...#', '##.##', '.###.', '..#..', '.###.', '##.##', '#...#']
+    rows = []
+    for c in range(3):
+        rows += X + (['.....'] if c < 2 else [])
+    m = np.array([[ch == '#' for ch in r] for r in rows])
+    Image.fromarray((m * 255).astype(np.uint8)).save(os.path.join(OUT, 'xxx.png'))
+
+
+# ---------------------------------------------------------------- the red band on the front of the second ring
+# a picture a side, 40 px a metre over the side's straight and half of each
+# corner; red, the words in white as on the photos of 2017-2023
+BAND_WORDS = {
+    'E': [('WERELDBEKER  1972  1995', 0.12), ('AMSTERDAMSCHE FOOTBALL CLUB AJAX SINDS 18 MAART 1900', 0.5), ('LANDSKAMPIOEN', 0.86)],
+    'S': [('EUROPA CUP II  1987', 0.25), ('AJAX F-SIDE SINDS 1976', 0.72)],
+    'N': [('NEDERLANDSE SUPERCUP', 0.26), ('DE AJAX JEUGD HEEFT DE TOEKOMST', 0.72)],
+    'W': [('EUROPESE SUPERCUP  1973  1995', 0.2), ('AMSTERDAMSCHE FOOTBALL CLUB AJAX', 0.62), ('EUROPA CUP I  1971 1972 1973 1995', 0.9)],
+}
+BAND_LEN = {'E': 118.0, 'W': 118.0, 'N': 80.0, 'S': 80.0}
+
+
+def bands():
+    f = ImageFont.truetype(os.path.join(FONTS, 'Montserrat-ExtraBold.ttf'), 30)
+    for side, words in BAND_WORDS.items():
+        W_, H_ = int(BAND_LEN[side] * 40), 48
+        im = Image.new('RGB', (W_, H_), (196, 18, 32))
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, W_, 2], fill=(150, 10, 22)); d.rectangle([0, H_ - 3, W_, H_], fill=(150, 10, 22))
+        for txt, at in words:
+            d.text((W_ * at, H_ / 2 + 1), txt, font=f, fill=(246, 244, 240), anchor='mm')
+        im.save(os.path.join(OUT, 'band_%s.png' % side))
+
+
+# ---------------------------------------------------------------- the boards round the pitch
+def boards():
+    BPX = 128
+    RED, WHITE, BLACK = (200, 16, 34), (246, 244, 240), (18, 18, 20)
+    big = lambda h: ImageFont.truetype(os.path.join(FONTS, 'BarlowCondensed-ExtraBold.ttf'), int(h))
+    kinds = [('AJAX', RED, WHITE), ('JOHAN CRUIJFF ARENA', BLACK, WHITE), ('AMSTERDAM', RED, WHITE), ('AFC AJAX  1900', WHITE, RED),
+             ('AJAX', RED, WHITE), ('XXX', BLACK, WHITE)]
+    sheet = Image.new('RGB', (BPX * 8 * len(kinds), 115), WHITE)
+    for k, (txt, bg, fg) in enumerate(kinds):
+        w_ = 8 * BPX
+        im = Image.new('RGB', (w_, 115), bg)
+        d = ImageDraw.Draw(im)
+        if txt == 'XXX':
+            for j in range(3):
+                cx = w_ / 2 + (j - 1) * 110
+                d.line([(cx - 34, 20), (cx + 34, 95)], fill=fg, width=22); d.line([(cx + 34, 20), (cx - 34, 95)], fill=fg, width=22)
+        else:
+            fo = big(80)
+            tw = d.textlength(txt, font=fo)
+            if tw > w_ * 0.86:
+                fo = big(80 * w_ * 0.86 / tw)
+            d.text((w_ / 2, 60), txt, font=fo, fill=fg, anchor='mm')
+        d.line([(0, 0), (0, 115)], fill=(10, 10, 12), width=3)
+        sheet.paste(im, (k * w_, 0))
+    sheet.save(os.path.join(OUT, 'boards.png'))
+
+
+# ---------------------------------------------------------------- the ground round the stadium
+# from OpenStreetMap (tools/arena/osm.json, metres with the pitch on the axes:
+# x towards the north end, y towards the main stand; data © OpenStreetMap
+# contributors, ODbL): 640 x 640 m, 2048 px, row 0 at y = +320
+def ground():
+    import json, math
+    G_HALF, G_PX = 320.0, 2048
+    osm = json.load(open(os.path.join(OUT, 'osm.json')))
+    S = G_PX / (2 * G_HALF)
+    T = lambda q: ((q[0] + G_HALF) * S, (G_HALF - q[1]) * S)
+    rng = np.random.default_rng(1996)
+    noise = rng.normal(0, 1, (G_PX // 8, G_PX // 8, 1))
+    base = np.ones((G_PX, G_PX, 3)) * np.array((104, 118, 78))            # Zuidoost: grass and verges between everything
+    base *= 1 + 0.06 * np.kron(noise, np.ones((8, 8, 1)))
+    im = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+    for g in osm['grass'] + osm['park']:
+        d.polygon([T(q) for q in g], fill=(88, 118, 58))
+    for g in osm['parking']:
+        d.polygon([T(q) for q in g], fill=(92, 92, 94))
+    for g in osm['squares']:
+        d.polygon([T(q) for q in g], fill=(118, 104, 96))                  # the boulevard: dark brick
+    for g in osm['water']:
+        d.polygon([T(q) for q in g], fill=(62, 78, 82))
+    for p in osm['pitches']:
+        d.polygon([T(q) for q in p['pts']], fill=(70, 124, 52))
+    ROAD_W = {'trunk': 22, 'primary': 15, 'secondary': 13, 'tertiary': 10, 'residential': 7, 'service': 6, 'unclassified': 7,
+              'footway': 3.0, 'cycleway': 3.0, 'path': 2.4, 'steps': 3.0, 'pedestrian': 6}
+    for r in sorted(osm['roads'], key=lambda r: ROAD_W.get(r['type'], 3)):
+        if (r.get('layer') or '0').startswith('-') or r.get('tunnel'):
+            continue
+        w = ROAD_W.get(r['type'], 3)
+        col = (158, 146, 134) if r['type'] in ('footway', 'path', 'steps', 'pedestrian') else (150, 66, 58) if r['type'] == 'cycleway' else (66, 66, 70)
+        pts = [T(q) for q in r['pts']]
+        d.line(pts, fill=col, width=max(1, int(w * S)), joint='curve')
+        for q in pts:
+            rr = w * S / 2
+            d.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=col)
+    for r in osm['rail']:
+        if r.get('bridge') or (r.get('layer') or '0') not in ('0', None):
+            continue
+        d.line([T(q) for q in r['pts']], fill=(96, 86, 78), width=int(4.5 * S))
+    d.polygon([T(q) for q in osm['ways']['stadium_outer']], fill=(150, 148, 142))      # the deck
+    for b in osm['buildings']:
+        d.polygon([T(q) for q in b['pts']], fill=(70, 68, 66))
+    im = im.filter(ImageFilter.GaussianBlur(0.6))
+    im.save(os.path.join(OUT, 'ground.png'))
+    print('ground.png', im.size)
+
+
+def cruijff_sign():
+    # the red panel under the portrait on the north tower: JOHAN CRUIJFF over ARENA in white
+    im = Image.new('RGB', (512, 320), (200, 16, 34))
+    d = ImageDraw.Draw(im)
+    f1 = ImageFont.truetype(os.path.join(FONTS, 'BarlowCondensed-ExtraBold.ttf'), 92)
+    f2 = ImageFont.truetype(os.path.join(FONTS, 'BarlowCondensed-ExtraBold.ttf'), 150)
+    d.text((256, 92), 'JOHAN CRUIJFF', font=f1, fill=(246, 244, 240), anchor='mm')
+    d.text((256, 215), 'ARENA', font=f2, fill=(246, 244, 240), anchor='mm')
+    im.save(os.path.join(OUT, 'cruijff_sign.png'))
+
+
+cruijff_sign()
+if not os.path.exists(os.path.join(OUT, 'portrait.png')):
+    portrait()
+if not os.path.exists(os.path.join(OUT, 'foundation.png')):
+    foundation()
 ajax()
-banners()
+head()
+xxx()
+bands()
+boards()
+ground()
 print('written to', OUT)

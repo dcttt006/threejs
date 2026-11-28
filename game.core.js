@@ -407,16 +407,16 @@ const STADIUMS = [
         club: 'AFC Ajax',
         city: 'Amsterdam',
         // built from nothing by tools/arena_build.py; ?v=: raise it with every new export
-        file: 'media/models/stadiums/johan_cruijff_arena.glb?v=4',
-        capacity: '56.120',
-        pitch: { x: 0, z: 0.41, w: 72.60, l: 46.20, angle: Math.PI, y: 5.81 },
-        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1 },
-        // the two screens hanging under the championship banners at both ends
-        // of the roof opening: the clock, the score and a badge per team, the
-        // home side with the Ajax logo (img/logo3.png)
+        file: 'media/models/stadiums/johan_cruijff_arena.glb?v=9',
+        capacity: '55.865',
+        // measured with the deck, the railway and the offices of Zuidoost round it (the 'StadiumBackdrop' in the model)
+        pitch: { x: 0.00, z: 0.00, w: 43.31, l: 28.05, angle: Math.PI, y: 3.92 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the two screens hanging at the ends of the roof's opening: the clock,
+        // the score and a badge per team, the home side with the Ajax logo (img/logo3.png)
         screen: 'arena',
         screenLogo: 'img/logo3.png',
-        hangOverPitch: true,          // the screens and banners hang over the pitch: not cut away (dressStadium)
+        hangOverPitch: true,          // the screens hang over the pitch: not cut away (dressStadium)
         view: { lookZ: -12 },
     },
     {
