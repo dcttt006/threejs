@@ -340,11 +340,11 @@ const STADIUMS = [
         name: 'De Kuip',
         club: 'Feyenoord',
         city: 'Rotterdam',
-        // built from nothing by tools/dekuip_build.py; ?v=: raise it with every new export
-        file: 'media/models/stadiums/de_kuip.glb?v=3',
+        // built from nothing by tools/dekuip_build.py (OSM, the photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/de_kuip.glb?v=4',
         capacity: '47.500',
-        pitch: { x: 0, z: 0, w: 77.18, l: 49.12, angle: Math.PI, y: 0.10 },
-        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1 },
+        pitch: { x: 0.00, z: 0.00, w: 43.31, l: 28.05, angle: Math.PI, y: 0.13 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
         // the long red scoreboard, in the band behind both goals; the home logo
         // shows when this file exists (put the official logo there yourself)
         screen: 'kuip',
