@@ -2,7 +2,7 @@
 <!doctype html>
 <html lang="nl">
 <head>
-<meta charset="utf-8">2
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stadion test</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -185,12 +185,14 @@ pick.onchange = () => {
 let model = null, stamp = null, busy = false;
 function current() { return list.find(s => s.id === pick.value); }
 
-function load(reframe) {
+// fresh: fetch past the browser's cache (only when ?watch saw the file change);
+// otherwise the catalog's ?v= decides, so a model already seen loads from the cache
+function load(reframe, fresh) {
     const stadium = current();
     if (!stadium || busy) return;
     busy = true;
     status.className = ''; status.textContent = 'laden…';
-    new THREE.GLTFLoader().load(encodeURI(stadium.file) + (stadium.file.includes('?') ? '&' : '?') + 't=' + Date.now(), (gltf) => {
+    new THREE.GLTFLoader().load(encodeURI(stadium.file) + (fresh ? (stadium.file.includes('?') ? '&' : '?') + 't=' + Date.now() : ''), (gltf) => {
         if (model) scene.remove(model);
         model = gltf.scene;
         // a stadium with its (night) light baked in is shown unlit, as the game draws it
@@ -251,7 +253,7 @@ async function watch() {
         const r = await fetch(encodeURI(stadium.file), { method: 'HEAD', cache: 'no-store' });
         const s = r.headers.get('last-modified') + '|' + r.headers.get('content-length');
         if (stamp === null) stamp = s;
-        else if (s !== stamp) { stamp = s; load(false); }
+        else if (s !== stamp) { stamp = s; load(false, true); }
     } catch (_) { /* server stopped: keep showing what we have */ }
 }
 // only with ?watch in the address: some servers (Live Server) answer every

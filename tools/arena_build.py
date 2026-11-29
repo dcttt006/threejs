@@ -79,7 +79,7 @@ GAIN = 2.0                                   # the game draws the model unlit at
 OSM = json.load(open(os.path.join(ASSETS, 'osm.json')))
 _ring = lambda p: p[:-1] if p[0] == p[-1] else p
 OUTLINE = _ring(OSM['ways']['stadium_outer'])
-XF, YF, RC = 62.0, 43.0, 19.5                # the front of the first ring: behind the goals, along the sides, its corners
+XF, YF, RC = 67.0, 43.0, 19.5                # the front of the first ring: 14.5 m behind the goal lines (the seating plan, 26.png), along the sides, its corners
 N_LONG, N_END, N_CORN = 10, 6, 6             # pieces: a long side, an end, a corner; a stairway every second node:
                                              # sections of 17 m on the sides (the halfway line in one's middle, as on
                                              # the photos: the stairs between A|J and A|X), 15.7 m at the ends
@@ -104,7 +104,7 @@ ROOF_TOP_OPEN = 49.0                         # the roof's top at the opening's e
 OPEN_X, OPEN_Y = 55.0, 37.0
 ARCH_X, ARCH_Y = 56.5, 107.0                 # the arches' line (over the opening's ends) and the half span to their feet
 ARCH_Z0, ARCH_Z1 = 50.0, 69.6                # at the feet's caps, at the top (78 m over the street)
-SCR_W, SCR_H = 14.5, 7.7                     # the two screens (game.screen.js 'arena', drawn 1024 x 541)
+SCR_W, SCR_H = 19.5, 10.3                    # the two screens of 2024, nearly twice the old ones (ajax.nl; game.screen.js 'arena', drawn 1024 x 541)
 DECK_Z, STREET_Z = -0.5, -8.4                # the deck round the stadium, the street under it
 # the sun: a June afternoon in the south-west, 60 degrees up
 SUN_AZ, SUN_EL = math.radians(140.0), math.radians(60.0)     # from the plan's x, towards y
@@ -716,7 +716,7 @@ lines = new_obj('Pitch_Lines', bm, '01_Pitch', [principled('M_Lines', (0.95, 0.9
 NET_N = 16
 net_tile = np.zeros((32 * NET_N, 32 * NET_N, 4), 'f')
 net_tile[..., :3] = 0.92
-_line = ((np.arange(32 * NET_N) % 32) < 3)
+_line = ((np.arange(32 * NET_N) % 32) < 4)
 net_tile[_line, :, 3] = 1.0; net_tile[:, _line, 3] = 1.0
 net_img = D.images.new('ar_net', 32 * NET_N, 32 * NET_N, alpha=True)
 net_img.pixels.foreach_set(net_tile.ravel())
@@ -724,28 +724,32 @@ net_img.filepath_raw = TEX_DIR + '/ar_net.png'; net_img.file_format = 'PNG'; net
 net_mat = alpha_material('M_Net', net_img, 0.8)
 post_mat = principled('M_GoalPost', (0.92, 0.92, 0.92), 0.4)
 GOAL_HW, GOAL_H, POST_R, MESH = 7.32 / 2, 2.44, 0.06, 0.12
+# as on the photos (15, 17, 26): a box net, its roof flat 2 m back from the
+# bar and its back upright, fine white mesh; at the back corners a black pole
+# a little taller than the goal holding it up, a white tube along the foot
+GD = 2.0
 bm = bmesh.new()
 V = lambda x, y, z: Vector((x, y, z))
 for s in (-1, 1):
     gx = s * hx
+    bx = gx + s * GD
     for y in (-GOAL_HW, GOAL_HW):
         tube(bm, V(gx, y, 0), V(gx, y, GOAL_H + POST_R), POST_R, 0, 12)
-        tube(bm, V(gx + s * 1.0, y, GOAL_H), V(gx + s * 2.0, y, 0.03), 0.025, 0)
-        tube(bm, V(gx, y, 0.03), V(gx + s * 2.0, y, 0.03), 0.025, 0)
-        tube(bm, V(gx, y, GOAL_H), V(gx + s * 1.0, y, GOAL_H), 0.025, 0)
+        tube(bm, V(gx, y, 0.03), V(bx, y, 0.03), 0.025, 0)
+        tube(bm, V(bx + s * 0.05, y * 1.02, 0), V(bx + s * 0.05, y * 1.02, GOAL_H + 0.25), 0.045, 2, 8)      # the black poles
+        tube(bm, V(bx + s * 0.05, y * 1.02, GOAL_H + 0.05), V(gx, y, GOAL_H), 0.012, 2, 4)                  # the line to the bar's end
     tube(bm, V(gx, -GOAL_HW - POST_R, GOAL_H), V(gx, GOAL_HW + POST_R, GOAL_H), POST_R, 0, 12)
-    tube(bm, V(gx + s * 2.0, -GOAL_HW, 0.03), V(gx + s * 2.0, GOAL_HW, 0.03), 0.025, 0)
+    tube(bm, V(bx, -GOAL_HW, 0.03), V(bx, GOAL_HW, 0.03), 0.025, 0)
     m = 1.0 / MESH / NET_N
     w2 = 2 * GOAL_HW
-    face(bm, [V(gx, -GOAL_HW, GOAL_H), V(gx + s, -GOAL_HW, GOAL_H), V(gx + s, GOAL_HW, GOAL_H), V(gx, GOAL_HW, GOAL_H)], None, 1,
-         [(0, 0), (m, 0), (m, w2 * m), (0, w2 * m)])
-    slope = math.hypot(1.0, GOAL_H) * m
-    face(bm, [V(gx + s, -GOAL_HW, GOAL_H), V(gx + 2 * s, -GOAL_HW, 0), V(gx + 2 * s, GOAL_HW, 0), V(gx + s, GOAL_HW, GOAL_H)], None, 1,
-         [(0, 0), (slope, 0), (slope, w2 * m), (0, w2 * m)])
+    face(bm, [V(gx, -GOAL_HW, GOAL_H), V(bx, -GOAL_HW, GOAL_H), V(bx, GOAL_HW, GOAL_H), V(gx, GOAL_HW, GOAL_H)], None, 1,
+         [(0, 0), (GD * m, 0), (GD * m, w2 * m), (0, w2 * m)])                                               # the roof
+    face(bm, [V(bx, -GOAL_HW, GOAL_H), V(bx, -GOAL_HW, 0), V(bx, GOAL_HW, 0), V(bx, GOAL_HW, GOAL_H)], None, 1,
+         [(0, 0), (GOAL_H * m, 0), (GOAL_H * m, w2 * m), (0, w2 * m)])                                       # the back
     for y in (-GOAL_HW, GOAL_HW):
-        face(bm, [V(gx, y, 0), V(gx, y, GOAL_H), V(gx + s, y, GOAL_H), V(gx + 2 * s, y, 0)], None, 1,
-             [(0, 0), (0, GOAL_H * m), (m, GOAL_H * m), (2 * m, 0)])
-goals = new_obj('StadiumGoals', bm, '01_Pitch', [post_mat, net_mat])
+        face(bm, [V(gx, y, 0), V(gx, y, GOAL_H), V(bx, y, GOAL_H), V(bx, y, 0)], None, 1,
+             [(0, 0), (0, GOAL_H * m), (GD * m, GOAL_H * m), (GD * m, 0)])                                  # the sides
+goals = new_obj('StadiumGoals', bm, '01_Pitch', [post_mat, net_mat, principled('M_NetPole', (0.02, 0.02, 0.022), 0.5)])
 
 # the two floors the game sees: the pitch (grass, lines, up to the boards)
 # and, under it, the ground inside the stands (the grass up to the boards,
@@ -1016,6 +1020,22 @@ for si, side in enumerate(('E', 'N', 'W', 'S')):
         face(bm, [(p0.x, p0.y, BAND_Z0), (p1.x, p1.y, BAND_Z0), (p1.x, p1.y, BAND_Z1), (p0.x, p0.y, BAND_Z1)], -out, si, [(ua, 0), (ub, 0), (ub, 1), (ua, 1)])
 new_obj('Band', bm, '02_Bowl', [band_mats['E'], band_mats['N'], band_mats['W'], band_mats['S']])
 
+# the F-side (sections 125-129, the south end behind the goal, the seating
+# plan 27.png): its banner along the front of the first ring, from the
+# middle of one corner to the middle of the other (26.png; tools/arena/fside.png)
+FS_D, FS_Z0, FS_Z1 = -0.12, 0.15, 2.75
+bm = bmesh.new()
+cumf = cumlen(FS_D)
+j0, j1 = SIDE_RANGE['cSW'][0] + N_CORN // 2, SIDE_RANGE['cSE'][0] + N_CORN // 2
+s0_, s1_ = cumf[j0], cumf[j1]
+for i in range(j0, j1):
+    p0, p1 = P(i, 0, FS_D), P(i, 1, FS_D)
+    out = (NODES[i][1] + NODES[i + 1][1]).normalized()
+    ua, ub = 1 - (cumf[i] - s0_) / (s1_ - s0_), 1 - (cumf[i + 1] - s0_) / (s1_ - s0_)     # read from the pitch: the path runs right to left
+    face(bm, [(p0.x, p0.y, FS_Z0), (p1.x, p1.y, FS_Z0), (p1.x, p1.y, FS_Z1), (p0.x, p0.y, FS_Z1)], -out, 0, [(ua, 0), (ub, 0), (ub, 1), (ua, 1)])
+    face(bm, [(p0.x, p0.y, FS_Z1), (p1.x, p1.y, FS_Z1), (p1.x, p1.y, FS_Z1 + 0.06), (p0.x, p0.y, FS_Z1 + 0.06)], -out, 1)
+new_obj('FSide_Banner', bm, '02_Bowl', [image_material('M_FSide', load_asset('fside.png'), 0.8), steel_dark])
+
 # the away section: sections 416 and 417 of the second ring, the two middle
 # sections of the north-east corner by gate K (the club's seating plan, where
 # they are left blank; fan guides: 1.500-1.600 places, its own entrance).
@@ -1035,7 +1055,23 @@ for j in AWAY:
             tube(bm, Vector((pa.x, pa.y, z + AW_H)), Vector((pb.x, pb.y, z + AW_H)), 0.035, 0, 5)
             if k % 3 == 0:
                 tube(bm, Vector((pa.x, pa.y, z)), Vector((pa.x, pa.y, z + AW_H)), 0.035, 0, 5)
-new_obj('Away_Frames', bm, '02_Bowl', [galv])
+# along its front over the band: a glass screen in a steel frame, posts every
+# 2.5 m, a top rail, a mid rail (28.png)
+FR_D, FR_Z0, FR_H = BAND_D + 0.25, BAND_Z1 + 0.45, 2.2
+cuma = cumlen(FR_D)
+for j in range(AWAY[0], AWAY[1]):
+    a_, b_ = P(j, 0, FR_D), P(j, 1, FR_D)
+    out = (NODES[j][1] + NODES[j + 1][1]).normalized()
+    face(gl, [(a_.x, a_.y, FR_Z0), (b_.x, b_.y, FR_Z0), (b_.x, b_.y, FR_Z0 + FR_H), (a_.x, a_.y, FR_Z0 + FR_H)], -out, 0, [(0, 0), (1, 0), (1, 1), (0, 1)])
+    for zz in (FR_Z0 + 0.05, FR_Z0 + 1.1, FR_Z0 + FR_H):
+        tube(bm, Vector((a_.x, a_.y, zz)), Vector((b_.x, b_.y, zz)), 0.05, 0, 6, step=4.0)
+    L = (b_ - a_).length
+    for k in range(max(1, int(L / 2.5))):
+        q_ = a_.lerp(b_, k / max(1, int(L / 2.5)))
+        tube(bm, Vector((q_.x, q_.y, FR_Z0)), Vector((q_.x, q_.y, FR_Z0 + FR_H)), 0.06, 0, 6)
+q_ = P(AWAY[1], 0, FR_D)
+tube(bm, Vector((q_.x, q_.y, FR_Z0)), Vector((q_.x, q_.y, FR_Z0 + FR_H)), 0.06, 0, 6)
+new_obj('Away_Frames', bm, '02_Bowl', [steel_grey])
 new_obj('Away_Glass', gl, '02_Bowl', [clear_glass])
 
 # the players' tunnel: a dark mouth in the black wall on the halfway line, its
@@ -1324,8 +1360,8 @@ for sx in (-1, 1):
 new_obj('Arches', bm, '05_Outside', [truss_white, white_paint])
 
 # ================================================================ the banners and the screens
-# the championship banners hang in a row from the edge truss on every side of
-# the opening (the photos 1, 2, 4, 8: red, a white plate or cup, the year;
+# the championship banners hang in a row from the edge truss along both long
+# sides of the opening, none at the ends by the screens (the photos 1, 2, 4, 8: red, a white plate or cup, the year;
 # tools/arena/banners.png, 8 x 4); under the middle of each end's row hangs
 # the screen, the live face towards the pitch, the box black behind
 # (game.screen.js 'arena'). What hangs over the pitch stays in the game
@@ -1335,7 +1371,7 @@ live = principled('M_LiveScreen', (1.0, 1.0, 1.0), 0.4, (0.10, 0.10, 0.16), 2.0)
 SCREEN_FACES, HANG = [], []
 BNW, BNH = 2.5, 5.8
 BN_TOP = EDGE_BOT - 0.15
-SCR_TOP = BN_TOP - BNH - 0.7
+SCR_TOP = EDGE_BOT - 2.0                     # no banners at the ends: the screen just under the edge truss
 SCR_Z = SCR_TOP - SCR_H
 bn_far, bn_near = bmesh.new(), bmesh.new()
 spots = []
@@ -1344,11 +1380,7 @@ for sy in (-1, 1):
     for k in range(n_l):
         x_ = -OPEN_X + 3.0 + 3.3 * (k + 0.5) * (2 * OPEN_X - 6.0) / (3.3 * n_l)
         spots.append((Vector((x_, sy * (OPEN_Y - 0.35), 0)), Vector((sy, 0, 0)), sy > 0))       # looking out at it from the pitch, its left to right
-for sx in (-1, 1):
-    n_e = int((2 * OPEN_Y - 6.0) / 3.3)
-    for k in range(n_e):
-        y_ = -OPEN_Y + 3.0 + 3.3 * (k + 0.5) * (2 * OPEN_Y - 6.0) / (3.3 * n_e)
-        spots.append((Vector((sx * (OPEN_X - 0.35), y_, 0)), Vector((0, -sx, 0)), False))
+# none across the ends, where the screens hang
 for k, (c, tg, near) in enumerate(spots):
     # tg: the banner's left to right as seen from the pitch
     bm = bn_near if near else bn_far
@@ -1369,10 +1401,11 @@ for k, sx in enumerate((1, -1)):
     tn = Vector((-d.y, d.x, 0))
     c = Vector((sx * (OPEN_X - 1.8), 0, 0))
     bm = bmesh.new()
-    box(bm, (c.x + d.x * 0.9, c.y), (tn.x, tn.y), SCR_W / 2 + 0.4, (d.x, d.y), 0.9, SCR_Z - 0.4, SCR_TOP + 0.4, 0)
+    # the screen's own black casing behind it, no rim round the picture (29.png), on hangers from the edge truss
+    box(bm, (c.x + d.x * 0.35, c.y), (tn.x, tn.y), SCR_W / 2, (d.x, d.y), 0.35, SCR_Z, SCR_TOP, 0)
     for s in (-1, 1):
-        p = c + tn * s * (SCR_W / 2 - 1.6) + d * 0.9
-        tube(bm, Vector((p.x, p.y, SCR_TOP + 0.4)), Vector((p.x, p.y, EDGE_BOT)), 0.1, 1, 6)
+        p = c + tn * s * (SCR_W / 2 - 1.6) + d * 0.35
+        tube(bm, Vector((p.x, p.y, SCR_TOP)), Vector((p.x, p.y, EDGE_BOT)), 0.1, 1, 6)
     HANG.append(new_obj('Scoreboard_%d' % k, bm, '04_Roof', [steel_dark, truss_white]))
     fb = bmesh.new()
     c = c - d * 0.12                                               # the face clear of the box's front: no flicker between them
@@ -1863,6 +1896,8 @@ if QUICK:
         'north': ((-50.0, 20.0, 14.0), (80.0, -10.0, 26.0), 70),         # towards the north end and its screen
         'p16': ((0.0, 37.0, 1.6), (0.0, -60.0, 17.0), 66),               # photo 16: the far side from the near touchline
         'p20': ((0.0, 30.0, 1.7), (0.0, 50.0, 4.0), 62),                 # photo 20: the tunnel and the benches
+        'p26': ((-20.0, -48.0, 30.0), (-75.0, 5.0, 6.0), 62),            # photo 26: the F-side from the far side's second ring
+        'p28': ((-10.0, 40.0, 20.0), (90.0, -55.0, 26.0), 40),           # photo 28: the away section and the screen
         'p4': ((-50.0, 33.0, 1.6), (-10.0, -10.0, 40.0), 80),            # photo 4: from the corner flag, up at the roof
         'p8': ((-30.0, 52.0, 6.0), (30.0, -20.0, 30.0), 78),             # photo 8: from the near stand's front rows, up at the roof
         'p25': ((5.0, -20.0, 4.0), (5.0, -60.0, 40.0), 70),              # the user's 25.png: up at the far side's roof

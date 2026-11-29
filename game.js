@@ -333,12 +333,15 @@ function buildGoals() {
     const baseNet = makeNetTexture();
     const st = typeof matchStadium === 'function' ? matchStadium() : null;
     const colours = (st && st.nets) || null;
+    // a stadium can give its nets a finer mesh (netMesh: game units a square)
+    // and the black poles at the back corners (netPoles), as at the ArenA
+    const mesh = (st && st.netMesh) || 0.9;
     // Alleen keeper: your own net is faint, the camera looks through it from behind
     const ownSide = STATE.keeperMode ? (STATE.p1.team === 1 ? -1 : 1) : 0;
     const netPanel = (wUnits, hUnits, colour, faint) => {
         const tex = baseNet.clone();
         tex.needsUpdate = true;
-        tex.repeat.set(wUnits / 0.9, hUnits / 0.9);   // one mesh square ≈ 0.9 units
+        tex.repeat.set(wUnits / mesh, hUnits / mesh);   // one mesh square: 0.9 units, or the stadium's netMesh
         return new THREE.Mesh(
             new THREE.PlaneGeometry(wUnits, hUnits),
             new THREE.MeshBasicMaterial({ map: tex, color: srgb(colour || 0xffffff), transparent: true,
@@ -359,6 +362,14 @@ function buildGoals() {
             post.position.set(x, GOAL_H / 2, zs * GOAL_W / 2);
             scene.add(post);
         });
+        if (st && st.netPoles) {
+            const poleMat = litMat(0x111111);
+            [-1, 1].forEach(zs => {
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, GOAL_H + 0.35, 8), poleMat);
+                pole.position.set(back + side * 0.08, (GOAL_H + 0.35) / 2, zs * (GOAL_W / 2 + 0.1));
+                scene.add(pole);
+            });
+        }
         const bar = new THREE.Mesh(new THREE.CylinderGeometry(R, R, GOAL_W + R * 2, 12), postMat);
         bar.rotation.x = Math.PI / 2;
         bar.position.set(x, GOAL_H, 0);

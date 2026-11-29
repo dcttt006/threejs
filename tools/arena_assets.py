@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'arena')
+ROOT = os.path.dirname(HERE)
 FONTS = os.path.join(HERE, 'fonts')
 PHOTO_URL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Johan_Cruijff_%281974%29.jpg/960px-Johan_Cruijff_%281974%29.jpg'
 os.makedirs(OUT, exist_ok=True)
@@ -337,6 +338,75 @@ def cruijff_sign():
     im.save(os.path.join(OUT, 'cruijff_sign.png'))
 
 
+def fside_banner():
+    # the F-side's banner along the front of its first ring (26.png): black,
+    # a skyline of Amsterdam's gables in dark grey along the bottom, the arms
+    # of Amsterdam (red shield, black pale, three white crosses, the crown,
+    # the golden lions) at both ends, AJAX and F-SIDE in big slanted white
+    # letters, the Ajax crest between them. 78 m x 2.6 m, 80 px a metre
+    W, H = 6240, 208
+    im = Image.new('RGB', (W, H), (14, 14, 16))
+    d = ImageDraw.Draw(im)
+    rng_ = np.random.default_rng(1976)
+    # the skyline: gabled canal houses, roofs stepped, bell and neck gables
+    x = 0
+    while x < W:
+        w_ = int(rng_.integers(46, 90)); h_ = int(rng_.integers(70, 150))
+        col = (44, 44, 48) if rng_.random() < 0.6 else (34, 34, 38)
+        d.rectangle([x, H - h_, x + w_, H], fill=col)
+        kind = rng_.integers(3)
+        if kind == 0:
+            d.polygon([(x, H - h_), (x + w_ / 2, H - h_ - 34), (x + w_, H - h_)], fill=col)
+        elif kind == 1:
+            for k in range(3):
+                d.rectangle([x + k * w_ / 6, H - h_ - k * 10, x + w_ - k * w_ / 6, H - h_], fill=col)
+        else:
+            d.ellipse([x + w_ * 0.25, H - h_ - 26, x + w_ * 0.75, H - h_ + 10], fill=col)
+        for wy in range(H - h_ + 18, H - 20, 30):
+            for wx in range(x + 10, x + w_ - 14, 20):
+                d.rectangle([wx, wy, wx + 8, wy + 14], fill=(22, 22, 25))
+        x += w_ + int(rng_.integers(0, 6))
+    d.rectangle([0, 0, W, 5], fill=(200, 16, 34)); d.rectangle([0, H - 6, W, H], fill=(200, 16, 34))
+
+    def arms(cx):
+        # the arms of Amsterdam: the crown over the shield, a golden lion either side
+        gold, red, blk, wht = (214, 164, 40), (196, 18, 34), (12, 12, 14), (246, 244, 240)
+        top, bot = 46, 176
+        d.polygon([(cx - 44, top), (cx + 44, top), (cx + 44, top + 80), (cx, bot), (cx - 44, top + 80)], fill=red)
+        d.rectangle([cx - 15, top, cx + 15, bot - 18], fill=blk)
+        for k in range(3):
+            cy = top + 20 + k * 34
+            d.line([(cx - 9, cy - 9), (cx + 9, cy + 9)], fill=wht, width=6); d.line([(cx + 9, cy - 9), (cx - 9, cy + 9)], fill=wht, width=6)
+        d.polygon([(cx - 40, top - 4), (cx + 40, top - 4), (cx + 46, top - 26), (cx + 22, top - 14), (cx, top - 36), (cx - 22, top - 14), (cx - 46, top - 26)], fill=gold)
+        for sgn in (-1, 1):
+            bx = cx + sgn * 76
+            d.ellipse([bx - 20, 52, bx + 20, 92], fill=gold)                                  # the head
+            d.polygon([(bx - 26, 88), (bx + 26, 88), (bx + 32, 170), (bx - 32, 170)], fill=gold)   # the body
+            d.polygon([(bx - sgn * 20, 100), (bx - sgn * 56, 70), (bx - sgn * 52, 92), (bx - sgn * 18, 126)], fill=gold)   # the paw on the shield
+            d.polygon([(bx + sgn * 20, 60), (bx + sgn * 40, 30), (bx + sgn * 34, 66)], fill=gold)       # the mane
+            d.rectangle([bx - 30, 170, bx + 34, 180], fill=gold)
+
+    def slanted(txt, cx, size):
+        f = ImageFont.truetype(os.path.join(FONTS, 'BarlowCondensed-ExtraBold.ttf'), size)
+        tw = int(d.textlength(txt, font=f)) + 80
+        layer = Image.new('L', (tw, H), 0)
+        ImageDraw.Draw(layer).text((40, H / 2 + 6), txt, font=f, fill=255, anchor='lm')
+        layer = layer.transform(layer.size, Image.AFFINE, (1, 0.28, -0.28 * H / 2, 0, 1, 0), resample=Image.BICUBIC)
+        edge = layer.filter(ImageFilter.MaxFilter(9))
+        im.paste((14, 14, 16), (int(cx - tw / 2), 0), edge)
+        im.paste((246, 244, 240), (int(cx - tw / 2), 0), layer)
+
+    arms(150)
+    arms(W - 150)
+    slanted('AJAX', W * 0.27, 168)
+    crest = Image.open(os.path.join(ROOT, 'img', 'logo3.png')).convert('RGBA').resize((176, 176), Image.LANCZOS)
+    im.paste(crest, (int(W * 0.42) - 88, 16), crest)
+    slanted('F-SIDE', W * 0.60, 172)
+    im.save(os.path.join(OUT, 'fside.png'))
+    print('fside.png', im.size)
+
+
+fside_banner()
 cruijff_sign()
 if not os.path.exists(os.path.join(OUT, 'portrait.png')):
     portrait()

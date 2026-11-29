@@ -407,7 +407,7 @@ const STADIUMS = [
         club: 'AFC Ajax',
         city: 'Amsterdam',
         // built from nothing by tools/arena_build.py; ?v=: raise it with every new export
-        file: 'media/models/stadiums/johan_cruijff_arena.glb?v=9',
+        file: 'media/models/stadiums/johan_cruijff_arena.glb?v=16',
         capacity: '55.865',
         // measured with the deck, the railway and the offices of Zuidoost round it (the 'StadiumBackdrop' in the model)
         pitch: { x: 0.00, z: 0.00, w: 43.31, l: 28.05, angle: Math.PI, y: 3.92 },
@@ -417,6 +417,7 @@ const STADIUMS = [
         screen: 'arena',
         screenLogo: 'img/logo3.png',
         hangOverPitch: true,          // the screens hang over the pitch: not cut away (dressStadium)
+        netMesh: 0.16, netPoles: true, // box nets with fine white mesh, black poles at the back corners (the photos)
         view: { lookZ: -12 },
     },
     {
