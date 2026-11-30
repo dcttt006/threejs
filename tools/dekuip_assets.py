@@ -130,8 +130,8 @@ def ground():
 
 # a picture a side, as long as the side's straight and half of each corner
 # (dekuip_build.py: the band on the first ring's wall 4.1 m out, the second
-# ring's front 12.6 m out; the corners' radius 6 m + that)
-quarter = lambda d: math.pi / 2 * (6.0 + d)
+# ring's front 12.6 m out; the corners' radius 10 m + that)
+quarter = lambda d: math.pi / 2 * (10.0 + d)
 LOW = {'E': ['NIETS IS STERKER DAN DAT ENE WOORD', 'VIZIER OP DE TOEKOMST, RESPECT VOOR HET VERLEDEN', 'CLUB VAN IEDEREEN, VOOR IEDEREEN'],
        'N': ['HET VELD IN DE KUIP IS HEILIG', 'GERARD MEIJER TRIBUNE', 'STERKER DOOR STRIJD'],
        'W': ['UIT EIGEN KRACHT VOORTGEBRACHT', 'GEEN WOORDEN MAAR DADEN', 'VOOR IEDEREEN BEREIKBAAR, MIDDEN IN DE SAMENLEVING'],
@@ -144,6 +144,25 @@ STRAIGHT = {'E': 112.0, 'W': 112.0, 'N': 74.0, 'S': 74.0}
 for side in 'ENWS':
     band('band_lower_%s.png' % side, LOW[side], STRAIGHT[side] + quarter(4.1))
     band('band_upper_%s.png' % side, UP[side], STRAIGHT[side] + quarter(12.6))
+
+def black_band():
+    # the black band with gold letters on the wall in front of the red rows of
+    # the business stand (the photos from its boxes): 76 m x 0.95 m, 40 px a metre
+    W_, H_ = 3040, 38
+    GOLD = (184, 164, 112)
+    im = Image.new('RGB', (W_, H_), (14, 14, 16))
+    d = ImageDraw.Draw(im)
+    f = font('BarlowCondensed-ExtraBold.ttf', 30)
+    crest = Image.open(os.path.join(os.path.dirname(HERE), 'img', 'feyelogo.png')).convert('RGBA').resize((32, 32), Image.LANCZOS)
+    for txt, at in (('NIETS IS STERKER DAN DAT ENE WOORD', 0.25), ('RESPECT VOOR HET VERLEDEN, VIZIER OP DE TOEKOMST', 0.72)):
+        d.text((W_ * at, H_ / 2 + 1), txt, font=f, fill=GOLD, anchor='mm')
+    for at in (0.03, 0.47, 0.97):
+        im.paste(crest, (int(W_ * at) - 16, 3), crest)
+    im.save(os.path.join(OUT, 'black_band.png'))
+    print('black_band.png', im.size)
+
+
+black_band()
 boards()
 letters()
 ground()

@@ -341,14 +341,14 @@ const STADIUMS = [
         club: 'Feyenoord',
         city: 'Rotterdam',
         // built from nothing by tools/dekuip_build.py (OSM, the photos on Commons); ?v=: raise it with every new export
-        file: 'media/models/stadiums/de_kuip.glb?v=4',
+        file: 'media/models/stadiums/de_kuip.glb?v=8',
         capacity: '47.500',
         pitch: { x: 0.00, z: 0.00, w: 43.31, l: 28.05, angle: Math.PI, y: 0.13 },
         look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
-        // the long red scoreboard, in the band behind both goals; the home logo
-        // shows when this file exists (put the official logo there yourself)
+        // the long red scoreboard, in the band behind both goals: Feyenoord's
+        // crest, the score, Ajax's crest (the photo of Feyenoord - Ajax)
         screen: 'kuip',
-        screenLogo: 'img/feyenoord.png',
+        screenLogo: 'img/feyelogo.png',
         nets: ['#d8141c', '#ffffff'],     // the nets: red on the left, white on the right, at both goals
         view: { lookZ: -12 },
     },

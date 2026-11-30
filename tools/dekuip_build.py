@@ -67,15 +67,15 @@ GAIN = 2.0
 OSM = json.load(open(os.path.join(ASSETS, 'osm.json')))
 _ring = lambda pts: pts[:-1] if pts[0] == pts[-1] else pts
 OUTLINE = _ring(OSM['ways']['stadium_outer'])
-XF, YF, RC = 62.0, 43.0, 6.0                 # the front of the first ring (OSM): behind the goals, along the sides, its corners
-N_LONG, N_END, N_CORN = 20, 12, 4            # pieces; a stairway at every node, red and grey in turn
-FRONT_Z = 0.9
+XF, YF, RC = 62.0, 43.0, 10.0                # the front of the first ring (OSM): behind the goals, along the sides; its corners round (the photo from the air, 17)
+N_LONG, N_END, N_CORN = 20, 12, 6            # pieces; a stairway at every node, red and grey in turn
+FRONT_Z = 1.5                                # the dark wall round the walk at the pitch, a railing on it (photos 8, 16)
 LOW_ROWS = [(0.0, 1.0, FRONT_Z, 'walk')]
-LOW_ROWS += [(1.0 + 0.78 * k, 1.78 + 0.78 * k, 1.25 + 0.30 * k, 'seat') for k in range(4)]      # the old moat's rows
-LB_D, LB_Z0, LB_Z1 = 4.12, 2.15, 3.45                                                          # the wall with the red band
+LOW_ROWS += [(1.0 + 0.78 * k, 1.78 + 0.78 * k, 1.85 + 0.30 * k, 'seat') for k in range(4)]      # the old moat's rows
+LB_D, LB_Z0, LB_Z1 = 4.12, 2.75, 4.0                                                           # the wall with the red band
 LOW_ROWS += [(4.12, 5.0, LB_Z1, 'walk')]
-LOW_ROWS += [(5.0 + 0.8 * k, 5.8 + 0.8 * k, 3.85 + 0.42 * k, 'seat') for k in range(20)]
-LOW_ROWS += [(21.0, 22.2, 12.3, 'walk')]
+LOW_ROWS += [(5.0 + 0.8 * k, 5.8 + 0.8 * k, 4.4 + 0.42 * k, 'seat') for k in range(20)]
+LOW_ROWS += [(21.0, 22.2, 12.8, 'walk')]
 BOX_D = 22.2                                 # the glass boxes at the back of the first ring
 BAND_D, BAND_Z0, BAND_Z1 = 12.6, 13.2, 14.4  # the second ring's front, out over the first
 UP_ROWS = [(13.0 + 0.8 * k, 13.8 + 0.8 * k, 14.9 + 0.56 * k, 'seat') for k in range(26)]
@@ -83,8 +83,8 @@ UP_ROWS += [(33.8, 35.0, 29.4, 'walk')]
 BACK_D, TOP_Z = 35.0, 29.4
 # the heights measured off the photo from the pitch (Commons 47317519532): the
 # extension seen edge-on at 30 m, the grey slope rising high over it
-EXT_D, EXT_Z = 15.0, 29.8                    # the 1994 extension's front edge (OSM's roof opening) and its underside there
-OLD_D, OLD_Z = 29.0, 30.2                    # the old roof's foot: the extension's back, the white tube
+EXT_D, EXT_Z = 15.0, 31.0                    # the roof's front over the second ring (OSM's roof opening) and its underside there
+OLD_D, OLD_Z = 29.0, 32.0                    # where the aluminium slope starts: high enough to show the red exits under it (photos 3, 15)
 RIDGE_D, RIDGE_Z = 38.0, 46.5                # the old roof's ridge
 FAC_D = 42.0                                 # the facade (OSM's outline 43 m out)
 EAVE_D, EAVE_Z = 45.0, 35.0                  # the roof's outer edge over the columns
@@ -718,24 +718,24 @@ band_up = {s: image_material('M_BandUp' + s, load_asset('band_upper_%s.png' % s)
 letters_mat = alpha_material('M_Letters', load_asset('letters.png'), 0.6)
 
 
-def sheet_tex(base, rib, ribs=16):
-    # corrugated sheet: ribs along v (down the slope), u: 4 m
+def sheet_tex(base, rib, ribs=8):
+    # ribbed aluminium sheet: the ribs run down the slope (along v), u: 4 m;
+    # each rib a light crest and a dark trough, as the photos show it in the sun
     w, h = 128, 32
     t = np.ones((h, w, 3), 'f') * np.array(base, 'f')
-    t[:, (np.arange(w) % (w // ribs)) < 2] = rib
-    t *= (1 + 0.04 * vnoise(h, w, 8, 32))[..., None]
+    x = np.arange(w) % (w // ribs)
+    t[:, x < 2] = rib
+    t[:, (x >= 2) & (x < 4)] = np.array(base, 'f') * 1.12
+    t[:, 0] = np.array(rib, 'f') * 0.85
+    t *= (1 + 0.03 * vnoise(h, w, 8, 32))[..., None]
     return t
 
 
 def fascia_tex():
-    # the white fascia under the old roof's foot, a red-white club badge every 6 m (u: 6 m, v: 1.6 m)
-    w, h = 240, 64
-    t = np.ones((h, w, 3), 'f') * 0.78
-    yy, xx = np.mgrid[0:h, 0:w]
-    r = np.hypot(xx - w / 2, yy - h / 2)
-    t[(r < 24) & (r > 17)] = (0.55, 0.03, 0.04)
-    t[r < 12] = (0.55, 0.03, 0.04)
-    t[(r < 12) & (np.abs(yy - h / 2) < 3)] = 0.78
+    # the light panels along the aluminium slope's foot, dark joints every 3 m (u: 6 m, v: 0.6 m)
+    w, h = 240, 24
+    t = np.ones((h, w, 3), 'f') * 0.62
+    t[:, (np.arange(w) % 120) < 3] = 0.12
     return t
 
 
@@ -773,11 +773,30 @@ def ext_img():
     return img
 
 
+def outer_tex():
+    # the roof's outer slope from the street and the air (photos 7, 17): light
+    # clear-looking sheets in frames every 2 m, a diagonal frame across each 4 m bay
+    # (ZJA: "transparent plastic plates on the outer side"): the sky in the
+    # sheets, the dark trusses showing through, light aluminium frames
+    n = 128
+    yy, xx = np.mgrid[0:n, 0:n]
+    t = np.ones((n, n, 3), 'f') * np.array((0.30, 0.34, 0.38), 'f')
+    t *= (1 + 0.10 * (yy / n))[..., None]
+    t[(xx % 64) < 5] = (0.14, 0.15, 0.17)                                    # a truss under the sheets every 2 m
+    t[((xx % 32) < 2) | ((yy % 32) < 2)] = (0.62, 0.63, 0.64)
+    t[(np.abs(xx - yy) < 2) | (np.abs(xx - (n - 1 - yy)) < 2)] = (0.58, 0.59, 0.60)
+    return t
+
+
+outer_mat = image_material('M_RoofOuter', painted('dk_outer', outer_tex()), 0.4)
 roof_sheet = image_material('M_RoofSheet', painted('dk_roof', sheet_tex((0.30, 0.31, 0.32), (0.22, 0.23, 0.24))), 0.5)
 under_sheet = image_material('M_UnderSheet', painted('dk_under', sheet_tex((0.11, 0.10, 0.095), (0.07, 0.065, 0.06))), 0.8)
 fascia = image_material('M_Fascia', painted('dk_fascia', fascia_tex()), 0.6)
 facade = image_material('M_Facade', painted('dk_facade', facade_tex()), 0.7)
 ext_mat = alpha_material('M_Extension', ext_img(), 0.3)
+ext_mat.use_backface_culling = True              # seen from below only
+lid_sheet = image_material('M_RoofLid', painted('dk_lid', sheet_tex((0.30, 0.31, 0.32), (0.22, 0.23, 0.24))), 0.5)
+lid_sheet.use_backface_culling = True            # seen from above only
 
 # ================================================================ the floor round the pitch
 FLOOR_Z = -0.05
@@ -789,6 +808,22 @@ for l, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
     l[uv].uv = c
 floor = new_obj('Floor', bm, '01_Pitch', [principled('M_FloorBase', (0.30, 0.30, 0.29), 0.9)])
 
+
+# Feyenoord's crest on the grass by the main stand's touchline on the halfway
+# line (photo 6), read from the main stand
+fey_img = D.images.load(os.path.join(ROOT, 'img', 'feyelogo.png')); fey_img.pack()
+bm = bmesh.new()
+uvl = bm.loops.layers.uv.new('UVMap')
+LR, LC = 2.2, Vector((0.0, PL / 2 + 2.5, 0.03))
+ring_v = [bm.verts.new(LC + Vector((LR * math.cos(2 * math.pi * k / 48), LR * math.sin(2 * math.pi * k / 48), 0))) for k in range(48)]
+fc = bm.faces.new(ring_v)
+for l in fc.loops:
+    dv = l.vert.co - LC
+    l[uvl].uv = (0.5 - dv.x / (2 * LR), 0.5 - dv.y / (2 * LR))
+fc.normal_update()
+if fc.normal.z < 0:
+    fc.normal_flip()
+new_obj('Crest_Grass', bm, '01_Pitch', [image_material('M_CrestGrass', fey_img, 0.95)])
 
 # ================================================================ the stands
 def is_aisle(i):
@@ -814,8 +849,20 @@ def seat_colour(i, tier, row, p, h):
 
 
 def tunnel_cut(side, tier, d1, p):
-    # the players' tunnel through the main stand's moat rows on the halfway line
+    # the players' tunnel through the main stand's moat rows on the halfway line;
+    # on the business stand's middle the second ring's first rows (see E_MID)
+    if side == 'E' and tier == 'up' and abs(p.x) < E_MID_X and d1 <= E_UP_D + 0.01:
+        return True
     return side == 'W' and tier == 'low' and d1 <= LB_D + 0.01 and abs(p.x) < 2.6
+
+
+# the business stand (east): over its middle the second ring starts further
+# back and higher, and two storeys of glass boxes with bands between them
+# stand open over the first ring's red rows (photo 6; Commons 46647087274)
+E_MID_X = 41.7                               # the middle's half length (the pieces' joints at +-41.6)
+E_UP_D = UP_ROWS[10][1]                      # its first row: the second ring's eleventh
+E_FAC_D = 21.0                               # the boxes' glass, over the first ring's back walk
+e_mid = lambda i: side_of(i) == 'E' and abs(P(i, 0.5, 0).x) < E_MID_X
 
 
 def seat_geo(bm, pa, pb, back, m, q, q1, cush=0.42, top=0.86, fwd=0.40):
@@ -940,10 +987,10 @@ for j in range(NP):
     for pa_, pb_, sgn in ((A_l, B_l, -1), (A_r, B_r, 1)):
         face(bm, [Q(pa_, ex_z0), Q(pb_, TOP_Z), Q(pb_, TOP_Z + 2.4), Q(pa_, ex_z0 + 2.4)], -tg * sgn, 0)
         c_ = pa_ - out * 0.05
-        obox(bm, c_ + Vector((0, 0, ex_z0 + 1.5)), out, tg, UPV, 0.12, 0.14, 1.5, 2)                   # the red posts
+        obox(bm, c_ + Vector((0, 0, ex_z0 + 1.7)), out, tg, UPV, 0.16, 0.22, 1.7, 2)                   # the red posts
     mid = A_l.lerp(A_r, 0.5) - out * 0.1
-    obox(bm, mid + Vector((0, 0, ex_z0 + 3.15)), out, tg, UPV, 0.14, MW + 0.9, 0.16, 2)                # the beam
-    obox(bm, mid + Vector((0, 0, ex_z0 + 3.75)), out, tg, UPV, 0.06, 1.1, 0.42, 2)                     # the board
+    obox(bm, mid + Vector((0, 0, ex_z0 + 3.55)), out, tg, UPV, 0.18, MW + 1.4, 0.22, 2)                # the beam, reaching well past the posts (photo 15)
+    obox(bm, mid + Vector((0, 0, ex_z0 + 4.25)), out, tg, UPV, 0.08, 1.3, 0.5, 2)                      # the board over it
 new_obj('Exits', bm, '02_Bowl', [concrete, portal, red_steel])
 
 # the fronts: the black wall round the pitch (open for the tunnel); the band
@@ -959,16 +1006,100 @@ for i in range(NP):
                 face(bm, [(xa, a_.y, 0.0), (xb, a_.y, 0.0), (xb, a_.y, FRONT_Z), (xa, a_.y, FRONT_Z)], -out, 0)
         continue
     face(bm, [(a_.x, a_.y, 0.0), (b_.x, b_.y, 0.0), (b_.x, b_.y, FRONT_Z), (a_.x, a_.y, FRONT_Z)], -out, 0)
-ring(bm, BOX_D, 12.3, BOX_D, 15.9, 1, want='in', u_len=6.0)
-ring(bm, BOX_D - 0.4, 15.9, BOX_D - 0.4, 16.7, 2, want='in')
-ring(bm, BOX_D - 0.4, 15.9, BOX_D, 15.9, 2, want='down')
-ring(bm, BOX_D, 16.7, BOX_D, 19.9, 1, want='in', u_len=6.0)
-ring(bm, BAND_D, BAND_Z0, BOX_D, 19.95, 0, want='down')                                    # the second ring's underside
-ring(bm, BAND_D, BAND_Z1, UP_ROWS[0][0], BAND_Z1, 3, want='up')
+not_mid = lambda i: not e_mid(i)
+ring(bm, BOX_D, 12.8, BOX_D, 15.9, 1, want='in', u_len=6.0, keep=not_mid)
+ring(bm, BOX_D - 0.4, 15.9, BOX_D - 0.4, 16.7, 2, want='in', keep=not_mid)
+ring(bm, BOX_D - 0.4, 15.9, BOX_D, 15.9, 2, want='down', keep=not_mid)
+ring(bm, BOX_D, 16.7, BOX_D, 19.9, 1, want='in', u_len=6.0, keep=not_mid)
+ring(bm, BAND_D, BAND_Z0, BOX_D, 19.95, 0, want='down', keep=not_mid)                      # the second ring's underside
+ring(bm, BAND_D, BAND_Z1, UP_ROWS[0][0], BAND_Z1, 3, want='up', keep=not_mid)
+# the business stand's middle: the two storeys of boxes over the first ring's
+# back walk, a dark band between them, the band of words on top under the
+# second ring's first row; its two ends closed
+E_TOP = UP_ROWS[11][2]
+ring(bm, E_FAC_D, 12.8, E_FAC_D, 15.7, 1, want='in', u_len=6.0, keep=e_mid)
+ring(bm, E_FAC_D - 0.3, 15.7, E_FAC_D - 0.3, 16.7, 2, want='in', keep=e_mid)
+ring(bm, E_FAC_D - 0.3, 15.7, E_FAC_D, 15.7, 2, want='down', keep=e_mid)
+ring(bm, E_FAC_D, 16.7, E_FAC_D, E_TOP - 1.2, 1, want='in', u_len=6.0, keep=e_mid)
+ring(bm, E_FAC_D - 0.3, E_TOP - 1.2, E_UP_D, E_TOP - 1.2, 3, want='down', keep=e_mid)
+for sx in (-1, 1):
+    x_ = sx * 41.6
+    q = [(x_, -(YF + BAND_D), BAND_Z0), (x_, -(YF + BAND_D), BAND_Z1 + 0.5), (x_, -(YF + E_UP_D), E_TOP), (x_, -(YF + E_UP_D), 12.8),
+         (x_, -(YF + BOX_D), 12.8), (x_, -(YF + BOX_D), 19.95)]
+    face(bm, [q[0], q[1], q[2], q[5]], Vector((-sx, 0, 0)), 3)                     # seen from the open middle
+    face(bm, [q[5], q[2], q[3], q[4]], Vector((-sx, 0, 0)), 3)
 ring(bm, BACK_D, TOP_Z, BACK_D, 34.2, 1, want='in', u_len=6.0, zstep=1.6)                  # the windows over the top rows
 new_obj('Fronts', bm, '02_Bowl', [black_wall, glazing, steel_dark, concrete_light])
 bm = bmesh.new()
 for i in range(NP):
+    a_, b_ = P(i, 0, 0.15), P(i, 1, 0.15)
+    if side_of(i) == 'W' and min(a_.x, b_.x) < 2.6 and max(a_.x, b_.x) > -2.6:
+        continue
+    tube(bm, Vector((a_.x, a_.y, FRONT_Z + 1.0)), Vector((b_.x, b_.y, FRONT_Z + 1.0)), 0.035, 0, 5, step=4.0)
+    L = (b_ - a_).length
+    for k in range(max(1, int(L / 1.2))):
+        q_ = a_.lerp(b_, k / max(1, int(L / 1.2)))
+        tube(bm, Vector((q_.x, q_.y, FRONT_Z)), Vector((q_.x, q_.y, FRONT_Z + 1.0)), 0.02, 0, 3)
+new_obj('Front_Rail', bm, '02_Bowl', [steel_dark])
+
+# the black band with gold letters on the wall before the business stand's red
+# rows (the photos from its boxes, 9 and 14), read from the pitch: its left at +x
+low_seat = [r for r in LOW_ROWS if r[3] == 'seat']
+bb_d, bb_z = low_seat[18][0] - 0.03, low_seat[17][2]
+bm = bmesh.new()
+i0, i1 = SIDE_RANGE['E']
+for i in range(i0, i1):
+    a_, b_ = P(i, 0, bb_d), P(i, 1, bb_d)
+    if max(abs(a_.x), abs(b_.x)) > 38.01:
+        continue
+    face(bm, [(a_.x, a_.y, bb_z), (b_.x, b_.y, bb_z), (b_.x, b_.y, bb_z + 0.95), (a_.x, a_.y, bb_z + 0.95)], Vector((0, 1, 0)), 0,
+         [((38 - a_.x) / 76, 0), ((38 - b_.x) / 76, 0), ((38 - b_.x) / 76, 1), ((38 - a_.x) / 76, 1)])
+new_obj('Black_Band', bm, '02_Bowl', [image_material('M_BlackBand', load_asset('black_band.png'), 0.6)])
+
+# the away section: vak GG in the second ring on the north side (since 2013;
+# stadiongids, the supporters' association), in the middle of the end right
+# over the screen (photo 12): a high glass screen in frames over the band along
+# its front, high glass partitions up its two bounding stairways on a solid
+# parapet (photo 11), and a black net hanging under its front over the first
+# ring, against what is thrown down (photo 10; FSV 2014)
+AWAY = (SIDE_RANGE['N'][0] + 3, SIDE_RANGE['N'][0] + 9)
+bm, gl = bmesh.new(), bmesh.new()
+for j in AWAY:
+    out = NODES[j][1]
+    tg_ = Vector((-out.y, out.x, 0))
+    for k in range(len(UP_ROWS) - 1):
+        d0, d1, z, _ = UP_ROWS[k]
+        for sd in (-AISLE_W / 2, AISLE_W / 2):
+            pa, pb = along(j, sd, d0), along(j, sd, d1)
+            face(bm, [(pa.x, pa.y, z), (pb.x, pb.y, z), (pb.x, pb.y, z + 0.9), (pa.x, pa.y, z + 0.9)], tg_, 1)          # the parapet
+            face(gl, [(pa.x, pa.y, z + 0.9), (pb.x, pb.y, z + 0.9), (pb.x, pb.y, z + 2.6), (pa.x, pa.y, z + 2.6)], tg_, 0,
+                 [(0, 0), (1, 0), (1, 1), (0, 1)])
+            tube(bm, Vector((pa.x, pa.y, z + 2.6)), Vector((pb.x, pb.y, z + 2.6)), 0.04, 0, 5)
+            if k % 2 == 0:
+                tube(bm, Vector((pa.x, pa.y, z + 0.9)), Vector((pa.x, pa.y, z + 2.6)), 0.04, 0, 5)
+net = bmesh.new()
+for j in range(AWAY[0], AWAY[1]):
+    a_, b_ = P(j, 0, BAND_D + 0.2), P(j, 1, BAND_D + 0.2)
+    z0_ = BAND_Z1 + 0.1
+    face(gl, [(a_.x, a_.y, z0_), (b_.x, b_.y, z0_), (b_.x, b_.y, z0_ + 3.0), (a_.x, a_.y, z0_ + 3.0)], -NODES[j][1], 0, [(0, 0), (1, 0), (1, 1), (0, 1)])
+    for zz in (z0_ + 1.1, z0_ + 3.0):
+        tube(bm, Vector((a_.x, a_.y, zz)), Vector((b_.x, b_.y, zz)), 0.06, 0, 5, step=4.0)
+    L = (b_ - a_).length
+    for k in range(max(1, int(L / 2.0)) + 1):
+        q_ = a_.lerp(b_, k / max(1, int(L / 2.0)))
+        tube(bm, Vector((q_.x, q_.y, z0_)), Vector((q_.x, q_.y, z0_ + 3.0)), 0.06, 0, 5)
+    # the net under the front, down over the first ring's back rows
+    c_, e_ = P(j, 0, BAND_D + 0.3), P(j, 1, BAND_D + 0.3)
+    face(net, [(c_.x, c_.y, 8.6), (e_.x, e_.y, 8.6), (e_.x, e_.y, BAND_Z0), (c_.x, c_.y, BAND_Z0)], -NODES[j][1], 0,
+         [(0, 8.6), (L, 8.6), (L, BAND_Z0), (0, BAND_Z0)])
+new_obj('Away_Frames', bm, '02_Bowl', [steel_dark, concrete_light])
+new_obj('Away_Glass', gl, '02_Bowl', [clear_glass])
+new_obj('Away_Net', net, '02_Bowl', [alpha_material('M_AwayNet', mask_rgba('dk_awaynet', 32, 32, (0.02, 0.02, 0.025),
+        lambda y, x: (((x % 8) < 1) | ((y % 8) < 1)) * 0.85 + 0.12), 0.9)])
+bm = bmesh.new()
+for i in range(NP):
+    if e_mid(i):
+        continue
     a_, b_ = P(i, 0, BAND_D + 0.12), P(i, 1, BAND_D + 0.12)
     tube(bm, Vector((a_.x, a_.y, BAND_Z1 + 1.05)), Vector((b_.x, b_.y, BAND_Z1 + 1.05)), 0.035, 0, 6, step=4.0)
     tube(bm, Vector((a_.x, a_.y, BAND_Z1)), Vector((a_.x, a_.y, BAND_Z1 + 1.05)), 0.025, 0, 4)
@@ -996,6 +1127,11 @@ def side_band(name, d, z0, z1, mats):
             ua, ub = 1 - (sa - s_start) / (s_end - s_start), 1 - (sb - s_start) / (s_end - s_start)
             p0, p1 = P(i, 0, d), P(i, 1, d)
             out = (NODES[i][1] + NODES[i + 1][1]).normalized()
+            if name == 'Band_Up' and e_mid(i):
+                p0, p1 = P(i, 0, E_FAC_D - 0.32), P(i, 1, E_FAC_D - 0.32)
+                face(bm, [(p0.x, p0.y, E_TOP - 1.2), (p1.x, p1.y, E_TOP - 1.2), (p1.x, p1.y, E_TOP), (p0.x, p0.y, E_TOP)], -out, si,
+                     [(ua, 0), (ub, 0), (ub, 1), (ua, 1)])
+                continue
             if name == 'Band_Low' and tunnel_cut(side_of(i), 'low', 0.0, (p0 + p1) / 2):
                 continue
             face(bm, [(p0.x, p0.y, z0), (p1.x, p1.y, z0), (p1.x, p1.y, z1), (p0.x, p0.y, z1)], -out, si, [(ua, 0), (ub, 0), (ub, 1), (ua, 1)])
@@ -1070,18 +1206,18 @@ def under_z(d):
     return RIDGE_Z - 4.6 + (EAVE_Z - 0.8 - RIDGE_Z + 4.6) * (d - RIDGE_D) / (EAVE_D - RIDGE_D)
 
 
-top_bm, und_bm, ext_bm = bmesh.new(), bmesh.new(), bmesh.new()
+top_bm, und_bm, ext_bm, lid_bm = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
 cum_r = cumlen(OLD_D)
-TOP_DS = [OLD_D + (RIDGE_D - OLD_D) * k / 6 for k in range(7)] + [RIDGE_D + (EAVE_D - RIDGE_D) * k / 4 for k in range(1, 5)]
+TOP_DS = [OLD_D + (RIDGE_D - OLD_D) * k / 10 for k in range(11)] + [RIDGE_D + (EAVE_D - RIDGE_D) * k / 6 for k in range(1, 7)]
 UND_DS = [OLD_D, BACK_D, RIDGE_D, FAC_D, EAVE_D]
 EXT_DS = [EXT_D + (OLD_D - EXT_D) * k / 4 for k in range(5)]
 for i in range(NP):
-    for s in range(2):
-        u0, u1 = s / 2, (s + 1) / 2
+    for s in range(4):
+        u0, u1 = s / 4, (s + 1) / 4
         ua, ub = (cum_r[i] + (cum_r[i + 1] - cum_r[i]) * u0) / 4.0, (cum_r[i] + (cum_r[i + 1] - cum_r[i]) * u1) / 4.0
         for da, db in zip(TOP_DS, TOP_DS[1:]):
             pa0, pa1, pb0, pb1 = P(i, u0, da), P(i, u1, da), P(i, u0, db), P(i, u1, db)
-            face(top_bm, [(pa0.x, pa0.y, top_z(da)), (pa1.x, pa1.y, top_z(da)), (pb1.x, pb1.y, top_z(db)), (pb0.x, pb0.y, top_z(db))], UPV, 0,
+            face(top_bm, [(pa0.x, pa0.y, top_z(da)), (pa1.x, pa1.y, top_z(da)), (pb1.x, pb1.y, top_z(db)), (pb0.x, pb0.y, top_z(db))], UPV, 0 if db <= RIDGE_D + 0.01 else 1,
                  [(ua, da / 4.0), (ub, da / 4.0), (ub, db / 4.0), (ua, db / 4.0)])
         for da, db in zip(UND_DS, UND_DS[1:]):
             pa0, pa1, pb0, pb1 = P(i, u0, da), P(i, u1, da), P(i, u0, db), P(i, u1, db)
@@ -1090,14 +1226,20 @@ for i in range(NP):
         for da, db in zip(EXT_DS, EXT_DS[1:]):
             pa0, pa1, pb0, pb1 = P(i, u0, da), P(i, u1, da), P(i, u0, db), P(i, u1, db)
             q = [(pa0.x, pa0.y, ext_z(da) + EXT_DEPTH), (pa1.x, pa1.y, ext_z(da) + EXT_DEPTH), (pb1.x, pb1.y, ext_z(db) + EXT_DEPTH), (pb0.x, pb0.y, ext_z(db) + EXT_DEPTH)]
-            face(ext_bm, q, UPV, 0, [(x / 6.0, y / 6.0) for x, y, _ in q])
+            face(ext_bm, q, -UPV, 0, [(x / 6.0, y / 6.0) for x, y, _ in q])                      # seen from below: clear
+            face(lid_bm, [(x, y, z + 0.06) for x, y, z in q], UPV, 0, [(ua, da / 4.0), (ub, da / 4.0), (ub, db / 4.0), (ua, db / 4.0)])   # from above: grey sheet (4, 17)
     # the eave's edge and the extension's front edge
     e0, e1 = P(i, 0, EAVE_D), P(i, 1, EAVE_D)
     out = (NODES[i][1] + NODES[i + 1][1]).normalized()
     face(top_bm, [(e0.x, e0.y, under_z(EAVE_D)), (e1.x, e1.y, under_z(EAVE_D)), (e1.x, e1.y, top_z(EAVE_D)), (e0.x, e0.y, top_z(EAVE_D))], out, 0)
-new_obj('Roof_Top', top_bm, '04_Roof', [roof_sheet])
-new_obj('Roof_Under', und_bm, '04_Roof', [under_sheet])
+for bm_ in (top_bm, und_bm, lid_bm):
+    bmesh.ops.remove_doubles(bm_, verts=bm_.verts, dist=0.01)                   # shared corners: the shell shades smooth
+for o_ in (new_obj('Roof_Top', top_bm, '04_Roof', [roof_sheet, outer_mat]), new_obj('Roof_Under', und_bm, '04_Roof', [under_sheet])):
+    o_.data.polygons.foreach_set('use_smooth', [True] * len(o_.data.polygons))      # one smooth shell
 new_obj('Roof_Extension', ext_bm, '04_Roof', [ext_mat])
+ROOF_LID = new_obj('RoofLid', lid_bm, '04_Roof', [lid_sheet])
+ROOF_LID.data.polygons.foreach_set('use_smooth', [True] * len(ROOF_LID.data.polygons))
+ROOF_LID.visible_shadow = False                  # the lid only shows from above: the light still comes in through the extension
 
 # the extension's front: a dark fascia, a white gutter tube; the white fascia
 # with the badges under the old roof's foot, the white tube along it; the
@@ -1111,7 +1253,7 @@ for i in range(NP):
     tube(bm, Vector((a_.x, a_.y, EXT_Z + EXT_DEPTH + 0.15)), Vector((b_.x, b_.y, EXT_Z + EXT_DEPTH + 0.15)), 0.22, 1, 8, step=6.0)
     c_, d_ = P(i, 0, OLD_D), P(i, 1, OLD_D)
     L = cum_r[i + 1] - cum_r[i]
-    face(bm, [(c_.x, c_.y, OLD_Z - 1.6), (d_.x, d_.y, OLD_Z - 1.6), (d_.x, d_.y, OLD_Z), (c_.x, c_.y, OLD_Z)], -out, 2,
+    face(bm, [(c_.x, c_.y, OLD_Z - 0.6), (d_.x, d_.y, OLD_Z - 0.6), (d_.x, d_.y, OLD_Z), (c_.x, c_.y, OLD_Z)], -out, 2,
          [(cum_r[i] / 6.0, 0), (cum_r[i + 1] / 6.0, 0), (cum_r[i + 1] / 6.0, 1), (cum_r[i] / 6.0, 1)])
     tube(bm, Vector((c_.x, c_.y, OLD_Z + EXT_DEPTH + 0.1)), Vector((d_.x, d_.y, OLD_Z + EXT_DEPTH + 0.1)), 0.30, 1, 8, step=6.0)
     Le = cum_e[i + 1] - cum_e[i]
@@ -1156,7 +1298,7 @@ for d_ in (OLD_D + 3.0, RIDGE_D - 1.0):
     for i in range(NP):
         pa, pb = P(i, 0, d_), P(i, 1, d_)
         tube(white_t, Vector((pa.x, pa.y, under_z(d_) - 1.7)), Vector((pb.x, pb.y, under_z(d_) - 1.7)), 0.09, 0, 4, step=6.0)
-new_obj('Roof_Frame', dark, '04_Roof', [steel_dark])
+new_obj('Roof_Frame', dark, '04_Roof', [principled('M_ExtSteel', (0.10, 0.065, 0.045), 0.6)])      # dark brown (photos 8, 16)
 new_obj('Roof_Trusses', white_t, '04_Roof', [white_steel])
 
 # ================================================================ the floodlight masts at the corners
@@ -1277,7 +1419,9 @@ for gz in GALLERIES:
     ring(bm, FAC_D, gz, FAC_D + 2.0, gz, 1, want='up')
     ring(bm, FAC_D, gz - 0.35, FAC_D + 2.0, gz - 0.35, 1, want='down')
     ring(bm, FAC_D + 2.0, gz - 0.35, FAC_D + 2.0, gz, 1, want='out')
-new_obj('Facade', bm, '05_Outside', [facade, concrete_light])
+    if gz > GALLERIES[0]:
+        ring(bm, FAC_D + 2.0, gz, FAC_D + 2.0, gz + 1.1, 2, want='out')                 # the galleries' grey parapets (photo 2)
+new_obj('Facade', bm, '05_Outside', [facade, concrete_light, principled('M_Parapet', (0.30, 0.31, 0.32), 0.6)])
 bm = bmesh.new()
 for gz in GALLERIES:
     for i in range(NP):
@@ -1302,7 +1446,7 @@ side_targets = []
 for side in ('E', 'N', 'W', 'S'):
     i0, i1 = SIDE_RANGE[side]
     s0_, s1_ = cumc[i0], cumc[i1]
-    side_targets += [s0_ + (s1_ - s0_) * t for t in (0.2, 0.8)]
+    side_targets += [s0_ + (s1_ - s0_) * t for t in ((0.15, 0.38, 0.62, 0.85) if side in ('E', 'W') else (0.25, 0.75))]      # the photo from the plaza: four on a long side
 stair_bays = {min(range(N_COL), key=lambda k: abs((k + 1) * step_c - s)) for s in side_targets}
 for k in range(N_COL):
     (pa, ia), (pb, ib) = cols[k], cols[(k + 1) % N_COL]
@@ -1361,6 +1505,27 @@ LW, LZ0, LZ1 = 45.0, STREET_Z + 0.4, STREET_Z + 0.4 + 90.0 * 384 / 4096        #
 face(bm, [(LW, LY, LZ0), (-LW, LY, LZ0), (-LW, LY, LZ1), (LW, LY, LZ1)], Vector((0, 1, 0)), 0, [(0, 0), (1, 0), (1, 1), (0, 1)])
 face(bm, [(-LW, LY - 0.05, LZ0), (LW, LY - 0.05, LZ0), (LW, LY - 0.05, LZ1), (-LW, LY - 0.05, LZ1)], Vector((0, -1, 0)), 0, [(1, 0), (0, 0), (0, 1), (1, 1)])
 new_obj('Letters', bm, '05_Outside', [letters_mat])
+
+# the flags on the plaza between the fence and the facade (photo 2)
+FLAGS = [('fey', -21), ('yellow', -14), ('rdam', -7), ('fey', 0), ('rdam', 7), ('yellow', 14), ('fey', 21)]
+yellow_m = principled('M_FlagYellow', (0.85, 0.62, 0.02), 0.8)
+green_m = principled('M_FlagGreen', (0.02, 0.32, 0.10), 0.8)
+bm = bmesh.new()
+FY = YF + FAC_D + 4.0
+for kind, fx in FLAGS:
+    tube(bm, Vector((fx, FY, STREET_Z)), Vector((fx, FY, STREET_Z + 22.0)), 0.08, 0, 6, step=4.0)
+    z1, z0 = STREET_Z + 21.6, STREET_Z + 19.6
+    x0, x1 = fx + 0.1, fx + 3.1
+    if kind == 'fey':
+        parts = [(x0, (x0 + x1) / 2, z0, z1, 1), ((x0 + x1) / 2, x1, z0, z1, 2)]
+    elif kind == 'rdam':
+        parts = [(x0, x1, z0, z0 + 0.667, 4), (x0, x1, z0 + 0.667, z0 + 1.333, 2), (x0, x1, z0 + 1.333, z1, 4)]
+    else:
+        parts = [(x0, x1, z0, z1, 3)]
+    for xa, xb, za, zb, m_ in parts:
+        face(bm, [(xa, FY, za), (xb, FY, za), (xb, FY, zb), (xa, FY, zb)], Vector((0, 1, 0)), m_)
+        face(bm, [(xb, FY - 0.01, za), (xa, FY - 0.01, za), (xa, FY - 0.01, zb), (xb, FY - 0.01, zb)], Vector((0, -1, 0)), m_)
+new_obj('Flags', bm, '05_Outside', [galv, red_sign, white_paint, yellow_m, green_m])
 
 # the paving at the stadium's foot (OSM's outline of the stadium)
 bm = bmesh.new()
@@ -1593,6 +1758,9 @@ for b in OSM['buildings']:
             h = float(b['levels']) * 3.4 + 1.0
         except ValueError:
             pass
+    if b.get('name') == 'Maasgebouw':
+        extrude(bm, pts, 0.0, 13.0, 4, 3, True)              # glass offices, 'DE KUIP ETEN EN DRINKEN' (photo 7)
+        continue
     if b.get('name') == 'Ziggo Dome':
         extrude(bm, pts, 0.0, h, 8, 8, False)                 # the Ziggo Dome: a black box
         continue
@@ -1647,6 +1815,7 @@ def look(cam_obj, target):
 
 
 def preview(name, loc, target, fov, clip=0.5, res=(1280, 720), samples=24):
+    ROOF_LID.hide_render = loc[2] < 45                      # Cycles draws both sides: the lid only from above, as the game does
     cd = D.cameras.new(name)
     cd.sensor_fit = 'VERTICAL'
     cd.angle_y = math.radians(fov)
@@ -1680,6 +1849,13 @@ if QUICK:
         'p17': ((-30.0, -62.0, 26.0), (25.0, 30.0, 6.0), 72),            # k017: from the second ring over the pitch
         'p28': ((-40.0, 30.0, 1.6), (40.0, -40.0, 22.0), 74),            # big028: from the pitch up at the roof
         'dug': ((0.0, 30.0, 1.7), (0.0, 45.0, 2.0), 70),                 # the tunnel and the benches
+        'p3': ((-20.0, -30.0, 1.6), (70.0, 5.0, 24.0), 74),               # photo 3: from the pitch at the north end in the sun
+        'p15': ((10.0, -40.0, 3.0), (-10.0, 60.0, 22.0), 64),            # photo 15: the main stand from the far touchline
+        'p1': ((0.0, -260.0, 150.0), (0.0, 0.0, 10.0), 50),              # photo 1: from the air over the east side
+        'p6': ((0.0, 40.5, 1.6), (0.0, -60.0, 12.0), 70),                # photo 6: from the touchline over the crest at the business stand
+        'p8': ((-30.0, 41.5, 1.7), (25.0, 45.0, 14.0), 74),              # photo 8: along the main stand's walk, up at the roof
+        'away': ((-20.0, 0.0, 6.0), (70.0, 0.0, 17.0), 50),              # the away section in the north end, over the screen
+        'p17': ((-40.0, -330.0, 300.0), (0.0, 0.0, 0.0), 32),            # photo 17: from the air over the east side
         'p19': ((0.0, 235.0, 1.7), (0.0, 0.0, 20.0), 46),                # k019: the west facade from the plaza
         'p10': ((160.0, -170.0, 2.0), (0.0, 0.0, 22.0), 46),             # k010: from the street at the north-east corner
         'air': ((-300.0, 230.0, 200.0), (0.0, 0.0, 0.0), 34),
@@ -1855,7 +2031,7 @@ floor.data.materials.clear(); floor.data.materials.append(image_material('M_Floo
 
 skip = ('Pitch_Lines', 'StadiumGoals', 'Ground_Far', 'Buildings', 'Trees_', 'ScreenFace_', 'Scoreboard_', 'Banners', 'Railway_Far', 'RoofLid')
 export = [o for o in sc.objects if o.type == 'MESH' and not o.name.startswith(skip)]
-for o in export + HANG + SCREEN_FACES + [goals, far_ground, buildings, far_trees, far_rail]:
+for o in export + HANG + SCREEN_FACES + [goals, far_ground, buildings, far_trees, far_rail, ROOF_LID]:
     if not o.data.uv_layers:
         o.data.uv_layers.new(name='UVMap')
     else:
@@ -1927,7 +2103,13 @@ def bake_light(obj, samples=96, fill=0.0):
     me.color_attributes.render_color_index = ci
 
 
+ROOF_LID.hide_render = True                               # the light comes in through the extension
 bake_light(target, fill=0.30)
+ROOF_LID.hide_render = False
+lc_ = ROOF_LID.data.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+lc_.data.foreach_set('color', [0.40, 0.40, 0.40, 1.0] * len(lc_.data))
+ROOF_LID.data.color_attributes.active_color = lc_
+ROOF_LID.data.color_attributes.render_color_index = ROOF_LID.data.color_attributes.find('Col')
 bake_light(hang, 32, fill=0.30)
 bake_light(backdrop, 32)
 gc = goals.data.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
@@ -1935,7 +2117,7 @@ gc.data.foreach_set('color', [0.45, 0.45, 0.45, 1.0] * len(gc.data))
 goals.data.color_attributes.active_color = gc
 goals.data.color_attributes.render_color_index = goals.data.color_attributes.find('Col')
 
-objs = [target, goals, screens, hang, backdrop]
+objs = [target, goals, screens, hang, backdrop, ROOF_LID]
 bb = [o.matrix_world @ Vector(cc) for o in objs for cc in o.bound_box]
 mn = [min(v[i] for v in bb) for i in range(3)]; mx = [max(v[i] for v in bb) for i in range(3)]
 s = 264 / max(mx[0] - mn[0], mx[1] - mn[1])

@@ -353,7 +353,7 @@ const STADIUM_SCREEN = (() => {
     }
 
     // ---- De Kuip: the long red board (16:3.2, drawn 1200 x 240) ----
-    const KW = 1200, KH = 240, KTOP = 22, KSPLIT = 905;
+    const KW = 1200, KH = 240, KTOP = 22, KSPLIT = 945;
     const KF = '"Barlow Semi Condensed", "Arial Narrow", sans-serif';
     const KRED = '#e3302a', KINK = '#2a2326', KWHITE = '#f4f2ee';
     let kCanvas = null, kCtx = null, kTexture = null;
@@ -367,6 +367,16 @@ const STADIUM_SCREEN = (() => {
         const im = new Image();
         im.onload = () => { kuipLogo = im; last = ''; redraw(); };
         im.src = src;                              // missing file: the white disc stays
+    }
+    // the visitors' crest after the score: for now always Ajax's (as on the
+    // photo of Feyenoord - Ajax), without the file the CPU shield
+    const KUIP_AWAY = 'img/logo3.png';
+    let kuipAway = null;
+    function loadKuipAway() {
+        if (kuipAway || typeof Image === 'undefined') return;
+        const im = new Image();
+        im.onload = () => { kuipAway = im; last = ''; redraw(); };
+        im.src = KUIP_AWAY;
     }
     // ---- El Campín: the big screen (2:1) ----
     const CW2 = 1024, CH2 = 512;
@@ -995,8 +1005,9 @@ const STADIUM_SCREEN = (() => {
     function drawKuip(clock, s1, s2) {
         const c = kCtx, mid = KTOP + (KH - KTOP) / 2;
         c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, KW, KH);
-        c.fillStyle = KRED; c.fillRect(0, KTOP, KSPLIT, KH - KTOP);
-        c.fillStyle = KWHITE; c.fillRect(KSPLIT + 10, KTOP, KW - KSPLIT - 10, KH - KTOP);
+        // red to the top edge, the white part right against it (the photo)
+        c.fillStyle = KRED; c.fillRect(0, 0, KSPLIT, KH);
+        c.fillStyle = KWHITE; c.fillRect(KSPLIT, 0, KW - KSPLIT, KH);
         const text = (str, x, y, size, color) => {
             c.font = `700 ${size}px ${KF}`;
             c.fillStyle = color;
@@ -1008,26 +1019,37 @@ const STADIUM_SCREEN = (() => {
         if (kuipLogo) {
             const box = 168, k = Math.min(box / kuipLogo.width, box / kuipLogo.height);
             const w = kuipLogo.width * k, h = kuipLogo.height * k;
-            c.drawImage(kuipLogo, 105 - w / 2, mid - h / 2, w, h);
+            c.drawImage(kuipLogo, 112 - w / 2, mid - h / 2, w, h);
         } else {
             c.fillStyle = KWHITE;
-            c.beginPath(); c.arc(105, mid, 70, 0, Math.PI * 2); c.fill();
-            text('FEY', 105, mid + 3, 60, KRED);
+            c.beginPath(); c.arc(112, mid, 70, 0, Math.PI * 2); c.fill();
+            text('FEY', 112, mid + 3, 60, KRED);
         }
-        // the score, under the clock tab
-        text(String(s1), 300, mid + 14, 196, '#ffffff');
-        c.fillStyle = '#ffffff'; c.fillRect(432, mid + 6, 56, 20);
-        text(String(s2), 620, mid + 14, 196, '#ffffff');
-        cpuShield(805, mid + 4, 0.82, c);
+        // the score, under the clock tab (the photo of Feyenoord - Ajax: 6 - 0)
+        text(String(s1), 285, mid + 14, 196, '#ffffff');
+        c.fillStyle = '#ffffff'; c.fillRect(444, mid + 6, 56, 20);
+        text(String(s2), 655, mid + 14, 196, '#ffffff');
+        if (kuipAway) {
+            const box = 168, k = Math.min(box / kuipAway.width, box / kuipAway.height);
+            const w = kuipAway.width * k, h = kuipAway.height * k;
+            c.drawImage(kuipAway, 832 - w / 2, mid - h / 2, w, h);
+        } else {
+            cpuShield(832, mid + 4, 0.82, c);
+        }
         // the clock in its dark tab, hanging from the top edge
         c.fillStyle = KINK;
         c.beginPath();
-        c.moveTo(345, 0); c.lineTo(575, 0); c.lineTo(575, 60);
-        c.quadraticCurveTo(575, 88, 547, 88); c.lineTo(373, 88);
-        c.quadraticCurveTo(345, 88, 345, 60); c.closePath();
+        c.moveTo(357, 0); c.lineTo(587, 0); c.lineTo(587, 60);
+        c.quadraticCurveTo(587, 88, 559, 88); c.lineTo(385, 88);
+        c.quadraticCurveTo(357, 88, 357, 60); c.closePath();
         c.fill();
-        text(clock, 460, 46, 68, '#ffffff');
-        text('DE KUIP', (KSPLIT + 10 + KW) / 2, mid + 2, 66, KRED);
+        text(clock, 472, 46, 68, '#ffffff');
+        // as on the photo of Feyenoord - Ajax: the sponsor small under the score,
+        // the white part with univé in dark grey
+        text('SCHAAP+CITROEN', 472, KH - 28, 26, '#7c1c16');
+        c.font = `700 92px ${KF}`;
+        c.fillStyle = '#3b3b3d'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('univé', (KSPLIT + KW) / 2, KH / 2 + 4);
         kTexture.needsUpdate = true;
     }
 
@@ -1057,7 +1079,7 @@ const STADIUM_SCREEN = (() => {
     function redraw() {
         if (!canvas) return;
         const teams = wkTeams();
-        const key = `${wkHeading()}|${new Date().getMinutes()}|${current.clock}|${current.s1}|${current.s2}|${!!logo}|${fontReady}|${kuipFont}|${!!kuipLogo}|${campinFont}|${!!arenaLogo}|${!!arenaAway}|${!!rmLogo}|${!!fcbLogo}|${bFont}|${!!cbLogo}|${!!ceLogo}|${janAd()}|${!!usgLogo}|${mGoals.join('/')}|${!!xAwayLogo}|${!!psvLogo}|${!!pAwayLogo}|${!!cHome}|${!!cAway}|${campinTeams().map(t => t.code + t.color).join()}|${teams.map(t => t.code + t.color + !!flagImage(t.flag)).join()}`;
+        const key = `${wkHeading()}|${new Date().getMinutes()}|${current.clock}|${current.s1}|${current.s2}|${!!logo}|${fontReady}|${kuipFont}|${!!kuipLogo}|${!!kuipAway}|${campinFont}|${!!arenaLogo}|${!!arenaAway}|${!!rmLogo}|${!!fcbLogo}|${bFont}|${!!cbLogo}|${!!ceLogo}|${janAd()}|${!!usgLogo}|${mGoals.join('/')}|${!!xAwayLogo}|${!!psvLogo}|${!!pAwayLogo}|${!!cHome}|${!!cAway}|${campinTeams().map(t => t.code + t.color).join()}|${teams.map(t => t.code + t.color + !!flagImage(t.flag)).join()}`;
         if (key === last) return;
         last = key;
         draw(current.clock, current.s1, current.s2);
@@ -1085,7 +1107,7 @@ const STADIUM_SCREEN = (() => {
             const mats = Array.isArray(c.material) ? c.material : [c.material];
             mats.forEach((m) => { m.map = tex; m.color && m.color.setRGB(1, 1, 1); m.needsUpdate = true; });
         });
-        if (style === 'kuip') loadKuipLogo(logo);
+        if (style === 'kuip') { loadKuipLogo(logo); loadKuipAway(); }
         if (style === 'arena') { loadArenaLogo(logo); loadArenaAway(); }
         if (style === 'bernabeu') { loadBernabeuLogos(); vLast = 0; if (vCtx) stillPicture(); }
         if (style === 'janbreydel') loadJanLogos();
