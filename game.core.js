@@ -353,6 +353,21 @@ const STADIUMS = [
         view: { lookZ: -12 },
     },
     {
+        id: 'parc-des-princes',
+        name: 'Parc des Princes',
+        club: 'Paris Saint-Germain',
+        city: 'Parijs',
+        // built from nothing by tools/parc_build.py (the 1968 drawings, OSM, the photos); ?v=: raise it with every new export
+        file: 'media/models/stadiums/parc_des_princes.glb?v=3',
+        capacity: '47.929',
+        pitch: { x: 0.00, z: 0.00, w: 43.31, l: 28.05, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the giant screens in the far corners: the match as on television with the score at its top left, the PURNELL clock board under each
+        screen: 'parc',
+        screenLogo: 'img/psglogo.svg',
+        view: { lookZ: -12 },
+    },
+    {
         id: 'philips-stadion',
         name: 'Philips Stadion',
         club: 'PSV',
@@ -463,6 +478,7 @@ const LEAGUES = [
     { id: 'eredivisie', name: 'Eredivisie',       land: 'Nederland',        flag: 'nl',     stadiums: ['johan-cruijff-arena', 'de-kuip', 'philips-stadion'] },
     { id: 'proleague',  name: 'Pro League',       land: 'België',           flag: 'be',     stadiums: ['lotto-park', 'jan-breydel', 'joseph-marien'] },
     { id: 'efl',        name: 'EFL',              land: 'Engeland',         flag: 'gb-eng', stadiums: ['home-park', 'cheltenham'] },
+    { id: 'ligue1',     name: 'Ligue 1',          land: 'Frankrijk',        flag: 'fr',     stadiums: ['parc-des-princes'] },
     { id: 'bundesliga2', name: '2. Bundesliga',   land: 'Duitsland',        flag: 'de',     stadiums: ['olympiastadion'] },
     { id: 'argentina',  name: 'Liga Profesional', land: 'Argentinië',       flag: 'ar',     stadiums: ['la-bombonera'] },
     { id: 'colombia',   name: 'Liga BetPlay',     land: 'Colombia',         flag: 'co',     stadiums: ['el-campin'] },

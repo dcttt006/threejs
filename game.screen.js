@@ -267,6 +267,7 @@ const STADIUM_SCREEN = (() => {
         [xCanvas, xCtx, xTexture] = make(1024, 512, 512 / XH);
         [pCanvas, pCtx, pTexture] = make(1024, 512, 512 / PH_);
         [cCanvas, cCtx, cTexture] = make(1024, 512, 512 / CH_);
+        [qCanvas, qCtx, qTexture] = make(1024, 1024, 1);
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
         xCtx.setTransform(1024 / XW, 0, 0, 512 / XH, 0, 0);
@@ -989,7 +990,7 @@ const STADIUM_SCREEN = (() => {
     // called by the game right after it draws the match: twice a second the
     // frame goes onto the screen as its television picture
     function frame(src, now) {
-        if (activeStyle !== 'bernabeu' || !bCtx || !src || !src.width) return;
+        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc') || !src || !src.width) return;
         if (now - vLast < 500) return;
         vLast = now;
         ensureVideo();
@@ -999,7 +1000,41 @@ const STADIUM_SCREEN = (() => {
         try {
             vCtx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, VW, VH);
         } catch (_) { return; }
-        drawBernabeu(current.clock, current.s1, current.s2);
+        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
+    }
+
+    // ---- Parc des Princes: the giant screens (1024 x 576 at the top of a 1024 x 1024
+    // canvas) and the clock boards (rows 640-896): as on the photo of PSG - ASSE
+    // there, the match as on television with the score in a box at its top
+    // left (PSG over the visitors, the scores on red, the clock under them);
+    // the board grey-violet with PURNELL either side of the clock
+    let qCanvas = null, qCtx = null, qTexture = null;
+    function drawParc(clock, s1, s2) {
+        if (!qCtx) return;
+        const c = qCtx;
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 1024, 1024);
+        if (vCanvas) c.drawImage(vCanvas, 0, 0, 1024, 576);
+        const playing = typeof STATE !== 'undefined' && STATE.screen === 'playing';
+        const away = playing ? campinTeams()[1].code : 'ASSE';
+        c.textBaseline = 'middle';
+        const row = (y, code, score) => {
+            c.fillStyle = '#1b1d2c'; c.fillRect(40, y, 132, 52);
+            c.fillStyle = '#d0102a'; c.fillRect(172, y, 46, 52);
+            c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.font = `700 40px ${KF}`;
+            c.fillText(code, 52, y + 28, 112);
+            c.textAlign = 'center'; c.fillText(String(score), 195, y + 28);
+        };
+        row(36, 'PSG', s1);
+        row(92, away, s2);
+        c.fillStyle = '#f2f2f2'; c.fillRect(40, 150, 120, 40);
+        c.fillStyle = '#1b1d2c'; c.font = `700 32px ${KF}`; c.textAlign = 'center';
+        c.fillText(clock, 100, 171);
+        c.fillStyle = '#6c6577'; c.fillRect(0, 640, 1024, 256);
+        c.fillStyle = '#ffffff'; c.font = `600 40px ${KF}`;
+        c.fillText('PURNELL', 165, 770); c.fillText('PURNELL', 859, 770);
+        c.font = `700 150px ${KF}`; c.fillText(clock, 512, 775);
+        qTexture.needsUpdate = true;
     }
 
     function drawKuip(clock, s1, s2) {
@@ -1094,6 +1129,7 @@ const STADIUM_SCREEN = (() => {
         drawMarien(current.clock, current.s1, current.s2);
         drawPhilips(current.clock, current.s1, current.s2);
         drawCentenario(current.clock, current.s1, current.s2);
+        drawParc(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -1116,7 +1152,7 @@ const STADIUM_SCREEN = (() => {
         if (style === 'philips') loadPhilipsLogos();
         if (style === 'centenario') loadCentenarioLogos();
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();
