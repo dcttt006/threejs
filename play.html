@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,500;1,600;1,700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&family=Saira+Condensed:wght@900&family=Barlow+Semi+Condensed:wght@700&family=Montserrat:wght@500;600;700&family=Silkscreen&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=146">
+    <link rel="stylesheet" href="styles.css?v=147">
 </head>
 <body>
     <!-- shared icons -->
@@ -159,12 +159,20 @@
                         <span class="field__label">Naam speler 1</span>
                         <input id="p1-name" class="field__input" type="text" maxlength="14" placeholder="Speler 1" autocomplete="off" spellcheck="false">
                     </label>
+                    <div class="control">
+                        <span class="control__label" id="p1-control-label">Besturing</span>
+                        <div class="seg control__seg" role="radiogroup" aria-labelledby="p1-control-label">
+                            <button class="seg__btn control__btn active" type="button" data-control="one" role="radio" aria-checked="true">1 speler</button>
+                            <button class="seg__btn control__btn" type="button" data-control="any" role="radio" aria-checked="false">Any</button>
+                        </div>
+                        <p class="control__hint" id="p1-control-hint">Je speelt de hele wedstrijd met je eigen ster; je teamgenoten speelt de computer.</p>
+                    </div>
                     <dl class="keys">
                         <div><dt>Bewegen</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
                         <div><dt>Schieten</dt><dd><kbd>Spatie</kbd> langer = harder</dd></div>
                         <div><dt>Hoog schot</dt><dd><kbd>W</kbd> + <kbd>Spatie</kbd> samen</dd></div>
                         <div><dt>Passen</dt><dd><kbd>Q</kbd></dd></div>
-                        <div><dt>Zonder bal</dt><dd><kbd>Spatie</kbd> tackle, <kbd>Q</kbd> bal vragen. Je speelt de hele wedstrijd met je eigen ster (online: <kbd>Q</kbd> wisselt)</dd></div>
+                        <div><dt>Zonder bal</dt><dd id="p1-keys-offball"><kbd>Spatie</kbd> tackle, <kbd>Q</kbd> bal vragen</dd></div>
                         <div><dt>Sprinten</dt><dd><kbd>Shift</kbd> links</dd></div>
                         <div><dt>Krullen</dt><dd>na je schot <kbd>W</kbd> of <kbd>S</kbd></dd></div>
                     </dl>
@@ -177,7 +185,7 @@
                         <div><dt>Doeltrap</dt><dd>klik waar hij moet komen, <kbd>Q</kbd> kort, <kbd>Spatie</kbd> lang</dd></div>
                     </dl>
                     <p class="keys__note" id="p1-keys-alt" hidden>Tegen de computer werken de pijltjes ook.</p>
-                    <p class="touch-help">Links de stick. Rechts <strong>Schiet</strong> (langer = harder; veeg bij het loslaten omhoog voor een hoog schot), <strong>Pass</strong> en <strong>Sprint</strong>. Zonder bal worden ze <strong>Tackle</strong> en <strong>Vraag</strong> (bal vragen). Je speelt de hele wedstrijd met je eigen ster; je teamgenoten speelt de computer. Krullen: duw na je schot de stick omhoog of omlaag.</p>
+                    <p class="touch-help">Links de stick. Rechts <strong>Schiet</strong> (langer = harder; veeg bij het loslaten omhoog voor een hoog schot), <strong>Pass</strong> en <strong>Sprint</strong>. Zonder bal worden ze <span id="p1-touch-offball"><strong>Tackle</strong> en <strong>Vraag</strong> (bal vragen)</span>. Krullen: duw na je schot de stick omhoog of omlaag.</p>
                     <p class="touch-help touch-help--keeper">Je bent de keeper; je teamgenoten speelt de computer. Links de stick: bewegen in je strafschopgebied. <strong>Duik</strong> (met de stick die kant op, anders naar de bal), <strong>Uit</strong> ingedrukt: op de bal af. Bal in je handen: <strong>Gooi</strong> of <strong>Trap</strong>. Doeltrap: tik waar hij moet komen.</p>
                 </section>
 
@@ -767,15 +775,15 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <script src="game.core.js?v=197"></script>
+    <script src="game.core.js?v=198"></script>
     <script src="game.screen.js?v=34"></script>
     <script src="game.stadium.js?v=138"></script>
-    <script src="game.ui.js?v=138"></script>
+    <script src="game.ui.js?v=139"></script>
     <script src="game.wk.js?v=116"></script>
     <script src="stats.config.js?v=116"></script>
     <script src="game.stats.js?v=118"></script>
     <script src="game.players.js?v=1"></script>
-    <script src="game.js?v=153"></script>
+    <script src="game.js?v=154"></script>
     <script src="game.referee.js?v=7"></script>
     <script src="game.pens.js?v=3"></script>
     <script src="game.var.js?v=1"></script>

@@ -265,6 +265,12 @@ function bindSetup() {
     });
     renderLevels();
 
+    // Besturing: 1 speler (your star) or Any (all four)
+    document.querySelectorAll('.control__btn').forEach(btn => {
+        btn.addEventListener('click', () => { setControl(btn.dataset.control); renderControl(); });
+    });
+    renderControl();
+
     $('swap-teams').addEventListener('click', () => {
         const tmp = STATE.p1.team;
         STATE.p1.team = STATE.p2.team;
@@ -309,6 +315,28 @@ function bindSetup() {
 
     renderRosterColors();
     applyMode();
+}
+
+// Besturing on player 1's card: the buttons, the line under them and the keys
+function renderControl() {
+    const any = STATE.control === 'any';
+    document.querySelectorAll('.control__btn').forEach(b => {
+        const on = b.dataset.control === STATE.control;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    const hint = $('p1-control-hint');
+    if (hint) hint.textContent = any
+        ? 'Je speelt wie de bal heeft of er het dichtst bij is; de rest speelt de computer.'
+        : 'Je speelt de hele wedstrijd met je eigen ster; je teamgenoten speelt de computer.';
+    const off = $('p1-keys-offball');
+    if (off) off.innerHTML = any
+        ? '<kbd>Spatie</kbd> tackle, <kbd>Q</kbd> wisselen naar wie het dichtst bij de bal is'
+        : '<kbd>Spatie</kbd> tackle, <kbd>Q</kbd> bal vragen';
+    const touchOff = $('p1-touch-offball');
+    if (touchOff) touchOff.innerHTML = any
+        ? '<strong>Tackle</strong> en <strong>Wissel</strong> (naar wie het dichtst bij de bal is)'
+        : '<strong>Tackle</strong> en <strong>Vraag</strong> (bal vragen)';
 }
 
 // Two players or against the computer: from the start screen or the tabs.
@@ -773,7 +801,10 @@ function isPortrait() {
     return window.matchMedia ? matchMedia('(orientation: portrait)').matches : window.innerHeight > window.innerWidth;
 }
 
+// each button's own release (bindTouch): resetTouch lets go of all of them
+const touchReleases = [];
 function resetTouch() {
+    touchReleases.forEach(f => f());
     touchMove.active = false;
     touchMove.x = touchMove.z = 0;
     const stick = $('touch-stick'), knob = $('touch-knob');
@@ -832,6 +863,10 @@ function bindTouch() {
     };
     zone.addEventListener('pointerup', releaseStick);
     zone.addEventListener('pointercancel', releaseStick);
+    zone.addEventListener('lostpointercapture', releaseStick);
+    window.addEventListener('pointerup', releaseStick, true);
+    window.addEventListener('pointercancel', releaseStick, true);
+    touchReleases.push(() => { stickId = null; });
 
     // ---- the buttons: each acts as its key while a finger is on it ----
     const hold = (btn, code, onDown, onUp) => {
@@ -855,7 +890,20 @@ function bindTouch() {
         };
         btn.addEventListener('pointerup', up);
         btn.addEventListener('pointercancel', up);
+        // the finger may come off somewhere else: the button was hidden under
+        // it (Sprint goes away while you aim a set piece) and lost the finger,
+        // or the pause screen came over it. Without these the button would
+        // still think it was held and ignore every press after it.
+        btn.addEventListener('lostpointercapture', up);
+        window.addEventListener('pointerup', up, true);
+        window.addEventListener('pointercancel', up, true);
         btn.addEventListener('contextmenu', (e) => e.preventDefault());
+        touchReleases.push(() => {
+            if (id === null) return;
+            id = null;
+            btn.classList.remove('is-down');
+            keys[code] = false;
+        });
     };
 
     // Schiet fills a ring while it charges, so you can see how hard it will be;
@@ -904,6 +952,10 @@ function bindTouch() {
     };
     pass.addEventListener('pointerup', passUp);
     pass.addEventListener('pointercancel', passUp);
+    pass.addEventListener('lostpointercapture', (e) => { if (e.pointerId === passId) { passId = null; pass.classList.remove('is-down', 'is-high'); } });
+    window.addEventListener('pointerup', passUp, true);
+    window.addEventListener('pointercancel', passUp, true);
+    touchReleases.push(() => { passId = null; });
     pass.addEventListener('contextmenu', (e) => e.preventDefault());
     const sprint = $('touch-sprint');
     if (sprint) hold(sprint, 'ShiftLeft');

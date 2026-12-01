@@ -515,8 +515,9 @@ function buildPlayers() {
 
     controlledP1 = null;
     controlledP2 = null;
-    // with a star of your own you play him, and only him, the whole match
-    lockedSlot[1] = !!stars[STATE.p1.team];
+    // with a star of your own you play him, and only him, the whole match;
+    // with Any (Opstelling) you switch between all four like the second player
+    lockedSlot[1] = !!stars[STATE.p1.team] && STATE.control !== 'any';
     lockedSlot[2] = false;
     humanKeeper = null;
     if (STATE.keeperMode) {
@@ -1446,8 +1447,11 @@ function receivePass(player) {
     const d = Math.hypot(dx, dz);
     const u = player.userData;
     if (d > 0.6) {
-        // a high ball he sprints for sooner: someone else can get under it too
-        const top = RUN_SPEED * (d > (lastKick && lastKick.high ? 5 : 14) && sprintFor(player, true) ? SPRINT_MULT : 1);
+        // a high ball he sprints for sooner: someone else can get under it too;
+        // only while he has breath to spare, so this run never leaves you
+        // tired with the Sprint button dead when the ball arrives
+        const spare = (u.stamina ?? 1) > STAMINA_MIN + 0.2 && !u.tired;
+        const top = RUN_SPEED * (d > (lastKick && lastKick.high ? 5 : 14) && sprintFor(player, spare) ? SPRINT_MULT : 1);
         steer(player, dx / d * Math.min(top, d * 0.25), dz / d * Math.min(top, d * 0.25), RUN_ACCEL * 1.5);
     } else {
         sprintFor(player, false);

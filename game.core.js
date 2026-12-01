@@ -16,6 +16,7 @@ const STATE = {
     screen: 'loading',         // loading | launch | setup | coin | playing | over
     mode: 'duo',               // duo (Hot-Seat) | cpu | online (game.online.js)
     keeperMode: false,         // Alleen keeper: against the computer, you play only your keeper (game.js)
+    control: 'one',            // player 1: 'one' plays his star all match, 'any' switches between all four (Opstelling)
     onlineRole: null,          // online: 'host' (red, runs the match) or 'guest' (blue, draws it)
     onlineStadium: null,       // online: the host's stadium id
     onlineElapsed: 0,          // online guest: the host's match clock, in seconds
@@ -80,6 +81,13 @@ try {
     const saved = localStorage.getItem(LEVEL_STORAGE_KEY);
     if (LEVELS[saved]) STATE.difficulty = saved;
 } catch (_) {}
+// Opstelling, Besturing: 1 speler (your star, all match) or Any (all of them)
+const CONTROL_STORAGE_KEY = 'pitch-royale-control';
+try { if (localStorage.getItem(CONTROL_STORAGE_KEY) === 'any') STATE.control = 'any'; } catch (_) {}
+function setControl(id) {
+    STATE.control = id === 'any' ? 'any' : 'one';
+    try { localStorage.setItem(CONTROL_STORAGE_KEY, STATE.control); } catch (_) {}
+}
 function getLevel() { return LEVELS[STATE.difficulty] || LEVELS.medium; }
 // the level the computer's outfield players play at: the chosen one against
 // the computer, medium for the computer teammates in a two-player match

@@ -101,11 +101,12 @@ html:not(.is-touch) .touch-help,
 .is-touch #card-p1 .keys,
 .is-touch #p1-keys-alt,
 .is-touch #launch-cta,
-.is-touch #setup-screen .seg { display: none !important; }
+.is-touch #setup-screen .page__head .seg { display: none !important; }
 /* Alleen keeper: the keeper's keys on player 1's card instead of the usual ones, no mode tabs */
 .keys--keeper,
 .touch-help--keeper,
 #setup-screen.is-keeper .seg,
+#setup-screen.is-keeper .control,
 #setup-screen.is-keeper #card-p1 .keys:not(.keys--keeper),
 #setup-screen.is-keeper #card-p1 .touch-help:not(.touch-help--keeper) { display: none; }
 #setup-screen.is-keeper .keys--keeper { display: grid; }
@@ -1589,6 +1590,12 @@ kbd {
 /* ---------- team sheet ---------- */
 #setup-screen .seg { display: flex; width: 100%; }
 #setup-screen .seg__btn { flex: 1; min-width: 0; padding: 0 8px; }
+
+/* Besturing on player 1's card: 1 speler (the star) or Any (all four) */
+.control { display: grid; gap: 8px; margin-bottom: 16px; }
+.control__label { color: var(--dim); font-size: 15px; }
+.control__hint { margin: 0; color: var(--dim); font-size: 15px; line-height: 1.4; }
+#setup-screen .control__seg .seg__btn { flex: 1; padding: 0 8px; }
 
 .halves {
     flex: 1 0 auto;
