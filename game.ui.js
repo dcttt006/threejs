@@ -738,19 +738,19 @@ function paintHud() {
     fillHudKeys($('hud-keys-p1'), STATE.p1, [
         [['W', 'A', 'S', 'D'], cpu ? 'of pijltjes' : 'bewegen'],
         [['Spatie'], 'schieten / tackle'],
-        [['W', 'Spatie'], 'samen: hoog schot'],
+        [['E', 'Spatie'], 'samen: hoog schot'],
         [['Spatie'], 'lang: powershot'],
         [['Q'], STATE.mode === 'online' ? 'passen / wisselen' : 'passen / bal vragen'],
-        [['W', 'Q'], 'samen: hoge pass'],
+        [['E', 'Q'], 'samen: hoge pass'],
         [['Shift'], 'sprinten'],
     ]);
     fillHudKeys($('hud-keys-p2'), STATE.p2, cpu ? [] : [
         [['↑', '←', '↓', '→'], 'bewegen'],
         [['Enter'], 'schieten / tackle'],
-        [['↑', 'Enter'], 'samen: hoog schot'],
+        [['.', 'Enter'], 'samen: hoog schot'],
         [['Enter'], 'lang: powershot'],
         [['Shift'], 'passen / wisselen'],
-        [['↑', 'Shift'], 'samen: hoge pass'],
+        [['.', 'Shift'], 'samen: hoge pass'],
         [['Alt'], 'sprinten'],
     ], STATE.mode === 'online' ? 'online' : cpu ? `niveau ${getLevel().label.toLowerCase()}` : '');
 }

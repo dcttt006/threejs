@@ -1248,12 +1248,13 @@ const ONLINE = (() => {
         if (on('ShiftLeft') || on('ShiftRight')) b |= 16;
         if (on('Space') || on('Enter')) b |= 32;
         if (on('KeyQ')) b |= 64;
+        const highKey = on('KeyE');
         for (const c in keysPressed) keysPressed[c] = false;
         // a swipe up as Schiet was let go: a high shot. Held a moment, so the
         // host still has it when the release arrives
         if (typeof touchShotHigh !== 'undefined' && touchShotHigh) { highUntil = now + 250; touchShotHigh = false; }
         if (typeof touchPassHigh !== 'undefined' && touchPassHigh) { highUntil = now + 250; touchPassHigh = false; }
-        if ((b & 1) || now < highUntil) b |= 128;
+        if (highKey || now < highUntil) b |= 128;
         const stick = typeof touchMove !== 'undefined' && touchMove.active;
         const x = stick ? Math.round(touchMove.x * 10) / 10 : 0;
         const z = stick ? Math.round(touchMove.z * 10) / 10 : 0;

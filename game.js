@@ -1018,6 +1018,7 @@ const GAME_KEYS = new Set([
     'Space','Enter',
     'KeyQ','ShiftRight','ShiftLeft',     // pass (Q, right Shift) and sprint (left Shift)
     'AltRight','Slash',                  // player 2 sprints with right Alt/Option or /
+    'KeyE','Period',                     // high shot / high pass: E for player 1, . for player 2
 ]);
 // Numpad fallback — when NumLock is off some laptops fire Numpad codes for arrows.
 // We map them onto the canonical Arrow* code so movement code only checks one name.
@@ -1038,6 +1039,7 @@ const KEY_FROM_EKEY = {
     's': 'KeyS', 'S': 'KeyS',
     'd': 'KeyD', 'D': 'KeyD',
     'q': 'KeyQ', 'Q': 'KeyQ',
+    'e': 'KeyE', 'E': 'KeyE',
 };
 function resolveKeyCode(e) {
     if (e.code && KEY_ALIASES[e.code]) return KEY_ALIASES[e.code];
@@ -1260,25 +1262,27 @@ function pressedOnce(arr) { return arr.some(k => keysPressed[k]); }
 // Who plays with which keys. Online: you, on this keyboard or phone, and your
 // opponent's keys as they arrive over the network (game.online.js writes them
 // as R_...). Against the computer: WASD or the arrows. Two on one keyboard:
-// WASD and the arrows each. `up` held as Schiet or Pass goes: high.
+// WASD and the arrows each. `up` (E, or . for player 2) held as Schiet or Pass
+// goes: high. It used to be W / the up arrow, so every shot at the top corner
+// went high and over; aiming and lifting are now two different keys.
 function controls() {
     const both = {
         up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
         sprint: ['ShiftLeft', 'ShiftRight'],
     };
     if (STATE.mode === 'online') return [
-        { p: controlledP1, move: both, shoot: ['Space', 'Enter'], up: ['KeyW', 'ArrowUp'], pass: ['KeyQ'] },
+        { p: controlledP1, move: both, shoot: ['Space', 'Enter'], up: ['KeyE'], pass: ['KeyQ'] },
         { p: controlledP2, move: { up: ['R_up'], down: ['R_down'], left: ['R_left'], right: ['R_right'], sprint: ['R_sprint'] },
-            shoot: ['R_shoot'], up: ['R_up', 'R_high'], pass: ['R_pass'] },
+            shoot: ['R_shoot'], up: ['R_high'], pass: ['R_pass'] },
     ];
     if (STATE.mode === 'cpu') return [
-        { p: controlledP1, move: both, shoot: ['Space'], up: ['KeyW', 'ArrowUp'], pass: ['KeyQ'] },
+        { p: controlledP1, move: both, shoot: ['Space'], up: ['KeyE'], pass: ['KeyQ'] },
     ];
     return [
         { p: controlledP1, move: { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], sprint: ['ShiftLeft'] },
-            shoot: ['Space'], up: ['KeyW'], pass: ['KeyQ'] },
+            shoot: ['Space'], up: ['KeyE'], pass: ['KeyQ'] },
         { p: controlledP2, move: { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], sprint: ['AltRight', 'Slash'] },
-            shoot: ['Enter'], up: ['ArrowUp'], pass: ['ShiftRight'] },
+            shoot: ['Enter'], up: ['Period'], pass: ['ShiftRight'] },
     ];
 }
 
@@ -1385,7 +1389,7 @@ function movePlayer(player, k) {
     player.userData.inZ = Math.abs(inZ) > 0.35 ? Math.sign(inZ) : 0;
     let top = (carrier === player ? DRIBBLE_SPEED : RUN_SPEED) * analog;
     if (sprintFor(player, pressed(k.sprint || []) && inLen > 0)) top *= SPRINT_MULT;
-    if (player.userData.charging && carrier === player) top *= 0.4;   // set yourself for the shot (you don't run on into the keeper)
+    if (player.userData.charging && carrier === player) top *= 0.75;  // set yourself for the shot, without stopping dead for a defender
     if (inLen > 0) {
         // remember the direction faced, for dribbling and aiming
         player.userData.aimX = inX / inLen;
@@ -1634,13 +1638,14 @@ function updateCarry() {
 
 // charge-shot tuning
 const CHARGE_MIN_MS = 0;        // any press counts, even a flick fires
-const CHARGE_MAX_MS = 650;      // hold this long for a full-power shot
+const CHARGE_MAX_MS = 450;      // hold this long for a full-power shot
 const POWER_MIN = 1.35;         // a tap: a pass or a placed shot (~80 units/s)
 const POWER_MAX = 2.55;         // full charge: hard, but a keeper can still get there
 // keep holding on: a power shot. Flat and much harder, into a corner, but
 // you are slowed down all the while you wind it up (a defender can get there)
-const POWER_SHOT_MS = 1150;
+const POWER_SHOT_MS = 950;
 const POWER_SHOT = 3.25;
+const SHOT_MIN = 1.95;          // the shot key tapped: low and placed, but hard enough to beat a keeper
 
 // The shoot key: low, or high when up is held as it is let go (W or the up
 // arrow; on a phone a swipe up over Schiet). Held long: a power shot. Without
@@ -1671,14 +1676,15 @@ function handleShoot(player, key, upKeys) {
         const heldMs = performance.now() - (player.userData.chargeStart || 0);
         const clamped = Math.min(CHARGE_MAX_MS, Math.max(CHARGE_MIN_MS, heldMs));
         const t = (clamped - CHARGE_MIN_MS) / (CHARGE_MAX_MS - CHARGE_MIN_MS);
-        const power = POWER_MIN + (POWER_MAX - POWER_MIN) * t;
+        // a tap is already a real shot (a pass is Q): from SHOT_MIN up to full
+        const power = SHOT_MIN + (POWER_MAX - SHOT_MIN) * t;
         player.userData.charging = false;
         player.userData.chargeStart = 0;
         const high = (upKeys && pressed(upKeys))
             || (player === controlledP1 && typeof touchShotHigh !== 'undefined' && touchShotHigh);
         if (typeof touchShotHigh !== 'undefined' && player === controlledP1) touchShotHigh = false;
         const powerShot = !high && heldMs >= POWER_SHOT_MS;
-        if (carrier === player || ballDistTo(player) < CARRY_REACH + 0.6) fireShot(player, power, t, high, powerShot ? { power: true } : null);
+        if (carrier === player || ballDistTo(player) < CARRY_REACH + 1.6) fireShot(player, power, t, high, powerShot ? { power: true } : null);
     }
 
     player.userData.shootHeld = isHeld;
@@ -1733,15 +1739,18 @@ function fireShot(player, power, charge01, high, opts) {
     const keeper = (player.team === 1 ? team2Players : team1Players)[0];
     const kClose = keeper && Math.hypot(keeper.position.x - ball.position.x, keeper.position.z - ball.position.z) < 9
         && Math.abs(keeper.position.x - goalX) < Math.abs(ball.position.x - goalX);
+    // no corner picked: the side of the goal the keeper leaves the most of,
+    // inside the post, instead of at the middle where he stands
+    const open = keeper ? (keeper.position.z > 0 ? -1 : 1) : (ball.position.z > 0 ? -1 : 1);
     let aimZ = Math.abs(f.z) > 0.3
-        ? Math.sign(f.z) * reach
-        : kClose ? (keeper.position.z > 0 ? -reach : reach)
-        : Math.max(-reach * 0.5, Math.min(reach * 0.5, ball.position.z * 0.5));
+        ? Math.sign(f.z) * reach * 0.9
+        : kClose ? open * reach
+        : open * reach * 0.8;
     // a power shot goes for a corner (the one you aim at, else the one the
     // keeper isn't covering), hit so hard it can fly a little wide
     if (opts.power) {
         const side = Math.abs(f.z) > 0.3 ? Math.sign(f.z) : (keeper && keeper.position.z > 0 ? -1 : 1);
-        aimZ = side * reach * 0.92 + (Math.random() - 0.5) * GOAL_W * 0.22;
+        aimZ = side * reach * 0.85 + (Math.random() - 0.5) * GOAL_W * 0.1;
     }
     // a header or a volley isn't placed as well as a shot you set yourself for
     if (opts.header || opts.fromY !== undefined) aimZ += (Math.random() - 0.5) * GOAL_W * (opts.header ? 0.5 : 0.3);
