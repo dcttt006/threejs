@@ -1489,7 +1489,8 @@ kbd {
 .home__pair .home__btn-meta { display: none; }
 
 /* the game modes: three tiles, an icon in gold at the top */
-.home__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.home__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 560px) { .home__tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .home__tile {
     display: grid;
     grid-template-rows: 1fr auto auto;
@@ -3202,6 +3203,53 @@ html .splash__name { color: #fff; font-weight: 900; }
     .pens-prompt { white-space: normal; max-width: 44vw; text-align: center; }
 }
 
+/* ---------- Latje trappen (game.latje.js) ---------- */
+#game-screen.is-latje :is(.scorebug, .hud-keys, .touch, .setpiece, .aim-layer, .ref-call, .var-box, .var-decision, .replay, .kickoff-overlay) { display: none !important; }
+#game-screen.is-latje .pause-btn { z-index: 45; }
+#game-screen.is-latje .pause-overlay { z-index: 60; }
+.lt { position: absolute; inset: 0; z-index: 40; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; font-family: var(--font-text); color: #fff; }
+.lt :is(.lt-hint, .lt-power, .lt-tag, .lt-flash, .lt-card) { display: none; }
+.lt:is([data-phase="menu"], [data-phase="done"]) :is(.lt-top, .lt-row) { display: none; }
+.lt[data-phase="aim"] .lt-hint { display: block; }
+.lt:is([data-phase="aim"], [data-phase="charge"], [data-phase="runup"]) .lt-power { display: block; }
+.lt[data-phase="replay"] .lt-tag { display: block; }
+.lt[data-phase="result"] .lt-flash, .lt[data-phase="menu"] .lt-menu, .lt[data-phase="done"] .lt-end { display: grid; }
+.lt-top { position: absolute; top: calc(8px + var(--safe-t)); left: calc(var(--gutter) + var(--safe-l)); display: flex; height: 36px; white-space: nowrap; pointer-events: none; }
+.lt-top > span { display: grid; place-items: center; padding: 0 12px; }
+.lt-top__who { background: #fff; color: var(--ink); font: 800 19px/1 var(--font-cond); text-transform: uppercase; }
+.lt-top__who[data-team="red"] { background: var(--red); color: #fff; }
+.lt-top__who[data-team="blue"] { background: var(--blue); color: #fff; }
+.lt-top__dist { background: var(--ink); font: 700 17px/1 var(--font-cond); }
+.lt-row { position: absolute; top: calc(50px + var(--safe-t)); left: calc(var(--gutter) + var(--safe-l)); display: flex; align-items: center; gap: 10px; height: 32px; padding-right: 10px; background: var(--ink); pointer-events: none; }
+.lt-row--blue { top: calc(86px + var(--safe-t)); }
+.lt-row__pts { display: grid; place-items: center; align-self: stretch; min-width: 58px; padding: 0 8px; background: var(--red); font: 800 20px/1 var(--font-cond); }
+.lt-row--blue .lt-row__pts { background: var(--blue); }
+.lt-row__slots { display: flex; gap: 4px; }
+.lt-slot { width: 11px; height: 11px; border: 2px solid rgba(255, 255, 255, .45); border-radius: 50%; }
+.lt-slot.is-in { background: var(--yellow); border-color: var(--yellow); }
+.lt-slot.is-out { background: rgba(255, 255, 255, .25); border-color: transparent; }
+.lt-hint { position: absolute; left: 50%; bottom: calc(54px + var(--safe-b)); transform: translateX(-50%); margin: 0; padding: 7px 12px; background: var(--ink); font: 600 15px/1.2 var(--font-text); white-space: nowrap; pointer-events: none; }
+.lt-power { position: absolute; left: 50%; bottom: calc(24px + var(--safe-b)); transform: translateX(-50%); width: min(420px, 70vw); height: 18px; background: var(--ink); outline: 3px solid #fff; pointer-events: none; }
+.lt-power__fill { position: absolute; inset: 0; background: var(--yellow); transform: scaleX(0); transform-origin: left; }
+.lt-power__mark { position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1px; background: #fff; }
+.lt-tag { position: absolute; left: 50%; top: calc(8px + var(--safe-t)); transform: translateX(-50%); padding: 8px 14px 7px; background: #fff; color: var(--ink); font: 800 17px/1 var(--font-cond); text-transform: uppercase; pointer-events: none; }
+.lt-flash { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); justify-items: center; pointer-events: none; }
+.lt-flash__word { padding: 10px 24px 8px; background: var(--ink); font: italic 800 clamp(34px, 7vw, 68px)/1 var(--font-cond); text-transform: uppercase; white-space: nowrap; }
+.lt-flash__word[data-kind="in"] { background: var(--yellow); color: var(--ink); }
+.lt-flash__sub { padding: 8px 14px 7px; background: #fff; color: var(--ink); font: 800 20px/1 var(--font-cond); }
+.lt-flash__sub:empty { display: none; }
+.lt-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100% - 32px)); gap: 10px; padding: 22px 24px; background: var(--ink); border: 3px solid #fff; cursor: default; }
+.lt-card__title { margin: 0; font: italic 800 clamp(32px, 6vw, 52px)/1 var(--font-cond); text-transform: uppercase; }
+.lt-card__text { margin: 0; font: 500 16px/1.4 var(--font-text); }
+.lt-end__pts { margin: 0; color: var(--yellow); font: 800 46px/1 var(--font-cond); }
+.lt-card__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.lt-btn { flex: 1 1 130px; min-height: 48px; padding: 0 14px; border: 0; background: #fff; color: var(--ink); font: 800 18px/1 var(--font-cond); cursor: pointer; }
+.lt-btn--gold { background: var(--yellow); }
+@media (orientation: landscape) and (max-height: 520px) {
+    .lt-card { padding: 14px 18px; gap: 7px; }
+    .lt-card__text { font-size: 14px; }
+}
+
 /* ---------- Jij bent de VAR (game.var.js) ----------
    The broadcaster's VAR look: navy, white and yellow. The match's own HUD
    steps aside; the pause button and its panel stay on top. */
@@ -3224,6 +3272,7 @@ html .splash__name { color: #fff; font-weight: 900; }
     --vg-ok: #3fbf63;
     --vg-bad: #e0203a;
     --vg-bar: calc(var(--vh) * 7);
+    --vg-inset: clamp(120px, 17vw, 240px);
     position: absolute;
     inset: 0;
     z-index: 40;
@@ -3245,7 +3294,16 @@ html .splash__name { color: #fff; font-weight: 900; }
 .vg[data-phase="intro"] .vg-card { display: grid; }
 .vg[data-phase="call"] .vg-call { display: grid; }
 .vg[data-phase="call"] .vg-state,
+.vg[data-phase="room"] .vg-state,
 .vg[data-phase="review"] .vg-state { display: flex; }
+.vg-inset, .vg-room, .vg-skip { display: none; }
+.vg[data-phase="review"] .vg-inset,
+.vg[data-phase="reveal"] .vg-inset { display: block; }
+.vg[data-phase="opening"] .vg-room { display: flex; }
+.vg[data-phase="opening"] .vg-skip,
+.vg[data-phase="room"] .vg-skip { display: block; }
+.vg:not([data-phase="opening"]):not([data-phase="room"]) .vg-radio { display: none; }
+.vg[data-phase="opening"] .vg-top { display: none; }
 .vg[data-phase="review"] .vg-bars,
 .vg[data-phase="reveal"] .vg-bars { display: block; }
 .vg[data-phase="review"] .vg-panel { display: grid; }
@@ -3260,10 +3318,44 @@ html .splash__name { color: #fff; font-weight: 900; }
 .vg-bars::after { bottom: 0; }
 .vg-bars__tag {
     position: absolute; z-index: 1;
-    right: calc(var(--gutter) + var(--safe-r)); top: calc(var(--vg-bar) + 10px);
+    right: calc(var(--gutter) + var(--safe-r) + var(--vg-inset) + 14px); top: calc(max(var(--vg-bar), 66px) + 9px + var(--safe-t));
     padding: 5px 10px 4px; background: #fff; color: var(--ink);
     font: 800 15px/1 var(--font-cond); letter-spacing: .06em; text-transform: uppercase;
 }
+
+/* the VAR room in the corner of the replay: the frame, the picture in it is drawn on the canvas */
+.vg-inset {
+    position: absolute; z-index: 1; box-sizing: content-box;
+    top: calc(max(var(--vg-bar), 66px) + 12px + var(--safe-t)); right: calc(var(--gutter) + var(--safe-r));
+    width: var(--vg-inset); aspect-ratio: 16 / 9;
+    outline: 3px solid #fff;
+}
+.vg.is-inset-left .vg-inset { right: auto; left: calc(var(--gutter) + 3px + var(--safe-l)); top: calc(max(var(--vg-bar), 66px) + 46px + var(--safe-t)); }
+.vg.is-inset-off .vg-inset { display: none !important; }
+.vg.is-inset-left .vg-bars__tag, .vg.is-inset-off .vg-bars__tag { right: calc(var(--gutter) + var(--safe-r)); }
+.vg-inset__tag {
+    position: absolute; left: -3px; top: calc(100% + 3px); right: -3px; padding: 5px 8px 4px;
+    background: var(--vg-navy); color: #fff; font: 800 14px/1 var(--font-cond); letter-spacing: .05em; text-transform: uppercase;
+}
+/* the VAR room in full: which stadium, what they say, on to the replay */
+.vg-room {
+    position: absolute; left: calc(var(--gutter) + var(--safe-l)); top: calc(8px + var(--safe-t));
+    align-items: stretch; height: 40px; white-space: nowrap;
+}
+.vg-room > span { display: grid; place-items: center; padding: 0 14px; }
+.vg-room__mark { background: #fff; color: var(--vg-navy); font: 800 22px/1 var(--font-cond); text-transform: uppercase; }
+.vg-room__stadium { background: var(--vg-navy); color: #fff; font: 700 19px/1 var(--font-cond); }
+.vg-radio {
+    position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(26px + var(--safe-b));
+    display: flex; align-items: stretch; max-width: calc(100% - 2 * var(--gutter));
+}
+.vg-radio__who { display: grid; place-items: center; padding: 10px 14px 9px; background: var(--yellow); color: var(--ink); font: 800 18px/1 var(--font-cond); text-transform: uppercase; }
+.vg-radio__text { padding: 10px 16px; background: var(--vg-deep); color: #fff; font: 500 18px/1.25 var(--font-text); }
+.vg-skip {
+    position: absolute; right: calc(var(--gutter) + var(--safe-r)); bottom: calc(26px + var(--safe-b));
+    min-height: 44px; padding: 0 16px; background: rgba(18, 21, 18, .86); color: #fff; font: 700 17px/1 var(--font-cond);
+}
+@media (hover: hover) { .vg-skip:hover { background: #fff; color: var(--ink); } }
 
 /* top left: who you are, the round, the points */
 .vg-top {

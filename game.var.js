@@ -7,6 +7,10 @@
 // The answer is checked against what really happened in the scene, shown
 // with the lines on the grass and the margin in centimetres. A right call
 // scores 100, up to 50 more for a quick one, and 25 extra from three in a row.
+// It starts by picking the stadium (Stadion kiezen), and between the pitch and
+// the replay you are in the VAR room (game.varroom.js): the three at the desk
+// see the incident come up on their screens, and the picture goes into the big
+// one, which is your replay. During the replay they stay in the corner.
 //
 // The scenes are scripted, not played by the match engine: every player, the
 // ball and the officials follow paths in time, so the replay can go back and
@@ -25,6 +29,9 @@ const VARGAME = (() => {
     const DECIDE_S = 20;                 // seconds for a decision, from the start of the replay
     const SLOW = 0.35;                   // replay speed
     const INTRO_S = 2.6, CALL_S = 2.2, REVEAL_S = 4.6;
+    const OPEN_S = 8.2, OPEN_CUTS = [['wide', 2.6], ['close', 2.4], ['push', 3.2]];      // into the VAR room, once
+    const ROOM_S = [4.6, 3.6], ROOM_PUSH = 2.0;       // the VAR room in a round (the first a little longer), and its move into the screen
+    const ROOM_SHOTS = ['faces', 'side', 'hands', 'wide'];
     const UNIT_CM = 10500 / FIELD_W;     // a pitch unit in centimetres (the pitch is 105 m long)
     const GX = FIELD_W / 2;              // the goal line under attack, in the attack's own frame
     const BALL_R = BALL_VISUAL_R;        // the ball as you see it (game.js)
@@ -40,24 +47,28 @@ const VARGAME = (() => {
             answers: ['Goal telt', 'Buitenspel'], moment: 'Moment van de pass',
             rule: 'Stond de aanvaller verder dan de voorlaatste verdediger op het moment van de pass? Dan is het buitenspel.',
             cams: ['Lijncamera', 'Hoofdcamera'],
+            radio: [['Assistent', 'Mogelijk buitenspel bij de goal.'], ['VAR', 'We checken. Nog niet aftrappen.']],
         },
         penalty: {
             title: 'Strafschop?', subject: 'Mogelijke strafschop', question: 'Is het een strafschop?',
             answers: ['Strafschop', 'Geen strafschop'], moment: 'Moment van het contact',
             rule: 'Speelt de verdediger eerst de bal, dan is het geen strafschop. Raakt hij eerst de man, dan wel.',
             cams: ['Zijkant', 'Bovenaf'],
+            radio: [['Assistent', 'Er is contact in het strafschopgebied.'], ['VAR', 'Wacht even, we kijken het terug.']],
         },
         card: {
             title: 'Rood of geel?', subject: 'Mogelijke rode kaart', question: 'Welke kaart?',
             answers: ['Rode kaart', 'Gele kaart'], moment: 'Moment van de overtreding',
             rule: 'Staat er niemand meer tussen de aanvaller en het doel (de keeper telt niet mee)? Dan is het rood.',
             cams: ['Overzicht', 'Zijkant'],
+            radio: [['Assistent', 'Kijk of er nog een verdediger achter staat.'], ['VAR', 'We checken op rood.']],
         },
         goalline: {
             title: 'Over de lijn?', subject: 'Bal over de lijn?', question: 'Was het een goal?',
             answers: ['Goal', 'Geen goal'], moment: 'Moment van de stuit',
             rule: 'Alleen als de hele bal over de hele lijn is, is het een goal.',
             cams: ['Boven de lijn', 'Laag bij de paal'],
+            radio: [['Operator', 'Ik pak de camera boven de lijn.'], ['VAR', 'Is hij er helemaal over?']],
         },
     };
 
@@ -524,13 +535,18 @@ const VARGAME = (() => {
         $('game-screen')?.classList.add('is-vargame');
         buildUi();
         buildFx();
+        if (typeof VARROOM !== 'undefined') VARROOM.open(stadiumLine());
         // no arrow, no stamina bar: nobody is yours here
         [...team1Players, ...team2Players].forEach((p) => {
             if (p.userData.arrow) p.userData.arrow.visible = false;
             if (p.userData.staminaBar) p.userData.staminaBar.bar.visible = false;
         });
         if (!keyBound && typeof window !== 'undefined') { window.addEventListener('keydown', onKey); keyBound = true; }
-        nextRound();
+        nextRound(opts.again ? 'intro' : 'opening');
+    }
+    function stadiumLine() {
+        const st = matchStadium();
+        return [st.name, st.city].filter(Boolean).join(' · ');
     }
 
     function stop() {
@@ -538,6 +554,7 @@ const VARGAME = (() => {
         if (ui && ui.root && ui.root.remove) ui.root.remove();
         ui = null;
         clearFx();
+        if (typeof VARROOM !== 'undefined') VARROOM.close();
         if (keyBound && typeof window !== 'undefined') { window.removeEventListener('keydown', onKey); keyBound = false; }
         G = null;
         STATE.varGame = false;
@@ -555,7 +572,7 @@ const VARGAME = (() => {
         };
     }
 
-    function nextRound() {
+    function nextRound(first = 'intro') {
         if (!G) return;
         G.i++;
         if (G.i >= ROUNDS) { finish(); return; }
@@ -573,7 +590,7 @@ const VARGAME = (() => {
         set(ui.cardRule, K.rule);
         ui.cardLevel.dataset.level = String(1 + Math.round(r.d * 4));
         set(ui.round, `${G.i + 1}/${ROUNDS}`);
-        go('intro');
+        go(first);
         showFx(false);
     }
 
@@ -582,8 +599,26 @@ const VARGAME = (() => {
         G.pt = 0;
         G.log.push(`${G.i}:${phase}`);
         if (ui) ui.root.dataset.phase = phase;
-        labels(phase !== 'review' && phase !== 'reveal');
+        labels(phase !== 'review' && phase !== 'reveal' && phase !== 'room');
         const sc = G.sc, K = KINDS[sc.kind];
+        const inRoom = typeof VARROOM !== 'undefined';
+        if (phase === 'opening') {
+            G.cutAt = -1;
+            if (inRoom) VARROOM.act('headset');
+            set(ui.roomStadium, stadiumLine());
+            radio(null);
+        }
+        if (phase === 'room') {
+            G.cutAt = -1;
+            G.t = sc.rp[0]; G.prevT = G.t;
+            G.roomS = ROOM_S[G.i > 0 ? 1 : 0];
+            apply(G.t, 0);
+            snap();
+            showFx(false);
+            if (inRoom) VARROOM.act('check');
+            setState('Check', K.subject);
+            radio(null);
+        }
         if (phase === 'live') { G.t = 0; G.prevT = 0; }
         if (phase === 'call') {
             G.t = sc.T;
@@ -592,7 +627,7 @@ const VARGAME = (() => {
             setState('Check', K.subject);
         }
         if (phase === 'review') {
-            if (typeof flashCut === 'function') flashCut();
+            if (inRoom) { VARROOM.act('watch'); VARROOM.cut('inset', 1); placeInset(); }
             G.t = sc.rp[0]; G.prevT = G.t;
             G.playing = true; G.frozeOnce = false; G.left = DECIDE_S; G.cam = 0; G.camNow = null;
             apply(G.t, 0);
@@ -638,6 +673,7 @@ const VARGAME = (() => {
         set(ui.next, G.i + 1 >= ROUNDS ? 'Uitslag' : 'Volgende');
         go('reveal');
         showFx(true);
+        if (typeof VARROOM !== 'undefined') VARROOM.act(right ? 'right' : late ? 'late' : 'wrong');
     }
 
     function finish() {
@@ -645,6 +681,7 @@ const VARGAME = (() => {
         G.log.push('done');
         if (ui) ui.root.dataset.phase = 'done';
         showFx(false);
+        if (typeof VARROOM !== 'undefined') { VARROOM.act('end'); VARROOM.cut('end', 26); }
         const right = G.results.filter(r => r.right).length;
         const best = readBest(), record = G.points > best;
         if (record) writeBest(G.points);
@@ -703,10 +740,114 @@ const VARGAME = (() => {
         if (c === 'KeyC' && !e.repeat && G.phase === 'reveal') { e.preventDefault(); nextCam(); return; }
         if ((c === 'Space' || c === 'Enter' || c === 'NumpadEnter') && !e.repeat) {
             e.preventDefault();
-            if (G.phase === 'intro') go('live');
-            else if (G.phase === 'call') go('review');
+            if (G.phase === 'opening' || G.phase === 'room') { if (G.pt > 0.3) skip(); }     // not the Enter that picked the stadium
+            else if (G.phase === 'intro') go('live');
+            else if (G.phase === 'call') go('room');
             else if (G.phase === 'reveal') nextRound();
-            else if (G.phase === 'done' && c !== 'Space') start();
+            else if (G.phase === 'done' && c !== 'Space') start({ again: true });
+        }
+    }
+
+    // straight on from the VAR room
+    function skip() {
+        if (!G) return;
+        if (G.phase === 'opening') go('intro');
+        else if (G.phase === 'room') go('review');
+    }
+
+    // ------------------------------------------------ the VAR room
+    // which shot it is on, at time t of a row of [shot, seconds]
+    function roomCut(cuts, t) {
+        let at0 = 0;
+        for (let i = 0; i < cuts.length; i++) {
+            if (t < at0 + cuts[i][1] || i === cuts.length - 1) {
+                if (G.cutAt !== i) { G.cutAt = i; if (typeof VARROOM !== 'undefined') VARROOM.cut(cuts[i][0], cuts[i][1]); }
+                return;
+            }
+            at0 += cuts[i][1];
+        }
+    }
+    function radio(line) {
+        if (!ui) return;
+        ui.radio.hidden = !line;
+        if (line) { set(ui.radioWho, line[0]); set(ui.radioText, line[1]); }
+    }
+    const OPEN_RADIO = [[2.7, 'VAR', 'Scheids, hoor je ons?'], [4.3, 'Scheidsrechter', 'Luid en duidelijk.'], [6.0, 'VAR', 'Dan kunnen we beginnen.']];
+    function openingFrame() {
+        roomCut(OPEN_CUTS, G.pt);
+        const l = OPEN_RADIO.filter(r => G.pt >= r[0]).pop();
+        radio(l ? [l[1], l[2]] : null);
+        if (G.pt >= OPEN_S) go('intro');
+    }
+    // the incident on the screens, at half speed; then it is wound back to where your replay starts
+    function roomFrame() {
+        const sc = G.sc, push0 = G.roomS - ROOM_PUSH, K = KINDS[sc.kind];
+        roomCut([[ROOM_SHOTS[G.i % ROOM_SHOTS.length], push0], ['push', ROOM_PUSH]], G.pt);
+        const [r0, r1] = sc.rp;
+        if (G.pt < push0) G.t = Math.min(r1, r0 + G.pt * 0.6);
+        else {
+            const k = Math.min(1, (G.pt - push0) / (ROOM_PUSH * 0.6));
+            G.t = r0 + Math.min(r1 - r0, push0 * 0.6) * (1 - k);
+        }
+        radio(G.pt < 0.35 ? null : K.radio[G.pt < G.roomS * 0.52 ? 0 : 1]);
+        if (G.pt >= G.roomS) { G.t = r0; go('review'); }
+    }
+    // what is on the screens: the big one, and the four others
+    function feeds() {
+        const sc = G.sc, gx = sc.g * GX;
+        const tv = { position: camera.position, quaternion: camera.quaternion, fov: camera.fov };
+        const own = sc.cams.map(c => ({ pos: c.pos, look: c.look, fov: fovFor(c.fov) }));
+        const high = { pos: { x: 0, y: 88, z: FIELD_L / 2 + 60 }, look: { x: 0, y: 0, z: 0 }, fov: 42 };
+        const post = { pos: { x: gx + sc.g * 3, y: 8, z: GOAL_W / 2 + 14 }, look: { x: gx - sc.g * 24, y: 2, z: -4 }, fov: 54 };
+        const side = { pos: { x: gx - sc.g * 46, y: 9, z: FIELD_L / 2 + 16 }, look: { x: gx - sc.g * 12, y: 3, z: 0 }, fov: 40 };
+        if (G.phase === 'room') return { main: G.cutAt > 0 ? own[0] : own[1], four: [own[0], own[1], post, tv] };
+        return { main: tv, four: [high, post, side, tv] };
+    }
+    // the picture: the room, or the pitch with the room in the corner (game.js: animate)
+    let insetKey = '', inset = null;
+    // top right, or top left when somebody you have to judge would be under it
+    // (at the moment that counts, from either camera); and if both are in the way, not at all
+    function placeInset() {
+        if (!ui || !VARROOM.isOpen()) return;
+        const sc = G.sc, t = sc.tKey, f = sc.fx || {}, pts = [];
+        const man = (x, z) => pts.push([x, 0, z], [x, 4, z], [x, 8, z]);
+        ['Aatt', 'Ddef'].forEach((id) => { const p = at(sc.act[id].k, t); man(p[0], p[1]); });
+        ['ring', 'cover', 'foot'].forEach((k) => { if (f[k]) man(f[k].x, f[k].z); });
+        if (sc.kind !== 'offside') pts.push(ballAt(sc.ball, t));
+        const c = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 1, 2000), v = new THREE.Vector3();
+        const seen = [];
+        sc.cams.forEach((s) => {
+            c.fov = fovFor(s.fov);
+            c.updateProjectionMatrix();
+            c.position.set(s.pos.x, s.pos.y, s.pos.z);
+            c.lookAt(s.look.x, s.look.y, s.look.z);
+            c.updateMatrixWorld(true);
+            pts.forEach((p) => { v.set(p[0], p[1], p[2]).project(c); if (v.z < 1) seen.push([(v.x + 1) / 2 * window.innerWidth, (1 - v.y) / 2 * window.innerHeight]); });
+        });
+        const clear = () => {
+            const r = ui.inset.getBoundingClientRect(), pad = 24;
+            return !seen.some(([x, y]) => x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad + 20);
+        };
+        ui.root.classList.remove('is-inset-left', 'is-inset-off');
+        if (!clear()) {
+            ui.root.classList.add('is-inset-left');
+            if (!clear()) { ui.root.classList.remove('is-inset-left'); ui.root.classList.add('is-inset-off'); }
+        }
+        insetKey = '';
+    }
+    function render() {
+        const room = G && G.sc && typeof VARROOM !== 'undefined' && VARROOM.isOpen();
+        if (room && (G.phase === 'opening' || G.phase === 'room' || G.phase === 'done')) {
+            const f = feeds();
+            VARROOM.feed(scene, f.main, f.four);
+            VARROOM.draw();
+            return;
+        }
+        renderer.render(scene, camera);
+        if (room && (G.phase === 'review' || G.phase === 'reveal') && ui) {
+            const key = `${window.innerWidth}x${window.innerHeight}:${G.phase}`;
+            if (key !== insetKey) { insetKey = key; inset = ui.inset.getBoundingClientRect(); }
+            if (inset) VARROOM.drawInset(inset.left, inset.top, inset.width, inset.height);
         }
     }
 
@@ -715,9 +856,13 @@ const VARGAME = (() => {
         if (!G || !G.sc) return;
         // a phone held upright: everything waits until it is turned (the rotate hint shows)
         if (typeof IS_TOUCH !== 'undefined' && IS_TOUCH && typeof isPortrait === 'function' && isPortrait()) return;
+        if (typeof VARROOM !== 'undefined') VARROOM.frame(dt);
         const sc = G.sc;
         G.pt += dt;
         switch (G.phase) {
+            case 'opening':
+                openingFrame();
+                break;
             case 'intro':
                 if (G.pt >= INTRO_S) go('live');
                 break;
@@ -730,7 +875,10 @@ const VARGAME = (() => {
                 break;
             }
             case 'call':
-                if (G.pt >= CALL_S) go('review');
+                if (G.pt >= CALL_S) go('room');
+                break;
+            case 'room':
+                roomFrame();
                 break;
             case 'review': {
                 G.left -= dt;
@@ -753,7 +901,7 @@ const VARGAME = (() => {
         G.prevT = G.t;
         apply(G.t, sdt);
         // standing about before and after (intro, the call): limbs settle in real time
-        const anim = G.phase === 'intro' || G.phase === 'call' ? dt : sdt;
+        const anim = G.phase === 'intro' || G.phase === 'call' || G.phase === 'opening' ? dt : sdt;
         if (typeof animatePlayers === 'function') animatePlayers(anim);
         if (typeof REF !== 'undefined') REF.frame(anim);
         if (typeof updateBallShadow === 'function') updateBallShadow();
@@ -841,6 +989,8 @@ const VARGAME = (() => {
         }
         if (at === 'live') go('live');
         else if (at === 'call') go('call');
+        else if (at === 'opening') go('opening');
+        else if (at === 'room') go('room');
         else if (at === 'review' || at === 'reveal') {
             go('review');
             G.t = G.prevT = G.sc.tKey;
@@ -961,7 +1111,7 @@ const VARGAME = (() => {
             scene.add(fx.lane);
         }
         // the goal line is drawn through the whole replay, the ball's footprint only with the answer
-        fx.goal.visible = !!f.goalLine && (G.phase === 'review' || G.phase === 'reveal');
+        fx.goal.visible = !!f.goalLine && (G.phase === 'room' || G.phase === 'review' || G.phase === 'reveal');
         if (f.goalLine) fx.goal.position.set(f.goalLine.x, 0.07, 0);
         fx.foot.visible = on && !!f.foot;
         if (f.foot) {
@@ -1011,6 +1161,18 @@ const VARGAME = (() => {
         const pts = h('span', 'vg-top__points', top);
         ui.points = h('b', '', pts, '0');
         h('span', '', pts, ' pt');
+        // the VAR room in the corner of the replay (drawn on the canvas, in this frame)
+        ui.inset = h('div', 'vg-inset', root);
+        h('span', 'vg-inset__tag', ui.inset, 'VAR-kamer');
+        // in the VAR room: which stadium, and what they say to each other
+        const rm = h('div', 'vg-room', root);
+        h('span', 'vg-room__mark', rm, 'VAR-kamer');
+        ui.roomStadium = h('span', 'vg-room__stadium', rm, '');
+        ui.radio = h('div', 'vg-radio', root);
+        ui.radio.hidden = true;
+        ui.radioWho = h('span', 'vg-radio__who', ui.radio, '');
+        ui.radioText = h('span', 'vg-radio__text', ui.radio, '');
+        button('vg-skip', root, 'Overslaan', skip);
         // top middle: the VAR at work
         const st = h('div', 'vg-state', root);
         h('span', 'vg-state__mark', st, 'VAR');
@@ -1092,7 +1254,8 @@ const VARGAME = (() => {
         ui.endBest = h('span', 'vg-end__best', endCard, '');
         ui.endList = h('ol', 'vg-end__list', endCard);
         const btns = h('div', 'vg-end__btns', endCard);
-        button('vg-end__btn vg-end__btn--gold', btns, 'Nog een keer', () => start());
+        button('vg-end__btn vg-end__btn--gold', btns, 'Nog een keer', () => start({ again: true }));
+        button('vg-end__btn', btns, 'Ander stadion', () => pickVarStadium());
         button('vg-end__btn', btns, 'Naar het menu', () => { if (typeof gotoScreen === 'function') gotoScreen('launch', { replace: true }); });
     }
     function flash(text) {
@@ -1126,7 +1289,7 @@ const VARGAME = (() => {
     }
 
     return {
-        start, stop, frame, launchLabel, jump,
+        start, stop, frame, render, launchLabel, jump,
         active: () => !!G,
         best: readBest,
         // tools/vargame-test.js
@@ -1136,12 +1299,22 @@ const VARGAME = (() => {
             state: () => G && { phase: G.phase, i: G.i, t: G.t, pt: G.pt, left: G.left, points: G.points, results: G.results.slice(),
                 playing: G.playing, cam: G.cam, sc: G.sc, log: G.log.slice() },
             answer: (how) => { if (G && G.sc) decide(how === 'right' ? G.sc.truth : 1 - G.sc.truth); },
-            step, togglePlay, nextCam,
+            step, togglePlay, nextCam, skip,
         },
     };
 })();
 
-// From the start screen: the pitch of the chosen stadium, no match, the minigame on it.
+// Jij bent de VAR on the start screen: first where it is played (the stadium
+// you have now is already picked, so one press plays on there), then the game.
+// After a game the same choice, in place of the pitch.
+function pickVarStadium() {
+    openStadiumPicker({
+        brand: 'Jij bent de VAR', title: 'Waar is de wedstrijd?', button: 'Hier de VAR zijn',
+        replace: STATE.screen === 'playing', start: () => startVarGame(),
+    });
+}
+
+// The pitch of the chosen stadium, no match, the minigame on it.
 function startVarGame(opts) {
     STATE.mode = 'cpu';
     STATE.wkMatch = null;
@@ -1155,7 +1328,8 @@ function startVarGame(opts) {
     STATE.scoring = false;
     STATE.setPiece = null;
     if (typeof resetTouch === 'function') resetTouch();
-    gotoScreen('playing');
+    // from Stadion kiezen: in its place, so going back ends on the start screen
+    gotoScreen('playing', { replace: STATE.screen === 'stadium' });
     if (typeof paintHud === 'function') paintHud();
     initThree();
     STATE.inputLocked = true;
@@ -1165,7 +1339,7 @@ function startVarGame(opts) {
 (function wireVarGame() {
     if (typeof document === 'undefined') return;
     const btn = document.getElementById('launch-var');
-    if (btn && btn.addEventListener) btn.addEventListener('click', () => startVarGame());
+    if (btn && btn.addEventListener) btn.addEventListener('click', () => pickVarStadium());
     VARGAME.launchLabel();
     if (typeof location !== 'undefined' && typeof URLSearchParams !== 'undefined') {
         const q = new URLSearchParams(location.search);

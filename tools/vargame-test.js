@@ -11,8 +11,10 @@
 //      pitch and the ball stays sensible;
 //   2. checks the eight-round plan (every kind twice, once each way);
 //   3. plays whole games through the real flow (intro, live, the referee's
-//      call, the replay, your answer, the reveal), answering right, wrong and
-//      too late, using the replay controls, and checks the score.
+//      call, the VAR room, the replay, your answer, the reveal), answering
+//      right, wrong and too late, using the replay controls, skipping the VAR
+//      room once, and checks the score. The room itself (game.varroom.js) is
+//      loaded but not drawn: there is no renderer here.
 //
 //   node tools/vargame-test.js            everything
 //   node tools/vargame-test.js --quick    fewer scenes
@@ -43,7 +45,7 @@ const BRIDGE = `
     get officials() { return REF.officials; },
     C: { FIELD_W, FIELD_L, GOAL_W, GOAL_H, GOAL_DEPTH, PEN_DEPTH, PEN_WIDTH, BALL_SIZE },
 };`;
-const SOURCE = ['game.core.js', 'game.ui.js', 'game.players.js', 'game.js', 'game.referee.js', 'game.var.js']
+const SOURCE = ['game.core.js', 'game.ui.js', 'game.players.js', 'game.js', 'game.referee.js', 'game.varroom.js', 'game.var.js']
     .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n;\n') + BRIDGE;
 
 function load(seed) {
@@ -234,6 +236,15 @@ function playGame(gameSeed, pattern) {
             const nums = [sim.__vg.ball.position.x, sim.__vg.ball.position.y, sim.__vg.ball.position.z,
                 ...[...sim.__vg.team1, ...sim.__vg.team2].flatMap(p => [p.position.x, p.position.z])];
             if (nums.some(n => !Number.isFinite(n))) { fail(where, `geen getal in ronde ${st.i + 1} (${st.phase})`); return; }
+            // the VAR room starts at the beginning of the replay; skipping it goes to the replay
+            if (st.phase === 'room' && st.i === 1 && !did.skip) {
+                did.skip = true;
+                X.skip();
+                const now = X.state();
+                if (now.phase !== 'review' || Math.abs(now.t - now.sc.rp[0]) > 1e-9) fail(where, 'de VAR-kamer overslaan gaat niet naar het begin van de herhaling');
+                continue;
+            }
+            if (st.phase === 'review' && st.pt === 0 && Math.abs(st.t - st.sc.rp[0]) > 1e-9) fail(where, 'de herhaling begint niet aan het begin');
             // the replay controls, once
             if (st.phase === 'review' && !did.controls) {
                 did.controls = true;
@@ -277,7 +288,8 @@ function playGame(gameSeed, pattern) {
     // every round through every step, in order
     for (let i = 0; i < X.ROUNDS; i++) {
         const steps = st.log.filter(x => x.startsWith(i + ':')).map(x => x.split(':')[1]).join('>');
-        if (steps !== 'intro>live>call>review>reveal') fail(where, `ronde ${i + 1}: ${steps}`);
+        const want = (i === 0 ? 'opening>' : '') + 'intro>live>call>room>review>reveal';
+        if (steps !== want) fail(where, `ronde ${i + 1}: ${steps}`);
     }
     // a quick right answer is worth more than a slow one
     const rights = res.map((r, i) => ({ r, i })).filter(x => x.r.right);

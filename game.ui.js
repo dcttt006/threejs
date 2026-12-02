@@ -56,8 +56,8 @@ function bindLaunch() {
     $('launch-cpu').addEventListener('click', () => { setMode('cpu'); goToSetup(); });
     $('launch-keeper')?.addEventListener('click', () => { setMode('keeper'); goToSetup(); });
     // the other ways into a match are never keeper-only (they run before their own handlers)
-    ['launch-online', 'launch-wk', 'launch-var'].forEach((id) => $(id)?.addEventListener('click', () => { STATE.keeperMode = false; }, true));
-    $('launch-stadium-pick').addEventListener('click', openStadiumPicker);
+    ['launch-online', 'launch-wk', 'launch-var', 'launch-latje'].forEach((id) => $(id)?.addEventListener('click', () => { STATE.keeperMode = false; }, true));
+    $('launch-stadium-pick').addEventListener('click', () => openStadiumPicker());
     $('launch-settings').addEventListener('click', openSettings);
     updateLaunchSettingsLabel();
     bindSettings();

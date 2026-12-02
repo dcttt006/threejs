@@ -372,6 +372,7 @@ function buildGoals() {
         }
         const bar = new THREE.Mesh(new THREE.CylinderGeometry(R, R, GOAL_W + R * 2, 12), postMat);
         bar.rotation.x = Math.PI / 2;
+        bar.name = 'goal-bar-' + side;                     // Latje trappen shakes it
         bar.position.set(x, GOAL_H, 0);
         scene.add(bar);
 
@@ -1111,6 +1112,13 @@ function animate(now) {
     // Jij bent de VAR plays its own scripted scenes, no match (game.var.js)
     if (STATE.varGame && typeof VARGAME !== 'undefined' && VARGAME.active()) {
         if (!STATE.paused) VARGAME.frame(frameDt);
+        VARGAME.render();                    // the pitch, or the VAR room (game.varroom.js)
+        return;
+    }
+
+    // Latje trappen: only a taker, a ball and the bar (game.latje.js)
+    if (STATE.latje && typeof LATJE !== 'undefined' && LATJE.active()) {
+        if (!STATE.paused) LATJE.frame(frameDt);
         renderer.render(scene, camera);
         return;
     }
@@ -3832,6 +3840,7 @@ function teardownGame() {
     if (typeof ONLINE !== 'undefined') ONLINE.onTeardown();
     if (typeof PENS !== 'undefined' && PENS.active()) PENS.stop();       // left during a shoot-out
     if (typeof VARGAME !== 'undefined' && VARGAME.active()) VARGAME.stop();   // left the VAR minigame
+    if (typeof LATJE !== 'undefined' && LATJE.active()) LATJE.stop();
     if (animationId) cancelAnimationFrame(animationId);
     animationId = null;
     STATE.gameStartTime = null;

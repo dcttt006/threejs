@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,500;1,600;1,700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&family=Saira+Condensed:wght@900&family=Barlow+Semi+Condensed:wght@700&family=Montserrat:wght@500;600;700&family=Silkscreen&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=147">
+    <link rel="stylesheet" href="styles.css?v=149">
 </head>
 <body>
     <!-- shared icons -->
@@ -104,6 +104,11 @@
                         <svg class="home__tile-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="24" rx="2"/><path d="M18 40h12M24 33v7M14 26l7-9 5 6 4-4 4 7"/></svg>
                         <span class="home__tile-label">Jij bent de VAR</span>
                         <span class="home__tile-meta" id="launch-var-meta">Minigame</span>
+                    </button>
+                    <button id="launch-latje" class="home__tile" type="button">
+                        <svg class="home__tile-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 40V16h38v24"/><circle cx="31" cy="9" r="5"/></svg>
+                        <span class="home__tile-label">Latje trappen</span>
+                        <span class="home__tile-meta" id="launch-latje-meta">Minigame</span>
                     </button>
                 </div>
             </section>
@@ -641,7 +646,7 @@
             <button id="stadium-back" class="back" type="button">
                 <svg aria-hidden="true"><use href="#icon-back"/></svg>Terug
             </button>
-            <span class="topbar__brand">Pitch Royale</span>
+            <span class="topbar__brand" id="stadium-brand">Pitch Royale</span>
         </header>
 
         <main class="page">
@@ -777,16 +782,18 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script src="game.core.js?v=198"></script>
     <script src="game.screen.js?v=34"></script>
-    <script src="game.stadium.js?v=138"></script>
-    <script src="game.ui.js?v=140"></script>
+    <script src="game.stadium.js?v=140"></script>
+    <script src="game.ui.js?v=142"></script>
     <script src="game.wk.js?v=116"></script>
     <script src="stats.config.js?v=116"></script>
     <script src="game.stats.js?v=118"></script>
     <script src="game.players.js?v=1"></script>
-    <script src="game.js?v=155"></script>
+    <script src="game.js?v=157"></script>
     <script src="game.referee.js?v=7"></script>
     <script src="game.pens.js?v=3"></script>
-    <script src="game.var.js?v=1"></script>
+    <script src="game.varroom.js?v=1"></script>
+    <script src="game.var.js?v=2"></script>
+    <script src="game.latje.js?v=1"></script>
     <script src="game.online.js?v=8"></script>
 </body>
 </html>

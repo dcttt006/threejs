@@ -83,6 +83,7 @@ let stadiumPickerIdx = 0;            // index in STADIUMS of the stadium shown
 let pickerStep = 'leagues';          // 'leagues' | 'stadiums'
 let pickerLeague = null;             // the open competition (from stadiumLeagues())
 let pickerTile = 0;                  // the highlighted tile in step 1
+let pickerFor = null;                // picking for a game that starts right after: { brand, title, button, start }
 
 function bindStadium() {
     const back    = $('stadium-back');
@@ -105,6 +106,7 @@ function bindStadium() {
             updateLaunchStadiumLabel();
             preloadSelectedStadium();
         }
+        if (stadium && pickerFor) { pickerFor.start(); return; }
         history.back();
     });
 
@@ -146,12 +148,17 @@ function leagueColumns() {
     return Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length);
 }
 
-function openStadiumPicker() {
+// with `purpose` (Jij bent de VAR) it opens on the stadiums, at the one you have
+// now, and the button starts that game there
+function openStadiumPicker(purpose) {
+    pickerFor = purpose && purpose.start ? purpose : null;
+    setText('stadium-brand', pickerFor ? pickerFor.brand : 'Pitch Royale');
     const sel = getSelectedStadium();
     stadiumPickerIdx = Math.max(0, STADIUMS.findIndex(s => s.id === sel.id));
     pickerTile = Math.max(0, stadiumLeagues().findIndex(l => l.id === leagueOf(sel.id).id));
-    gotoScreen('stadium');
-    showLeagueTiles();
+    gotoScreen('stadium', { replace: !!(pickerFor && pickerFor.replace) });
+    if (pickerFor) openLeague(leagueOf(sel.id).id);
+    else showLeagueTiles();
 }
 
 // step 1: the competitions
@@ -224,10 +231,10 @@ function openLeague(id) {
     $('stadium-leagues').hidden = true;
     // shown first, so the viewer has real dimensions when the 3D preview measures itself
     $('stadium-pick').hidden = false;
-    setText('stadium-title', pickerLeague.name);
+    setText('stadium-title', pickerFor ? pickerFor.title : pickerLeague.name);
     const sub = $('stadium-sub');
     sub.hidden = false;
-    setText('stadium-sub', `${pickerLeague.land} · ${pickerLeague.list.length === 1 ? '1 stadion' : pickerLeague.list.length + ' stadions'}`);
+    setText('stadium-sub', `${pickerFor ? pickerLeague.name + ' · ' : ''}${pickerLeague.land} · ${pickerLeague.list.length === 1 ? '1 stadion' : pickerLeague.list.length + ' stadions'}`);
     renderLeagueStrip();
     renderStadiumList(true);
     renderStadiumCard(stadiumPickerIdx);
@@ -354,7 +361,7 @@ function renderStadiumCard(idx) {
     setText('stadium-name', stadium.name);
     setText('stadium-club', [stadium.club, stadium.city].filter(Boolean).join(' · '));
     setText('stadium-cap', `${stadium.capacity} plaatsen`);
-    setText('stadium-confirm', isChosen ? 'Dit stadion houden' : 'Dit stadion kiezen');
+    setText('stadium-confirm', pickerFor ? pickerFor.button : isChosen ? 'Dit stadion houden' : 'Dit stadion kiezen');
     renderRoofButtons(stadium);
 
     const slot = $('stadium-viewer');
@@ -867,8 +874,9 @@ function dressStadium(arena, stadium) {
     // Alleen keeper: the camera is behind your goal, looking up the pitch, so
     // only the column over the pitch goes (the near stand stays), and behind
     // your goal everything between the camera and the pitch
-    if (STATE.keeperMode && STATE.screen === 'playing') {
-        const own = STATE.p1.team === 1 ? -1 : 1;
+    // (Latje trappen the same: from the pitch at the right-hand goal)
+    if ((STATE.keeperMode || STATE.latje) && STATE.screen === 'playing') {
+        const own = STATE.latje || STATE.p1.team === 1 ? -1 : 1;
         block[own < 0 ? 1 : 0].constant = -(FIELD_W / 2 + 45);
         block.push(new THREE.Plane(new THREE.Vector3(0, 0, 1), -farZ));
     }
