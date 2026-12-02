@@ -376,6 +376,20 @@ const STADIUMS = [
         view: { lookZ: -12 },
     },
     {
+        id: 'moulay-abdellah',
+        name: 'Prince Moulay Abdellah Stadium',
+        club: 'Marokko',
+        city: 'Rabat',
+        // built from nothing by tools/rabat_build.py (OSM, the photos, Populous); ?v=: raise it with every new export
+        file: 'media/models/stadiums/moulay_abdellah.glb?v=2',
+        capacity: '68.700',
+        pitch: { x: 0.00, z: 0.00, w: 43.31, l: 28.05, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // both screens, the LED ring under the roof and the ribbons (game.screen.js)
+        screen: 'rabat',
+        view: { lookZ: -14 },
+    },
+    {
         id: 'philips-stadion',
         name: 'Philips Stadion',
         club: 'PSV',
@@ -494,6 +508,7 @@ const LEAGUES = [
     { id: 'russia',     name: 'Premjer-Liga',     land: 'Rusland',          flag: 'ru',     stadiums: ['otkritie-arena'] },
     { id: 'kleague',    name: 'K League 1',       land: 'Zuid-Korea',       flag: 'kr',     stadiums: ['jeju'] },
     { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife'] },
+    { id: 'afcon',      name: 'Afrika Cup',       land: 'Marokko',          flag: 'ma',     stadiums: ['moulay-abdellah'] },
     { id: 'college',    name: 'College',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['jordan-hare'] },
 ];
 // the competitions with their stadiums (catalog entries), only those that have any

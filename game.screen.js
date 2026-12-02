@@ -54,6 +54,12 @@
 // top MONUMENTO AL FÚTBOL MUNDIAL - ESTADIO CENTENARIO, the golden cup in the
 // middle, the home crest left and the other right, the score '1 x 1' between
 // them and the clock under it (media/hud/boca.png, media/hud/millonarios.png).
+// screen: 'rabat' (Prince Moulay Abdellah Stadium) is both big screens there, as
+// on the photo of Maroc - Gabon: red, a football's panels in cream in two
+// corners, the competition and the stadium on top, a flag with the country's
+// name either side of the score and the clock under it; on the same canvas the
+// LED ring under the roof (the Africa Cup's words, the score with both flags in
+// hexagons) and the ribbons (the words on maroon, MOROCCO on red, the score).
 // =====================================================
 
 const STADIUM_SCREEN = (() => {
@@ -268,6 +274,7 @@ const STADIUM_SCREEN = (() => {
         [pCanvas, pCtx, pTexture] = make(1024, 512, 512 / PH_);
         [cCanvas, cCtx, cTexture] = make(1024, 512, 512 / CH_);
         [qCanvas, qCtx, qTexture] = make(1024, 1024, 1);
+        [rbCanvas, rbCtx, rbTexture] = make(RBW, RBH, 1);
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
         xCtx.setTransform(1024 / XW, 0, 0, 512 / XH, 0, 0);
@@ -1037,6 +1044,203 @@ const STADIUM_SCREEN = (() => {
         qTexture.needsUpdate = true;
     }
 
+    // ---- Prince Moulay Abdellah Stadium. One canvas of 2048 x 1024 (the same boxes
+    // as in tools/rabat_build.py): the screen in the top left 1200 x 625, the
+    // ring's words in rows 640-768 and its score in rows 800-928, the ribbons
+    // at x 1216-2032: the words (24-80), MOROCCO (120-176), the score (216-272)
+    const RBW = 2048, RBH = 1024, RB_FONT = '"Montserrat", "Arial", sans-serif';
+    let rbCanvas = null, rbCtx = null, rbTexture = null;
+    let rbBase = null, rbBaseKey = '';             // all that stays the same, drawn once
+    const rbWeights = [500, 600, 800];
+    if (typeof document !== 'undefined' && document.fonts && document.fonts.load) {
+        rbWeights.forEach((w) => document.fonts.load(`${w} 60px "Montserrat"`).then(() => { rbBaseKey = ''; last = ''; redraw(); }).catch(() => {}));
+    }
+    const RB = { red: '#c2262d', lit: '#dc3a3d', dark: '#8d1a22', cream: '#efcfae', pale: '#fbe9d6', ring: '#dd2a2c' };
+    function rabatTeams() {
+        if (typeof STATE !== 'undefined' && STATE.wkMatch && typeof WK_TEAMS !== 'undefined') return wkTeams().map(t => ({ name: t.code, code: t.code, flag: t.flag }));
+        return [{ name: 'MAROC', code: 'MAR', flag: 'ma' }, { name: 'SENEGAL', code: 'SEN', flag: 'sn' }];      // the final of 18 January 2026
+    }
+    function rbText(c, str, x, y, size, weight, color, align = 'center', spacing = 0, maxW) {
+        c.font = `${weight} ${size}px ${RB_FONT}`;
+        if ('letterSpacing' in c) c.letterSpacing = `${spacing}px`;
+        c.fillStyle = color; c.textAlign = align; c.textBaseline = 'alphabetic';
+        // set on its capitals' middle, so a line sits where the photo has it
+        const cap = size * 0.70;
+        c.fillText(str, x, y + cap / 2, maxW);
+        const w = c.measureText(str).width;
+        if ('letterSpacing' in c) c.letterSpacing = '0px';
+        return maxW ? Math.min(w, maxW) : w;
+    }
+    const rbPoly = (c, pts) => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
+    function rbFlag(c, t, x, y, w, h) {
+        const im = flagImage(t.flag);
+        if (!im) { rbText(c, t.code, x + w / 2, y + h / 2, h * 0.5, 800, '#ffffff', 'center', 0, w * 0.9); return; }
+        const k = Math.max(w / (im.width || 3), h / (im.height || 2)), iw = (im.width || 3) * k, ih = (im.height || 2) * k;
+        c.save();
+        c.beginPath(); c.rect(x, y, w, h); c.clip();
+        c.drawImage(im, x + w / 2 - iw / 2, y + h / 2 - ih / 2, iw, ih);
+        // an LED is brighter than print
+        c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgb(38,12,10)'; c.fillRect(x, y, w, h);
+        c.restore();
+    }
+    // a flag in a long hexagon with a white edge, as on the ring (the photo of Morocco - Comoros)
+    function rbHex(c, t, cx, cy, w, h) {
+        const p = (k) => [[cx - w / 2 - k, cy], [cx - w * 0.30 - k * 0.5, cy - h / 2 - k], [cx + w * 0.30 + k * 0.5, cy - h / 2 - k], [cx + w / 2 + k, cy], [cx + w * 0.30 + k * 0.5, cy + h / 2 + k], [cx - w * 0.30 - k * 0.5, cy + h / 2 + k]];
+        c.fillStyle = '#ffffff'; rbPoly(c, p(5)); c.fill();
+        c.save(); rbPoly(c, p(0)); c.clip();
+        rbFlag(c, t, cx - w / 2, cy - h / 2, w, h);
+        c.restore();
+    }
+    // the panels of a football in the top left corner (turned half round for the other)
+    function rbCorner(c) {
+        const g = c.createLinearGradient(0, 0, 190, 170);
+        g.addColorStop(0, RB.pale); g.addColorStop(0.55, RB.cream); g.addColorStop(1, '#d9ac86');
+        c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = g; c.fillStyle = g;
+        rbPoly(c, [[-8, -8], [180, -8], [98, 62], [70, 69], [56, 62], [-8, 24]]); c.fill(); c.stroke();
+        rbPoly(c, [[-8, 48], [0, 42], [52, 80], [55, 98], [34, 154], [22, 164], [-8, 164]]); c.fill(); c.stroke();
+        // the seams
+        c.strokeStyle = RB.dark; c.lineWidth = 4;
+        c.beginPath(); c.moveTo(16, -4); c.lineTo(60, 25); c.quadraticCurveTo(70, 31, 80, 25); c.lineTo(122, -4); c.stroke();
+        c.beginPath(); c.moveTo(-4, 34); c.lineTo(50, 70); c.quadraticCurveTo(70, 82, 100, 70); c.lineTo(186, 0); c.stroke();
+        c.beginPath(); c.moveTo(50, 70); c.quadraticCurveTo(62, 84, 60, 100); c.lineTo(38, 158); c.quadraticCurveTo(30, 170, 18, 171); c.lineTo(-4, 171); c.stroke();
+    }
+    // a band's ground: its red with the cup's facets in it, long slanting planes a little lighter and darker
+    function rbFacets(c, x, y, w, h, base, dark, lit, seed) {
+        c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+        const g = c.createLinearGradient(0, y, 0, y + h);
+        g.addColorStop(0, lit); g.addColorStop(0.45, base); g.addColorStop(1, base);
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+        let r = seed;
+        const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+        for (let px = x - h; px < x + w + h;) {
+            const d = h * (0.7 + rnd() * 2.2), sl = (rnd() < 0.5 ? -1 : 1) * h * (0.3 + rnd() * 0.5);
+            c.globalAlpha = 0.10 + rnd() * 0.20; c.fillStyle = rnd() < 0.55 ? dark : lit;
+            rbPoly(c, [[px, y], [px + d, y], [px + d * 0.55 + sl, y + h], [px + sl * 0.4, y + h]]); c.fill();
+            px += d * (0.9 + rnd() * 1.1);
+        }
+        c.globalAlpha = 1;
+        c.restore();
+    }
+    // the white plate with the sponsor's name and CAF; returns its width
+    function rbPlate(c, x, cy, h) {
+        const w = h * 2.55;
+        c.fillStyle = '#ffffff'; c.fillRect(x, cy - h / 2, w, h);
+        rbText(c, 'Total', x + h * 0.14, cy - h * 0.15, h * 0.27, 800, '#e2231a', 'left', 0, h * 0.85);
+        rbText(c, 'Energies', x + h * 0.14, cy + h * 0.16, h * 0.23, 800, '#1d62a8', 'left', 0, h * 0.95);
+        rbText(c, 'CAF', x + h * 1.82, cy, h * 0.62, 800, '#d3122b', 'center', h * 0.06, h * 1.35);
+        return w;
+    }
+    // fine dark lines between an LED's pixels, and the joints of its cabinets
+    let rbGrid = null;
+    function rbPixels(c, x, y, w, h, cell) {
+        if (!rbGrid) {
+            const pc = document.createElement('canvas'); pc.width = pc.height = 3;
+            const px = pc.getContext('2d');
+            px.fillStyle = 'rgba(0,0,0,0.06)'; px.fillRect(2, 0, 1, 3); px.fillRect(0, 2, 3, 1);
+            rbGrid = pc;
+        }
+        c.save();
+        c.fillStyle = c.createPattern(rbGrid, 'repeat'); c.fillRect(x, y, w, h);
+        c.fillStyle = 'rgba(0,0,0,0.05)';
+        for (let i = cell; i < w - 1; i += cell) c.fillRect(Math.round(x + i), y, 1, h);
+        for (let i = cell; i < h - 1; i += cell) c.fillRect(x, Math.round(y + i), w, 1);
+        c.restore();
+    }
+    function rbDrawBase() {
+        const [a, b] = rabatTeams();
+        const key = [a, b].map(t => t.name + !!flagImage(t.flag)).join() + rbWeights.map(w => !!(document.fonts && document.fonts.check && document.fonts.check(`${w} 60px "Montserrat"`))).join();
+        if (rbBase && key === rbBaseKey) return;
+        rbBaseKey = key;
+        if (!rbBase) { rbBase = document.createElement('canvas'); rbBase.width = RBW; rbBase.height = RBH; }
+        const c = rbBase.getContext('2d');
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.fillStyle = '#000000'; c.fillRect(0, 0, RBW, RBH);
+        // ---- the screen (measured on the photo of Maroc - Gabon)
+        let g = c.createRadialGradient(760, 180, 60, 640, 300, 820);
+        g.addColorStop(0, RB.lit); g.addColorStop(0.55, '#cd2e34'); g.addColorStop(1, RB.red);
+        c.fillStyle = g; c.fillRect(0, 0, 1208, 633);
+        c.save(); c.beginPath(); c.rect(0, 0, 1200, 625); c.clip();
+        rbCorner(c);
+        c.translate(1200, 625); c.rotate(Math.PI); rbCorner(c);
+        c.restore();
+        rbText(c, 'FINALE DE LA TOTALENERGIES CAF CAN MAROC 2025', 600, 129, 33, 800, '#ffffff', 'center', 0.5, 960);
+        rbText(c, 'STADE PRINCE MOULAY ABDELLAH - RABAT / 18 JANVIER 2026', 600, 165, 23, 500, '#f6e4e0', 'center', 0.5, 780);
+        const side = (t, x) => {
+            c.fillStyle = RB.pale; c.fillRect(x - 134, 242, 268, 168);
+            rbFlag(c, t, x - 129, 247, 258, 158);
+            rbText(c, t.name, x, 431, 32, 800, '#ffffff', 'center', 0.5, 280);
+        };
+        side(a, 220); side(b, 980);
+        // ---- the ring's words: 108 m over 2048 px, and seen from below: narrow letters
+        const KX = 0.74, ringY = 704;
+        rbFacets(c, 0, 632, RBW, 144, RB.ring, '#a5121d', '#ee463c', 11);
+        const words = 'AFRICA CUP OF NATIONS', city = 'MOROCCO 25';
+        c.save(); c.scale(KX, 1);
+        const total = RBW / KX, PH = 90;
+        c.font = `800 92px ${RB_FONT}`; const w1 = c.measureText(words).width;
+        c.font = `500 92px ${RB_FONT}`; const w2 = c.measureText(city).width;
+        const k = Math.min(1, (total * 0.93 - PH * 2.55 - 70) / (w1 + w2)), fs = 92 * k;
+        let x = (total - (PH * 2.55 + 46 + (w1 + w2) * k + 18)) / 2;
+        // gold slashes before the plate and after the year
+        for (const gx of [x - 78, x - 46, total - x + 22, total - x + 54]) {
+            c.fillStyle = 'rgba(246,146,74,0.6)'; rbPoly(c, [[gx, 632], [gx + 16, 632], [gx + 2, 776], [gx - 14, 776]]); c.fill();
+        }
+        x += rbPlate(c, x, ringY, PH) + 46;
+        x += rbText(c, words, x, ringY, fs, 800, '#ffffff', 'left') + 18;
+        rbText(c, city, x, ringY, fs, 500, '#ffe9df', 'left');
+        c.restore();
+        // ---- the ring's score: the ground, the codes and the hexagons (the figures and the clock are live)
+        rbFacets(c, 0, 792, RBW, 144, RB.ring, '#a5121d', '#ee463c', 29);
+        c.save(); c.scale(KX, 1);
+        const mx = total / 2;
+        rbText(c, a.code, mx - 500, 864, 80, 800, '#ffffff', 'right'); rbHex(c, a, mx - 388, 864, 158, 84);
+        rbText(c, b.code, mx + 500, 864, 80, 800, '#ffffff', 'left'); rbHex(c, b, mx + 388, 864, 158, 84);
+        c.restore();
+        // ---- the ribbons, 816 px over 17.6 m (the score's 26.4 m)
+        rbFacets(c, 1208, 16, 832, 72, '#6d1420', '#3f0a12', '#85202b', 7);
+        c.save(); c.beginPath(); c.rect(1216, 16, 816, 72); c.clip();
+        c.font = `800 34px ${RB_FONT}`; let rw = c.measureText(words).width;
+        c.font = `500 34px ${RB_FONT}`; rw += c.measureText(city).width;
+        const rk = Math.min(1, (816 - 56 - 87 - 24) / rw);          // the plate, the gaps and a margin either side
+        let rx = 1216 + (816 - (87 + 24 + rw * rk)) / 2;
+        rx += rbPlate(c, rx, 52, 34) + 15;
+        rx += rbText(c, words, rx, 52, 34 * rk, 800, '#ffffff', 'left') + 8;
+        rbText(c, city, rx, 52, 34 * rk, 500, '#d9a5a4', 'left');
+        c.restore();
+        rbFacets(c, 1208, 112, 832, 72, '#cf2529', '#a3161d', '#e2393a', 3);
+        rbText(c, 'MOROCCO', 1624, 148, 40, 800, '#ffffff', 'center', 2);
+        for (const ex of [1228, 2020]) {                  // a small hexagon where two pictures meet
+            c.fillStyle = 'rgba(120,16,24,0.55)'; rbPoly(c, [[ex - 26, 148], [ex - 14, 130], [ex + 14, 130], [ex + 26, 148], [ex + 14, 166], [ex - 14, 166]]); c.fill();
+        }
+        rbFacets(c, 1208, 208, 832, 72, '#741420', '#4a0c15', '#8c1e2a', 19);
+        c.save(); c.translate(1624, 244); c.scale(0.70, 1);     // 26.4 m in the same 816 px
+        rbFlag(c, a, -540, -19, 58, 38); rbFlag(c, b, 482, -19, 58, 38);
+        rbText(c, a.name, -466, 0, 38, 800, '#ffffff', 'left', 1, 300); rbText(c, b.name, 466, 0, 38, 800, '#ffffff', 'right', 1, 300);
+        c.restore();
+    }
+    function drawRabat(clock, s1, s2) {
+        if (!rbCtx || activeStyle !== 'rabat') return;
+        const c = rbCtx;
+        rbDrawBase();
+        c.drawImage(rbBase, 0, 0);
+        // the screen: the score in cream, the clock lighter under it
+        rbText(c, String(s1), 474, 329, 160, 600, RB.cream, 'center', 0, 190);
+        rbText(c, String(s2), 748, 329, 160, 600, RB.cream, 'center', 0, 190);
+        rbText(c, clock, 606, 534, 88, 500, RB.cream);
+        rbPixels(c, 0, 0, 1200, 625, 53);
+        // the ring: code, flag, score, the clock, score, flag, code
+        const KX = 0.74, mx = RBW / KX / 2;
+        c.save(); c.scale(KX, 1);
+        rbText(c, String(s1), mx - 232, 864, 96, 800, '#ffffff', 'center', 0, 120);
+        rbText(c, String(s2), mx + 232, 864, 96, 800, '#ffffff', 'center', 0, 120);
+        rbText(c, clock, mx, 864, 70, 600, RB.pale);
+        c.restore();
+        c.save(); c.translate(1624, 244); c.scale(0.70, 1);
+        rbText(c, String(s1), -64, 0, 42, 800, RB.pale); rbText(c, '-', 0, 0, 42, 800, RB.pale); rbText(c, String(s2), 64, 0, 42, 800, RB.pale);
+        c.restore();
+        rbTexture.needsUpdate = true;
+    }
+
     function drawKuip(clock, s1, s2) {
         const c = kCtx, mid = KTOP + (KH - KTOP) / 2;
         c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, KW, KH);
@@ -1114,7 +1318,7 @@ const STADIUM_SCREEN = (() => {
     function redraw() {
         if (!canvas) return;
         const teams = wkTeams();
-        const key = `${wkHeading()}|${new Date().getMinutes()}|${current.clock}|${current.s1}|${current.s2}|${!!logo}|${fontReady}|${kuipFont}|${!!kuipLogo}|${!!kuipAway}|${campinFont}|${!!arenaLogo}|${!!arenaAway}|${!!rmLogo}|${!!fcbLogo}|${bFont}|${!!cbLogo}|${!!ceLogo}|${janAd()}|${!!usgLogo}|${mGoals.join('/')}|${!!xAwayLogo}|${!!psvLogo}|${!!pAwayLogo}|${!!cHome}|${!!cAway}|${campinTeams().map(t => t.code + t.color).join()}|${teams.map(t => t.code + t.color + !!flagImage(t.flag)).join()}`;
+        const key = `${wkHeading()}|${new Date().getMinutes()}|${current.clock}|${current.s1}|${current.s2}|${!!logo}|${fontReady}|${kuipFont}|${!!kuipLogo}|${!!kuipAway}|${campinFont}|${!!arenaLogo}|${!!arenaAway}|${!!rmLogo}|${!!fcbLogo}|${bFont}|${!!cbLogo}|${!!ceLogo}|${janAd()}|${!!usgLogo}|${mGoals.join('/')}|${!!xAwayLogo}|${!!psvLogo}|${!!pAwayLogo}|${!!cHome}|${!!cAway}|${campinTeams().map(t => t.code + t.color).join()}|${rabatTeams().map(t => t.name + !!flagImage(t.flag)).join()}|${teams.map(t => t.code + t.color + !!flagImage(t.flag)).join()}`;
         if (key === last) return;
         last = key;
         draw(current.clock, current.s1, current.s2);
@@ -1130,6 +1334,7 @@ const STADIUM_SCREEN = (() => {
         drawPhilips(current.clock, current.s1, current.s2);
         drawCentenario(current.clock, current.s1, current.s2);
         drawParc(current.clock, current.s1, current.s2);
+        drawRabat(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -1152,7 +1357,7 @@ const STADIUM_SCREEN = (() => {
         if (style === 'philips') loadPhilipsLogos();
         if (style === 'centenario') loadCentenarioLogos();
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();
