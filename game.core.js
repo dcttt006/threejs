@@ -390,6 +390,20 @@ const STADIUMS = [
         view: { lookZ: -14 },
     },
     {
+        id: 'monumental-guayaquil',
+        name: 'Estadio Monumental Banco Pichincha',
+        club: 'Barcelona SC',
+        city: 'Guayaquil',
+        // built from nothing by tools/monumental_build.py (OSM, the photos); ?v=: raise it with every new export
+        file: 'media/models/stadiums/monumental_guayaquil.glb?v=1',
+        capacity: '57.267',
+        pitch: { x: 0.00, z: 0.00, w: 43.31, l: 28.05, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x4a86d8, 0xc9dff2] },
+        // the board over the north's stand: score, clock and the match as on television
+        screen: 'pichincha',
+        view: { lookZ: -12 },
+    },
+    {
         id: 'philips-stadion',
         name: 'Philips Stadion',
         club: 'PSV',
@@ -504,6 +518,7 @@ const LEAGUES = [
     { id: 'bundesliga2', name: '2. Bundesliga',   land: 'Duitsland',        flag: 'de',     stadiums: ['olympiastadion'] },
     { id: 'argentina',  name: 'Liga Profesional', land: 'Argentinië',       flag: 'ar',     stadiums: ['la-bombonera'] },
     { id: 'colombia',   name: 'Liga BetPlay',     land: 'Colombia',         flag: 'co',     stadiums: ['el-campin'] },
+    { id: 'ecuador',    name: 'LigaPro',          land: 'Ecuador',          flag: 'ec',     stadiums: ['monumental-guayaquil'] },
     { id: 'uruguay',    name: 'Liga AUF',         land: 'Uruguay',          flag: 'uy',     stadiums: ['centenario'] },
     { id: 'russia',     name: 'Premjer-Liga',     land: 'Rusland',          flag: 'ru',     stadiums: ['otkritie-arena'] },
     { id: 'kleague',    name: 'K League 1',       land: 'Zuid-Korea',       flag: 'kr',     stadiums: ['jeju'] },

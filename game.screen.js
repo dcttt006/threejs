@@ -60,6 +60,10 @@
 // name either side of the score and the clock under it; on the same canvas the
 // LED ring under the roof (the Africa Cup's words, the score with both flags in
 // hexagons) and the ribbons (the words on maroon, MOROCCO on red, the score).
+// screen: 'pichincha' (Estadio Monumental Banco Pichincha) is the board over the
+// north's stand, as on the photos of matches there: a dark strip along the top
+// with Barcelona's crest, the score, the visitors' shield and the clock, the
+// match as on television in the middle and the stadium's adverts either side.
 // =====================================================
 
 const STADIUM_SCREEN = (() => {
@@ -275,6 +279,7 @@ const STADIUM_SCREEN = (() => {
         [cCanvas, cCtx, cTexture] = make(1024, 512, 512 / CH_);
         [qCanvas, qCtx, qTexture] = make(1024, 1024, 1);
         [rbCanvas, rbCtx, rbTexture] = make(RBW, RBH, 1);
+        [gCanvas, gCtx, gTexture] = make(1024, 1024, 1);
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
         xCtx.setTransform(1024 / XW, 0, 0, 512 / XH, 0, 0);
@@ -997,7 +1002,7 @@ const STADIUM_SCREEN = (() => {
     // called by the game right after it draws the match: twice a second the
     // frame goes onto the screen as its television picture
     function frame(src, now) {
-        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc') || !src || !src.width) return;
+        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha') || !src || !src.width) return;
         if (now - vLast < 500) return;
         vLast = now;
         ensureVideo();
@@ -1007,7 +1012,7 @@ const STADIUM_SCREEN = (() => {
         try {
             vCtx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, VW, VH);
         } catch (_) { return; }
-        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
+        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
     }
 
     // ---- Parc des Princes: the giant screens (1024 x 576 at the top of a 1024 x 1024
@@ -1241,6 +1246,41 @@ const STADIUM_SCREEN = (() => {
         rbTexture.needsUpdate = true;
     }
 
+    // ---- Estadio Monumental Banco Pichincha (25 x 9 m; 1024 x 576 of a 1024 x 1024 canvas)
+    let gCanvas = null, gCtx = null, gTexture = null, bscLogo = null;
+    function loadPichincha() {
+        if (bscLogo || typeof Image === 'undefined') return;
+        const im = new Image(); im.onload = () => { bscLogo = im; last = ''; redraw(); }; im.src = 'media/hud/barcelonasc.png';
+    }
+    function drawPichincha(clock, s1, s2) {
+        if (!gCtx || activeStyle !== 'pichincha') return;
+        const c = gCtx;
+        ensureVideo();
+        c.fillStyle = '#0a0a0c'; c.fillRect(0, 0, 1024, 1024);
+        const text = (str, x, y, size, color, sx = 1, maxW) => {
+            c.save(); c.translate(x, y); c.scale(sx, 1);
+            c.font = `700 ${size}px "Montserrat", "Arial", sans-serif`; c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText(str, 0, 0, maxW); c.restore();
+        };
+        // the board is 25 x 9 m on 1024 x 576 px: everything is drawn narrow (0.64)
+        const SX = 0.64;
+        if (vCanvas) c.drawImage(vCanvas, 212, 128, 600, 400);
+        c.fillStyle = '#f2c512'; c.fillRect(0, 128, 200, 400); c.fillRect(824, 128, 200, 400);
+        for (const x of [100, 924]) {
+            c.save(); c.translate(x, 226); c.scale(SX, 1); c.fillStyle = '#1b2c63'; roundRect(c, -70, -70, 140, 140, 18); c.fill();
+            c.fillStyle = '#f2c512'; c.fillRect(0, -40, 46, 16); c.fillRect(30, -40, 16, 48); c.restore();
+            text('BANCO', x, 340, 46, '#1b2c63', SX); text('PICHINCHA', x, 388, 46, '#1b2c63', SX, 290);
+            c.fillStyle = '#14141a'; c.fillRect(x - 100, 432, 200, 96); text('marathon', x, 482, 50, '#f2c512', SX, 290);
+        }
+        c.fillStyle = '#16181f'; c.fillRect(0, 0, 1024, 116); c.fillStyle = '#f2c512'; c.fillRect(0, 116, 1024, 6);
+        if (bscLogo) { const h = 98, w = h * bscLogo.width / bscLogo.height * SX; c.drawImage(bscLogo, 250 - w / 2, 9, w, h); }
+        text(String(s1), 345, 62, 96, '#ffffff', SX); text('-', 420, 58, 80, '#ffffff', SX); text(String(s2), 495, 62, 96, '#ffffff', SX);
+        c.save(); c.translate(590, 58); c.scale(SX, 1); cpuShield(0, 0, 0.42, c); c.restore();
+        text(clock, 760, 62, 84, '#f2c512', SX);
+        text('ESTADIO MONUMENTAL BANCO PICHINCHA', 512, 553, 28, '#ffffff', SX);
+        gTexture.needsUpdate = true;
+    }
+
     function drawKuip(clock, s1, s2) {
         const c = kCtx, mid = KTOP + (KH - KTOP) / 2;
         c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, KW, KH);
@@ -1318,7 +1358,7 @@ const STADIUM_SCREEN = (() => {
     function redraw() {
         if (!canvas) return;
         const teams = wkTeams();
-        const key = `${wkHeading()}|${new Date().getMinutes()}|${current.clock}|${current.s1}|${current.s2}|${!!logo}|${fontReady}|${kuipFont}|${!!kuipLogo}|${!!kuipAway}|${campinFont}|${!!arenaLogo}|${!!arenaAway}|${!!rmLogo}|${!!fcbLogo}|${bFont}|${!!cbLogo}|${!!ceLogo}|${janAd()}|${!!usgLogo}|${mGoals.join('/')}|${!!xAwayLogo}|${!!psvLogo}|${!!pAwayLogo}|${!!cHome}|${!!cAway}|${campinTeams().map(t => t.code + t.color).join()}|${rabatTeams().map(t => t.name + !!flagImage(t.flag)).join()}|${teams.map(t => t.code + t.color + !!flagImage(t.flag)).join()}`;
+        const key = `${wkHeading()}|${new Date().getMinutes()}|${current.clock}|${current.s1}|${current.s2}|${!!logo}|${fontReady}|${kuipFont}|${!!kuipLogo}|${!!kuipAway}|${campinFont}|${!!bscLogo}|${!!arenaLogo}|${!!arenaAway}|${!!rmLogo}|${!!fcbLogo}|${bFont}|${!!cbLogo}|${!!ceLogo}|${janAd()}|${!!usgLogo}|${mGoals.join('/')}|${!!xAwayLogo}|${!!psvLogo}|${!!pAwayLogo}|${!!cHome}|${!!cAway}|${campinTeams().map(t => t.code + t.color).join()}|${rabatTeams().map(t => t.name + !!flagImage(t.flag)).join()}|${teams.map(t => t.code + t.color + !!flagImage(t.flag)).join()}`;
         if (key === last) return;
         last = key;
         draw(current.clock, current.s1, current.s2);
@@ -1335,6 +1375,7 @@ const STADIUM_SCREEN = (() => {
         drawCentenario(current.clock, current.s1, current.s2);
         drawParc(current.clock, current.s1, current.s2);
         drawRabat(current.clock, current.s1, current.s2);
+        drawPichincha(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -1356,8 +1397,9 @@ const STADIUM_SCREEN = (() => {
         if (style === 'marien') loadMarienLogos();
         if (style === 'philips') loadPhilipsLogos();
         if (style === 'centenario') loadCentenarioLogos();
+        if (style === 'pichincha') { loadPichincha(); vLast = 0; if (vCtx) stillPicture(); }
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();
