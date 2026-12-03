@@ -381,7 +381,7 @@ const STADIUMS = [
         club: 'Marokko',
         city: 'Rabat',
         // built from nothing by tools/rabat_build.py (OSM, the photos, Populous); ?v=: raise it with every new export
-        file: 'media/models/stadiums/moulay_abdellah.glb?v=2',
+        file: 'media/models/stadiums/moulay_abdellah.glb?v=3',
         capacity: '68.700',
         pitch: { x: 0.00, z: 0.00, w: 43.31, l: 28.05, angle: Math.PI, y: 0.02 },
         look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
@@ -395,12 +395,26 @@ const STADIUMS = [
         club: 'Barcelona SC',
         city: 'Guayaquil',
         // built from nothing by tools/monumental_build.py (OSM, the photos); ?v=: raise it with every new export
-        file: 'media/models/stadiums/monumental_guayaquil.glb?v=1',
+        file: 'media/models/stadiums/monumental_guayaquil.glb?v=2',
         capacity: '57.267',
         pitch: { x: 0.00, z: 0.00, w: 43.31, l: 28.05, angle: Math.PI, y: 0.02 },
         look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x4a86d8, 0xc9dff2] },
         // the board over the north's stand: score, clock and the match as on television
         screen: 'pichincha',
+        view: { lookZ: -12 },
+    },
+    {
+        id: 'nacional-lima',
+        name: 'Estadio Nacional',
+        club: 'Peru',
+        city: 'Lima',
+        // built from nothing by tools/nacional_build.py (OSM, the photos, the 2009 sections); ?v=: raise it with every new export
+        file: 'media/models/stadiums/nacional_lima.glb?v=2',
+        capacity: '43.781',
+        pitch: { x: 0.00, z: 0.00, w: 43.31, l: 28.05, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the two screens under the roof: flags, score and clock
+        screen: 'nacional',
         view: { lookZ: -12 },
     },
     {
@@ -477,7 +491,7 @@ const STADIUMS = [
         club: 'FC Barcelona',
         city: 'Barcelona',
         // built from nothing by tools/montjuic_build.py; ?v=: raise it with every new export
-        file: 'media/models/stadiums/montjuic.glb?v=3',
+        file: 'media/models/stadiums/montjuic.glb?v=6',
         capacity: '55.926',
         // measured with the Montjuïc hill behind the east stand (the 'StadiumBackdrop' in the model)
         pitch: { x: 8.80, z: -29.33, w: 61.60, l: 39.89, angle: Math.PI, y: 0.03 },
@@ -519,6 +533,7 @@ const LEAGUES = [
     { id: 'argentina',  name: 'Liga Profesional', land: 'Argentinië',       flag: 'ar',     stadiums: ['la-bombonera'] },
     { id: 'colombia',   name: 'Liga BetPlay',     land: 'Colombia',         flag: 'co',     stadiums: ['el-campin'] },
     { id: 'ecuador',    name: 'LigaPro',          land: 'Ecuador',          flag: 'ec',     stadiums: ['monumental-guayaquil'] },
+    { id: 'peru',       name: 'Liga 1 Perú',      land: 'Peru',             flag: 'pe',     stadiums: ['nacional-lima'] },
     { id: 'uruguay',    name: 'Liga AUF',         land: 'Uruguay',          flag: 'uy',     stadiums: ['centenario'] },
     { id: 'russia',     name: 'Premjer-Liga',     land: 'Rusland',          flag: 'ru',     stadiums: ['otkritie-arena'] },
     { id: 'kleague',    name: 'K League 1',       land: 'Zuid-Korea',       flag: 'kr',     stadiums: ['jeju'] },

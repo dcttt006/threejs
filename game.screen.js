@@ -14,9 +14,9 @@
 // the CPU shield, a white end with DE KUIP and the clock in a dark tab on top.
 // The home logo is the file the catalog names (screenLogo); without it a white
 // disc with the club's short name.
-// screen: 'campin' (El Campín) is the big screen of Bogotá: the two teams'
-// colours running into each other, a plain shield for each with its short
-// name, the score '0 : 0' in the middle and the clock under it.
+// screen: 'campin' (El Campín) is the big screen of Bogotá as on the photo of
+// Millonarios - Santa Fe: blue running over black into red, both crests, the
+// score between them, FINAL (or the clock) over it and the league's badge under it.
 // screen: 'arena' (Johan Cruijff ArenA) is the ArenA's screen: an almost black
 // board, the clock small at the top, the home logo in a white disc on the left
 // (the file the catalog names: screenLogo), the away side's disc on the right,
@@ -64,6 +64,9 @@
 // north's stand, as on the photos of matches there: a dark strip along the top
 // with Barcelona's crest, the score, the visitors' shield and the clock, the
 // match as on television in the middle and the stadium's adverts either side.
+// screen: 'nacional' (Estadio Nacional, Lima) is each of the two LED screens under
+// the roof there: Peru's colours over the top, both flags with their names, the
+// score between them and the clock on red under it.
 // =====================================================
 
 const STADIUM_SCREEN = (() => {
@@ -280,6 +283,7 @@ const STADIUM_SCREEN = (() => {
         [qCanvas, qCtx, qTexture] = make(1024, 1024, 1);
         [rbCanvas, rbCtx, rbTexture] = make(RBW, RBH, 1);
         [gCanvas, gCtx, gTexture] = make(1024, 1024, 1);
+        [nCanvas, nCtx, nTexture] = make(1024, 1024, 1);
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
         xCtx.setTransform(1024 / XW, 0, 0, 512 / XH, 0, 0);
@@ -392,11 +396,11 @@ const STADIUM_SCREEN = (() => {
         im.src = KUIP_AWAY;
     }
     // ---- El Campín: the big screen (2:1) ----
-    const CW2 = 1024, CH2 = 512;
+    const CW2 = 2048, CH2 = 1024;
     const CF = '"Montserrat", "Arial", sans-serif';
     let eCanvas = null, eCtx = null, eTexture = null, campinFont = false;
     if (typeof document !== 'undefined' && document.fonts && document.fonts.load) {
-        Promise.all([document.fonts.load(`500 150px "Montserrat"`), document.fonts.load(`600 80px "Montserrat"`)])
+        Promise.all([document.fonts.load(`600 150px "Montserrat"`), document.fonts.load(`800 150px "Montserrat"`)])
             .then(() => { campinFont = true; last = ''; redraw(); }).catch(() => {});
     }
     function campinTeams() {
@@ -406,39 +410,78 @@ const STADIUM_SCREEN = (() => {
         }
         return [{ code: 'BOG', color: '#1d5cd6' }, { code: 'CPU', color: '#12a150' }];   // blue against green, as on the photo
     }
-    const mix = (c1, c2, t) => {
-        const a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16);
-        const ch = (sh) => Math.round(((a >> sh) & 255) * (1 - t) + ((b >> sh) & 255) * t);
-        return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
-    };
+    // As on the photo of Millonarios - Santa Fe there (2 : 0): the lit picture of
+    // 1600 x 1000 on the black board, running from blue over black to red
+    // (the colours measured on it), the crests, the score with a small colon,
+    // the league's badge under it. FINAL stands over it when the match is
+    // over, the clock while it is on. The blue team's goals count at the blue
+    // crest, the red team's at the red one.
+    const CPX = 224, CPY = 12, CP_FONT = '"Montserrat", "Arial", sans-serif';
+    const CP_STOPS = [[0, 44, 100, 216], [0.02, 40, 95, 207], [0.081, 31, 74, 182], [0.1625, 19, 49, 148], [0.244, 10, 29, 111], [0.325, 2, 10, 64], [0.375, 1, 3, 41], [0.425, 1, 1, 15], [0.475, 1, 0, 3], [0.5, 3, 0, 2], [0.525, 12, 1, 2],
+        [0.575, 37, 3, 4], [0.625, 73, 10, 8], [0.675, 117, 21, 13], [0.75, 176, 36, 25], [0.83, 217, 46, 36], [0.9125, 230, 55, 49], [0.98, 233, 77, 55], [1, 236, 88, 60]];
+    let cpMillos = null, cpSantaFe = null, cpLeague = null, cpBase = null, cpBaseKey = '';
+    function loadCampinLogos() {
+        if (cpMillos || typeof Image === 'undefined') return;
+        const load = (src, set) => { const im = new Image(); im.onload = () => { set(im); last = ''; redraw(); }; im.src = src; };
+        load('media/hud/millonarios.png', (im) => { cpMillos = im; });
+        load('media/hud/santafe.png', (im) => { cpSantaFe = im; });
+        load('media/hud/betplay.png', (im) => { cpLeague = im; });
+    }
+    // a crest of height h on (cx, cy), a white edge of `rim` round its own outline
+    function cpCrest(c, im, cx, cy, h, rim) {
+        if (!im) return;
+        const w = h * im.width / im.height;
+        if (rim) {
+            const t = document.createElement('canvas'); t.width = Math.ceil(w); t.height = Math.ceil(h);
+            const x = t.getContext('2d'); x.imageSmoothingQuality = 'high';
+            x.drawImage(im, 0, 0, t.width, t.height);
+            x.globalCompositeOperation = 'source-in'; x.fillStyle = '#f6f6f8'; x.fillRect(0, 0, t.width, t.height);
+            for (let k = 0; k < 24; k++) c.drawImage(t, cx - w / 2 + Math.cos(k * Math.PI / 12) * rim, cy - h / 2 + Math.sin(k * Math.PI / 12) * rim, w, h);
+        }
+        c.drawImage(im, cx - w / 2, cy - h / 2, w, h);
+    }
+    function cpDrawBase() {
+        const key = `${!!cpMillos}${!!cpSantaFe}${!!cpLeague}`;
+        if (cpBase && key === cpBaseKey) return;
+        cpBaseKey = key;
+        if (!cpBase) { cpBase = document.createElement('canvas'); cpBase.width = CW2; cpBase.height = CH2; }
+        const c = cpBase.getContext('2d');
+        c.imageSmoothingQuality = 'high';
+        c.fillStyle = '#000000'; c.fillRect(0, 0, CW2, CH2);
+        c.save(); c.translate(CPX, CPY);
+        const g = c.createLinearGradient(0, 0, 1600, 0);
+        const lift = (v) => Math.min(255, Math.round(v * 1.06));      // what the pixels' lines take away
+        CP_STOPS.forEach(([t, r, gr, b]) => g.addColorStop(t, `rgb(${lift(r)},${lift(gr)},${lift(b)})`));
+        c.fillStyle = g; c.fillRect(0, 0, 1600, 1000);
+        cpCrest(c, cpMillos, 241, 506, 312, 5);
+        cpCrest(c, cpSantaFe, 1347, 505, 306, 7);
+        cpCrest(c, cpLeague, 799, 798, 236, 0);
+        c.restore();
+    }
     function drawCampin(clock, s1, s2) {
-        // flat: a black board, each team's colour in a panel on its side, the
-        // score and the clock in white on the dark middle
-        const c = eCtx, [ta, tb] = campinTeams();
-        c.fillStyle = '#08080a'; c.fillRect(0, 0, CW2, CH2);
-        const x0 = 40, x1 = CW2 - 40, y0 = 40, y1 = CH2 - 40;
-        c.fillStyle = ta.color; c.fillRect(x0, y0, 300, y1 - y0);
-        c.fillStyle = tb.color; c.fillRect(x1 - 300, y0, 300, y1 - y0);
-        c.fillStyle = '#141418'; c.fillRect(x0 + 300, y0, x1 - x0 - 600, y1 - y0);
-        c.fillStyle = '#f2c200'; c.fillRect(x0 + 300, y0, x1 - x0 - 600, 10);       // the yellow of Bogotá along the top
-        const shieldAt = (cx, cy, col, code) => {
-            const path = (k) => {
-                c.beginPath();
-                c.moveTo(cx - 70 * k, cy - 85 * k); c.lineTo(cx + 70 * k, cy - 85 * k); c.lineTo(cx + 70 * k, cy + 10 * k);
-                c.lineTo(cx, cy + 90 * k); c.lineTo(cx - 70 * k, cy + 10 * k); c.closePath();
-            };
-            path(1); c.fillStyle = '#ffffff'; c.fill();
-            path(0.83); c.fillStyle = col; c.fill();
-            c.font = `700 44px ${CF}`; c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-            c.fillText(code, cx, cy - 6);
+        if (!eCtx || activeStyle !== 'campin') return;
+        const c = eCtx, on = typeof STATE !== 'undefined';
+        const playing = on && STATE.screen === 'playing';
+        // not in a match (Stadion kiezen, the test page): the board of the photo
+        const demo = !playing && clock === '00:00' && !s1 && !s2 && !(on && STATE.screen === 'over');
+        const over = demo || (on && STATE.screen === 'over') || (playing && typeof formatClock === 'function' && STATE.gameDuration > 0 && clock === formatClock(STATE.gameDuration));
+        const blue = demo ? 2 : s2, red = demo ? 0 : s1;
+        cpDrawBase();
+        c.drawImage(cpBase, 0, 0);
+        c.save(); c.translate(CPX, CPY);
+        // set on its figures' middle; narrowed or widened to the photo's letters
+        const text = (str, x, y, size, weight, sx, maxW) => {
+            c.save(); c.translate(x, y); c.scale(sx, 1);
+            c.font = `${weight} ${size}px ${CP_FONT}`; c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+            c.fillText(str, 0, size * 0.35, maxW); c.restore();
         };
-        shieldAt(190, 236, mix(ta.color, '#000000', 0.25), ta.code);
-        shieldAt(834, 236, mix(tb.color, '#000000', 0.25), tb.code);
-        c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.font = `500 150px ${CF}`;
-        c.fillText(`${s1} : ${s2}`, 512, 226);
-        c.font = `600 80px ${CF}`;
-        c.fillText(clock, 512, 368);
+        text(over ? 'FINAL' : clock, 802, 223, 187, 800, 0.82, 720);
+        text(String(blue), 648, 507, 230, 600, 0.68, 260);
+        text(String(red), 945, 507, 230, 600, 0.68, 260);
+        c.fillStyle = '#ffffff';
+        for (const y of [484, 534]) { c.beginPath(); c.arc(797, y, 10, 0, Math.PI * 2); c.fill(); }
+        c.restore();
+        rbPixels(c, CPX, CPY, 1600, 1000, 100);
         eTexture.needsUpdate = true;
     }
 
@@ -1281,6 +1324,31 @@ const STADIUM_SCREEN = (() => {
         gTexture.needsUpdate = true;
     }
 
+    // ---- Estadio Nacional, Lima (10 x 5.6 m; 1024 x 576 of a 1024 x 1024 canvas)
+    let nCanvas = null, nCtx = null, nTexture = null;
+    function nacionalTeams() {
+        if (typeof STATE !== 'undefined' && STATE.wkMatch && typeof WK_TEAMS !== 'undefined') return wkTeams().map(t => ({ name: t.code, code: t.code, flag: t.flag }));
+        return [{ name: 'PERÚ', code: 'PER', flag: 'pe' }, { name: 'BRASIL', code: 'BRA', flag: 'br' }];
+    }
+    function drawNacional(clock, s1, s2) {
+        if (!nCtx || activeStyle !== 'nacional') return;
+        const c = nCtx, [a, b] = nacionalTeams();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 1024, 1024);
+        c.fillStyle = '#14161c'; c.fillRect(0, 0, 1024, 576);
+        for (let k = 0; k < 3; k++) { c.fillStyle = k === 1 ? '#f4f4f2' : '#c8102e'; c.fillRect(k * 1024 / 3, 0, 1024 / 3 + 1, 22); }
+        rbText(c, 'ESTADIO NACIONAL DEL PERÚ', 512, 72, 44, 800, '#ffffff', 'center', 2, 900);
+        const side = (t, x) => {
+            c.fillStyle = '#ffffff'; c.fillRect(x - 136, 136, 272, 184); rbFlag(c, t, x - 130, 142, 260, 172);
+            rbText(c, t.name, x, 366, 52, 800, '#ffffff', 'center', 1, 300);
+        };
+        side(a, 196); side(b, 828);
+        rbText(c, String(s1), 420, 236, 170, 800, '#ffffff', 'center', 0, 150); rbText(c, '-', 512, 230, 110, 800, '#c9ccd4'); rbText(c, String(s2), 604, 236, 170, 800, '#ffffff', 'center', 0, 150);
+        c.fillStyle = '#c8102e'; c.fillRect(0, 424, 1024, 152);
+        rbText(c, clock, 512, 500, 112, 800, '#ffffff');
+        rbPixels(c, 0, 0, 1024, 576, 96);
+        nTexture.needsUpdate = true;
+    }
+
     function drawKuip(clock, s1, s2) {
         const c = kCtx, mid = KTOP + (KH - KTOP) / 2;
         c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, KW, KH);
@@ -1358,7 +1426,7 @@ const STADIUM_SCREEN = (() => {
     function redraw() {
         if (!canvas) return;
         const teams = wkTeams();
-        const key = `${wkHeading()}|${new Date().getMinutes()}|${current.clock}|${current.s1}|${current.s2}|${!!logo}|${fontReady}|${kuipFont}|${!!kuipLogo}|${!!kuipAway}|${campinFont}|${!!bscLogo}|${!!arenaLogo}|${!!arenaAway}|${!!rmLogo}|${!!fcbLogo}|${bFont}|${!!cbLogo}|${!!ceLogo}|${janAd()}|${!!usgLogo}|${mGoals.join('/')}|${!!xAwayLogo}|${!!psvLogo}|${!!pAwayLogo}|${!!cHome}|${!!cAway}|${campinTeams().map(t => t.code + t.color).join()}|${rabatTeams().map(t => t.name + !!flagImage(t.flag)).join()}|${teams.map(t => t.code + t.color + !!flagImage(t.flag)).join()}`;
+        const key = `${wkHeading()}|${new Date().getMinutes()}|${current.clock}|${current.s1}|${current.s2}|${!!logo}|${fontReady}|${kuipFont}|${!!kuipLogo}|${!!kuipAway}|${campinFont}|${!!cpMillos}${!!cpSantaFe}${!!cpLeague}${typeof STATE !== 'undefined' ? STATE.screen : ''}|${!!bscLogo}|${!!arenaLogo}|${!!arenaAway}|${!!rmLogo}|${!!fcbLogo}|${bFont}|${!!cbLogo}|${!!ceLogo}|${janAd()}|${!!usgLogo}|${mGoals.join('/')}|${!!xAwayLogo}|${!!psvLogo}|${!!pAwayLogo}|${!!cHome}|${!!cAway}|${campinTeams().map(t => t.code + t.color).join()}|${nacionalTeams().map(t => t.name + !!flagImage(t.flag)).join()}|${rabatTeams().map(t => t.name + !!flagImage(t.flag)).join()}|${teams.map(t => t.code + t.color + !!flagImage(t.flag)).join()}`;
         if (key === last) return;
         last = key;
         draw(current.clock, current.s1, current.s2);
@@ -1376,6 +1444,7 @@ const STADIUM_SCREEN = (() => {
         drawParc(current.clock, current.s1, current.s2);
         drawRabat(current.clock, current.s1, current.s2);
         drawPichincha(current.clock, current.s1, current.s2);
+        drawNacional(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -1396,10 +1465,11 @@ const STADIUM_SCREEN = (() => {
         if (style === 'montjuic') { loadBernabeuLogos(); mGoals = [[], []]; mPrev = [0, 0]; }
         if (style === 'marien') loadMarienLogos();
         if (style === 'philips') loadPhilipsLogos();
+        if (style === 'campin') loadCampinLogos();
         if (style === 'centenario') loadCentenarioLogos();
         if (style === 'pichincha') { loadPichincha(); vLast = 0; if (vCtx) stillPicture(); }
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();

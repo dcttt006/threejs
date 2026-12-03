@@ -237,7 +237,9 @@ function load(reframe, fresh) {
         busy = false;
         status.className = 'new';
         status.textContent = stadium.name + ' · bijgewerkt ' + new Date().toLocaleTimeString('nl-BE');
-    }, undefined, (err) => {
+    }, (ev) => {
+        if (ev.total) status.textContent = 'laden… ' + Math.round(ev.loaded / ev.total * 100) + '% van ' + Math.round(ev.total / 1e6) + ' MB';
+    }, (err) => {
         busy = false;
         status.className = 'err';
         status.textContent = 'kon ' + stadium.file + ' niet laden';

@@ -1909,7 +1909,13 @@ alb = grass_albedo(X, Y, H, W)
 turf_c = np.array((0.058, 0.165, 0.048), 'f')
 track = (np.abs(Y) > R_KERB) | (np.abs(X) > PW / 2 + 1.0)
 alb = np.where(track[..., None], turf_c * (1 + 0.04 * rng.normal(0, 1, (H, W)).astype('f'))[..., None], alb)
+# the track itself (beyond lane 1's inner edge) under the pink covers, as on img/1.png
+TRACK_C = (np.array((178, 84, 94), 'f') / 255) ** 2.2 * 0.66
+rr = np.where(np.abs(X) <= XS, np.abs(Y), np.hypot(np.abs(X) - XS, Y))
+alb = np.where((rr > R_KERB)[..., None], TRACK_C * (1 + 0.03 * rng.normal(0, 1, (H, W)).astype('f'))[..., None], alb)
+del rr
 CLOTH = asset_pixels('cloth.png')
+CLOTH_LIN = CLOTH[..., :3] * 0.66          # Blender hands the picture over linear; in the sun (x 1.5) its own colours
 CL_H, CL_W = CLOTH.shape[:2]
 CLOTH_X0, CLOTH_R, CLOTH_D, CLOTH_W = 53.5, 37.0, 25.7, 71.0
 
@@ -1919,14 +1925,14 @@ def cloth_over(alb, X, Y):
     # on the axis, the crest's top towards the stand; cut to the curve
     for s in (-1, 1):
         d = s * X - CLOTH_X0                       # metres out from the edge at the pitch
-        inside = (d >= 0) & ((np.abs(X) - XS) ** 2 + Y ** 2 <= (CLOTH_R + 0.25 * np.sin(Y * 1.7) + 0.2 * np.sin(Y * 4.3)) ** 2)
+        inside = (d >= 0) & ((np.abs(X) - XS) ** 2 + Y ** 2 <= CLOTH_R ** 2)
         ys, xs_ = np.nonzero(inside)
         if not len(ys):
             continue
         u = s * Y[ys, xs_] / CLOTH_W + 0.5         # turned, not mirrored: seen from the stand the senyera is on the left
         u = np.clip(u * CL_W, 0, CL_W - 1).astype(int)
         v = np.clip(d[ys, xs_] / CLOTH_D * CL_H, 0, CL_H - 1).astype(int)
-        alb[ys, xs_] = CLOTH[v, u, :3] * 0.92
+        alb[ys, xs_] = CLOTH_LIN[v, u]
     return alb
 
 
@@ -1943,7 +1949,7 @@ X = ((np.arange(W, dtype='f') + 0.5) / W * 2 - 1)[None, :] * FLOOR_X
 Y = ((np.arange(H, dtype='f') + 0.5) / H * 2 - 1)[:, None] * FLOOR_Y
 X, Y = np.broadcast_to(X, (H, W)), np.broadcast_to(Y, (H, W))
 alb = np.empty((H, W, 3), 'f')
-alb[:] = turf_c
+alb[:] = TRACK_C
 alb *= (1 + 0.04 * rng.normal(0, 1, (H, W)).astype('f') + 0.03 * vnoise(H, W, 40, 40))[..., None]
 # the seams of the rolls of grass round the track
 rr = np.where(np.abs(X) <= XS, np.abs(Y), np.hypot(np.abs(X) - XS, Y))
@@ -1957,6 +1963,40 @@ alb = alb * (1 - cov) + np.array((0.80, 0.81, 0.78), 'f') * cov
 floor_img = finish('mj_floor', alb, floor_light, H, W)
 del alb, X, Y, rr
 floor.data.materials.clear(); floor.data.materials.append(image_material('M_Floor', floor_img, 0.9))
+
+# the cloths themselves, a little over the grass: each its own sharp picture (30 px a
+# metre; the floor's has 13), with the floor's light on it
+def sample(light, X, Y):
+    h, w_ = light.shape[:2]
+    fx, fy = np.clip((X / FLOOR_X + 1) / 2 * w_ - .5, 0, w_ - 1.001), np.clip((Y / FLOOR_Y + 1) / 2 * h - .5, 0, h - 1.001)
+    x0, y0 = fx.astype(int), fy.astype(int); tx, ty = (fx - x0)[..., None].astype('f'), (fy - y0)[..., None].astype('f')
+    return light[y0, x0] * (1 - tx) * (1 - ty) + light[y0, x0 + 1] * tx * (1 - ty) + light[y0 + 1, x0] * (1 - tx) * ty + light[y0 + 1, x0 + 1] * tx * ty
+
+
+CLOTH_Z = 0.05
+dd = (1 - (np.arange(CL_H) + .5) / CL_H)[:, None] * CLOTH_D                     # row 0 at the bottom: the far end of the curve
+uu = ((np.arange(CL_W) + .5) / CL_W)[None, :]
+for k, s in enumerate((-1, 1)):
+    Xw, Yw = np.broadcast_to(s * (CLOTH_X0 + dd), (CL_H, CL_W)), np.broadcast_to(s * (uu - .5) * CLOTH_W, (CL_H, CL_W))
+    img = finish('mj_cloth%d' % k, CLOTH_LIN[::-1], sample(floor_light, Xw, Yw), CL_H, CL_W)
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new('UVMap')
+    ny = 120                                                            # a smooth edge, as on the photo
+    far = lambda y: math.sqrt(max(0.0, CLOTH_R ** 2 - y * y)) + XS - CLOTH_X0
+    ymax = max(y / 10 for y in range(0, 371) if far(y / 10) > 0.02)
+    for j in range(ny):
+        ya, yb = -ymax + 2 * ymax * j / ny, -ymax + 2 * ymax * (j + 1) / ny
+        for q in range(12):
+            pts = [(ya, q / 12 * far(ya)), (yb, q / 12 * far(yb)), (yb, (q + 1) / 12 * far(yb)), (ya, (q + 1) / 12 * far(ya))]
+            if len({(round(a, 4), round(b, 4)) for a, b in pts}) < 4:
+                continue
+            f = bm.faces.new([bm.verts.new((s * (CLOTH_X0 + d_), y_, CLOTH_Z)) for y_, d_ in pts])
+            f.normal_update()
+            for l, (y_, d_) in zip(f.loops, pts):
+                l[uvl].uv = (s * y_ / CLOTH_W + .5, 1 - d_ / CLOTH_D)
+            if f.normal.z < 0:
+                f.normal_flip()
+    new_obj('Cloth_%d' % k, bm, '01_Pitch', [image_material('M_Cloth%d' % k, img, 0.9)])
 
 # text -> mesh
 dg = bpy.context.evaluated_depsgraph_get()
@@ -1990,7 +2030,7 @@ bpy.ops.object.join()
 target.name = 'EstadiOlimpic'
 bpy.context.view_layer.update()
 
-SELF_LIT = {'M_Pitch', 'M_Floor', 'M_LEDBlue', 'M_Lettering'}
+SELF_LIT = {'M_Pitch', 'M_Floor', 'M_Cloth0', 'M_Cloth1', 'M_LEDBlue', 'M_Lettering'}
 
 
 def bake_light(obj, samples=96):

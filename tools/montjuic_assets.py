@@ -1,9 +1,11 @@
 # Makes the pictures tools/montjuic_build.py needs for the Estadi Olímpic
 # Lluís Companys (Montjuïc), as on the photos of FC Barcelona's seasons there
 # (2023-2025):
-#   tools/montjuic/cloth.png   the big cloth on the grass in each curve: broad
-#                              swathes of coral red and violet, the club crest
-#                              in the middle, its top towards the stand
+#   tools/montjuic/cloth.png   the big cloth on the grass in each curve: dark
+#                              blue swathes over red (traced from img/1.png),
+#                              the club's own crest (barcalogo.png, a copy of
+#                              img/barcalogo.png) in the middle, its top
+#                              towards the stand
 #   tools/montjuic/tarp.png    the blaugrana covers over the first rows of seats
 #   tools/montjuic/band.png    the red banners on the front of the upper tier:
 #                              FC BARCELONA in white, MÉS QUE UN CLUB in yellow
@@ -30,111 +32,26 @@ WHITE = (241, 238, 233)
 SEN_Y, SEN_R = (238, 196, 60), (214, 52, 52)
 
 
-def crest(size, red=CORAL, blue=VIOLET, gold=GOLD, ink=INK, white=WHITE, cross=(214, 50, 56)):
-    # the club crest, upright, `size` px wide (and a little taller). Drawn from
-    # its parts: the top edge rising to a point in the middle, sharp corners at
-    # the ends of the FCB band, the cross of Sant Jordi on the left, the four
-    # red bars on yellow on the right, the band with FCB, under it the stripes
-    # with the ball, the bottom round to a point; a gold edge round it all
-    S = 4                                            # drawn big, shrunk smooth
-    W = size * S
-    H = int(W * 1.08)
-    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    P = lambda x, y: (x * W, y * H)
+LOGO = Image.open(os.path.join(OUT, 'barcalogo.png')).convert('RGBA')
+LOGO = LOGO.crop(LOGO.getchannel('A').getbbox())
 
-    def top_edge(inset):
-        # from the left corner up to the point in the middle and down to the right corner
-        pts = []
-        for i in range(41):
-            t = i / 40
-            x = inset + (1 - 2 * inset) * t
-            u = abs(t - 0.5) * 2                      # 1 at the corners, 0 in the middle
-            y = 0.02 + inset * 0.9 + 0.13 * u ** 1.6
-            pts.append(P(x, y))
-        return pts
 
-    def bottom(inset):
-        # the lower half: from the band's ends down and round to the point
-        pts = []
-        for i in range(61):
-            t = i / 60
-            a = math.pi * t
-            x = 0.5 - (0.5 - 0.035 - inset) * math.cos(a)
-            sag = math.sin(a)
-            y = 0.40 + (0.58 - inset) * (sag ** 0.62) + 0.03 * math.sin(a) ** 8
-            pts.append(P(x, y))
-        return pts
+def crest(size, **_):
+    # the club's own crest (img/barcalogo.png), upright, `size` px wide
+    return LOGO.resize((size, round(size * LOGO.height / LOGO.width)), Image.LANCZOS)
 
-    BAND0, BAND1 = 0.285, 0.395
-    outline = top_edge(0.0)[::-1] + [P(0.0, BAND0 - 0.02), P(-0.01, (BAND0 + BAND1) / 2), P(0.0, BAND1 + 0.02)] + \
-        bottom(0.0) + [P(1.0, BAND1 + 0.02), P(1.01, (BAND0 + BAND1) / 2), P(1.0, BAND0 - 0.02)]
-    # a thin dark line round the gold, as on the cloth
-    d.polygon(outline, fill=(70, 60, 60, 255))
-    shrink = lambda pts, k: [((x - W / 2) * k + W / 2, (y - H * 0.5) * k + H * 0.5) for x, y in pts]
-    d.polygon(shrink(outline, 0.985), fill=gold + (255,))
-    # the top two quarters
-    g = 0.045
-    top = top_edge(g)
-    left_q = [p for p in top if p[0] <= W / 2] + [P(0.5 - 0.008, BAND0), P(g, BAND0)]
-    right_q = [p for p in top if p[0] >= W / 2] + [P(1 - g, BAND0), P(0.5 + 0.008, BAND0)]
-    d.polygon(left_q, fill=white + (255,))
-    # the cross of Sant Jordi: wide red bars, the white left as four squares
-    cx0, cx1 = 0.215, 0.315
-    q = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(q).polygon(left_q, fill=255)
-    bars = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(bars)
-    bd.rectangle((cx0 * W, 0, cx1 * W, BAND0 * H), fill=cross + (255,))
-    bd.rectangle((0, 0.150 * H, 0.5 * W, 0.215 * H), fill=cross + (255,))
-    im.paste(bars, (0, 0), Image.composite(bars, Image.new('RGBA', (W, H)), q).split()[3])
-    # the four red bars on yellow
-    q = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(q).polygon(right_q, fill=255)
-    sen = Image.new('RGBA', (W, H), SEN_Y + (255,))
-    sd = ImageDraw.Draw(sen)
-    x0, x1 = 0.5 + 0.008, 1 - g
-    for k in range(9):
-        if k % 2:
-            sd.rectangle((W * (x0 + (x1 - x0) * k / 9), 0, W * (x0 + (x1 - x0) * (k + 1) / 9), H), fill=SEN_R + (255,))
-    im.paste(sen, (0, 0), q)
-    # the lower half: violet and red stripes, five of them
-    low = bottom(g)
-    lowpoly = [P(g + 0.01, BAND1 + 0.02)] + low + [P(1 - g - 0.01, BAND1 + 0.02)]
-    q = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(q).polygon(lowpoly, fill=255)
-    st = Image.new('RGBA', (W, H), blue + (255,))
-    sd = ImageDraw.Draw(st)
-    for k in range(5):
-        if k % 2:
-            sd.rectangle((W * (0.05 + 0.9 * k / 5), 0, W * (0.05 + 0.9 * (k + 1) / 5), H), fill=red + (255,))
-    im.paste(st, (0, 0), q)
-    # the ball, in gold with its seams (kept inside the ball)
-    bx, by, br = 0.5 * W, 0.535 * H, 0.10 * W
-    ball = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(ball)
-    box_ = (bx - br, by - br * 0.85, bx + br, by + br * 0.85)
-    bd.ellipse(box_, fill=gold + (255,))
-    lw = max(2, int(W * 0.006))
-    bd.arc((bx - br * 1.6, by - br * 0.5, bx + br * 0.2, by + br * 1.9), 270, 360, fill=ink + (255,), width=lw)
-    bd.arc((bx - br * 0.2, by - br * 0.5, bx + br * 1.6, by + br * 1.9), 180, 270, fill=ink + (255,), width=lw)
-    bd.arc((bx - br * 0.9, by - br * 1.5, bx + br * 0.9, by + br * 0.1), 20, 160, fill=ink + (255,), width=lw)
-    bd.arc((bx - br * 0.7, by + br * 0.05, bx + br * 0.7, by + br * 1.4), 200, 340, fill=ink + (255,), width=lw)
-    m = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(m).ellipse(box_, fill=255)
-    im.paste(ball, (0, 0), Image.fromarray(np.minimum(np.asarray(m), np.asarray(ball.split()[3]))))
-    d.ellipse(box_, outline=ink + (255,), width=max(1, lw // 2))
-    # the band with FCB
-    d.polygon([P(0.0, BAND0), P(1.0, BAND0), P(1.0, BAND1), P(0.0, BAND1)], fill=gold + (255,))
-    f = ImageFont.truetype(os.path.join(FONTS, 'Montserrat-ExtraBold.ttf'), int(H * 0.115))
-    for ch, x in (('F', 0.31), ('C', 0.5), ('B', 0.69)):
-        d.text(P(x, (BAND0 + BAND1) / 2 + 0.004), ch, font=f, fill=ink + (255,), anchor='mm')
-    # the gold edge lines between the parts
-    ew = max(3, int(W * 0.012))
-    d.line([P(0.5, 0.04), P(0.5, BAND0)], fill=gold + (255,), width=ew)
-    d.line([P(0.0, BAND0), P(1.0, BAND0)], fill=gold + (255,), width=ew)
-    d.line([P(0.0, BAND1), P(1.0, BAND1)], fill=gold + (255,), width=ew)
-    return im.resize((size, int(size * 1.08)), Image.LANCZOS)
+
+# the blue swathes over the red, traced from the photo of the curve (img/1.png of
+# 3 Dec 2026, the ground made flat with its camera): metres, X across as seen from
+# the stand, D from the edge at the pitch
+SWATHES = [
+    [(-40, 0), (-34, 2.3), (-31, 4.2), (-27, 8.5), (-23, 12), (-19.4, 12.4), (-22, 14), (-24.5, 14.3), (-27, 13.5), (-29.5, 11), (-34, 6)],
+    [(-31, -1), (-25.6, -1), (-24, 2.5), (-21, 5.5), (-18, 8), (-14.5, 9), (-15.2, 10.2), (-12, 12.5), (-8, 15.5), (-5, 18.3), (-2, 20.5), (0, 21.5), (3, 22.2), (6.8, 21.4), (4, 24),
+     (1.5, 25.2), (-2, 25), (-6, 23.5), (-9, 20.5), (-12, 17.5), (-15, 15), (-18.5, 12.5), (-18, 11), (-20.5, 9.5), (-24, 7), (-27, 3.5), (-31, 0)],
+    [(-12.1, 1), (-9.5, 3), (-5, 7), (0, 11), (6.5, 15.5), (9, 16.6), (12, 16), (13.8, 15), (16, 16.2), (20.5, 21), (17, 25), (15, 23), (13, 20.5), (10.6, 17.8), (8.5, 19), (6, 19.3), (0, 17), (-6, 12), (-9, 9.5), (-12.2, 6.5)],
+    [(-7.5, -1), (-.5, -1), (4, 3), (8, 6), (11.5, 8.5), (14, 10.2), (17, 10.7), (19.5, 8.8), (20.5, 9.2), (23.5, 12), (28, 16), (24.5, 18), (20, 14.5), (17, 12.2), (16, 12), (15, 13), (12.5, 13.5), (10, 13), (7, 11), (4.5, 8.5), (1, 6), (-3, 3)],
+    [(14, -1), (21, -1), (25, 1.5), (28, 4.3), (36, 8.5), (33, 13.5), (29.5, 10.7), (26, 8.2), (22.7, 5.3), (22.8, 4), (20, 2.8)],
+]
 
 
 def cloth():
@@ -147,14 +64,13 @@ def cloth():
     W, H = int(CW * PXM), int(CH * PXM)
     y, x = np.mgrid[0:H, 0:W].astype('f')
     X, Y = x / PXM - CW / 2, y / PXM                  # metres: X across, Y from the pitch edge
-    # broad swathes of violet over coral, curving across the cloth
-    a = np.radians(32)
-    s = X * math.cos(a) + Y * math.sin(a) + 2.4 * np.sin(X / 9.0) + 1.5 * np.sin(Y / 5.0 + 1.0)
-    s = s + 4.0 * np.sin(X / 17.0 + Y / 11.0)
-    band = np.sin(s / 15.0 * 2 * np.pi) > 0.1
-    base = np.empty((H, W, 3), 'f')
-    base[:] = CORAL
-    base[band] = VIOLET
+    # dark blue swathes over red
+    m = Image.new('L', (W, H), 0)
+    for poly in SWATHES:
+        ImageDraw.Draw(m).polygon([((px + CW / 2) * PXM, py * PXM) for px, py in poly], fill=255)
+    m = np.asarray(m.filter(ImageFilter.GaussianBlur(PXM * 0.28)), 'f') / 255.0          # the corners a little round
+    m = np.clip((m - 0.5) * 9 + 0.5, 0, 1)[..., None]
+    base = np.array((176, 26, 48), 'f') * (1 - m) + np.array((32, 46, 122), 'f') * m
     # the cloth lies loose: soft folds and wrinkles, brighter and darker
     def noise(cy, cx):
         g = rng.normal(0, 1, (H // cy + 3, W // cx + 3)).astype('f')
@@ -165,12 +81,13 @@ def cloth():
         return (g[y0][:, x0] * (1 - fy) * (1 - fx) + g[y0 + 1][:, x0] * fy * (1 - fx)
                 + g[y0][:, x0 + 1] * (1 - fy) * fx + g[y0 + 1][:, x0 + 1] * fy * fx)
     folds = 0.05 * noise(60, 260) + 0.03 * noise(14, 90) + 0.02 * noise(4, 30)
+    folds = folds - 0.05 * (np.abs(X % 5.0 - 2.5) < 0.05)                              # the seams of its lengths
     base *= (1 + folds)[..., None]
     im = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)).convert('RGBA')
-    # the crest: 22 m wide, upside down on the image (its top towards the stand)
-    cw = int(22.0 * PXM)
+    # the crest: 15.4 m wide (the photo), upside down on the image (its top towards the stand)
+    cw = int(15.4 * PXM)
     c = crest(cw).rotate(180)
-    cx, cy = W // 2, int(13.1 * PXM)
+    cx, cy = W // 2, int(12.9 * PXM)
     shade = Image.fromarray(np.clip(255 * (1 + folds[cy - c.height // 2:cy - c.height // 2 + c.height, cx - cw // 2:cx - cw // 2 + cw]), 0, 255).astype(np.uint8))
     cr = np.asarray(c, 'f')
     cr[..., :3] *= (np.asarray(shade, 'f') / 255.0)[..., None]
@@ -180,17 +97,16 @@ def cloth():
 
 
 def tarp():
-    # the covers over the first rows: wide waves of blue and garnet with a pink
-    # edge, as on the photo of the north end; u along the rows (12 m), v up
+    # the covers over the first rows: wide waves of red and blue, the colours
+    # of the cloth on the grass (img/1.png); u along the rows (12 m), v up
     # the slope (four rows, 3.2 m). Tiles along u.
     W, H = 768, 192
     y, x = np.mgrid[0:H, 0:W].astype('f')
     u, v = x / W * 12.0, y / H * 3.2
-    s = v * 1.6 + 0.55 * np.sin(u / 12.0 * 2 * np.pi * 2) + 0.25 * np.sin(u / 12.0 * 2 * np.pi * 5 + 1)
-    k = np.floor(s / 0.62).astype(int) % 3
-    col = np.array([(38, 48, 128), (160, 30, 62), (54, 46, 136)], 'f')[k]
-    edge = (np.abs((s / 0.62) % 1 - 0.5) > 0.44) & (k == 1)
-    col[edge] = (196, 82, 110)
+    # broad bands slanting gently across, about two of each colour up a cover (img/1.png)
+    s = v * 1.0 + 0.35 * np.sin(u / 12.0 * 2 * np.pi) + 0.12 * np.sin(u / 12.0 * 2 * np.pi * 2 + 1)
+    k = np.floor(s / 0.8).astype(int) % 2
+    col = np.array([(176, 26, 48), (32, 46, 122)], 'f')[k]        # the cloth's red and blue
     col *= (1 + 0.06 * np.sin(u * 7.0 + v * 3.0))[..., None]
     Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).save(os.path.join(OUT, 'tarp.png'))
 
