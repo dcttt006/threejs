@@ -67,6 +67,11 @@
 // screen: 'nacional' (Estadio Nacional, Lima) is each of the two LED screens under
 // the roof there: Peru's colours over the top, both flags with their names, the
 // score between them and the clock on red under it.
+// screen: 'metropolitano' (Estadio Metropolitano Roberto Meléndez) is each of the two
+// screens of 18 x 6.5 m under the roof's ribbon there, as on the photo of the
+// Sudamericana's final: blue panels either side, on the left both teams with their
+// scores, on the right the clock over Junior's crest, the match as on television
+// in the middle (media/hud/junior.png).
 // =====================================================
 
 const STADIUM_SCREEN = (() => {
@@ -284,6 +289,7 @@ const STADIUM_SCREEN = (() => {
         [rbCanvas, rbCtx, rbTexture] = make(RBW, RBH, 1);
         [gCanvas, gCtx, gTexture] = make(1024, 1024, 1);
         [nCanvas, nCtx, nTexture] = make(1024, 1024, 1);
+        [mbCanvas, mbCtx, mbTexture] = make(1024, 1024, 1);
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
         xCtx.setTransform(1024 / XW, 0, 0, 512 / XH, 0, 0);
@@ -1045,7 +1051,7 @@ const STADIUM_SCREEN = (() => {
     // called by the game right after it draws the match: twice a second the
     // frame goes onto the screen as its television picture
     function frame(src, now) {
-        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha') || !src || !src.width) return;
+        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano') || !src || !src.width) return;
         if (now - vLast < 500) return;
         vLast = now;
         ensureVideo();
@@ -1055,7 +1061,7 @@ const STADIUM_SCREEN = (() => {
         try {
             vCtx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, VW, VH);
         } catch (_) { return; }
-        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
+        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
     }
 
     // ---- Parc des Princes: the giant screens (1024 x 576 at the top of a 1024 x 1024
@@ -1349,6 +1355,51 @@ const STADIUM_SCREEN = (() => {
         nTexture.needsUpdate = true;
     }
 
+    // ---- Estadio Metropolitano Roberto Meléndez (18 x 6.5 m; 1024 x 370 of a 1024 x 1024 canvas)
+    let mbCanvas = null, mbCtx = null, mbTexture = null, juniorLogo = null;
+    function loadJunior() {
+        if (juniorLogo || typeof Image === 'undefined') return;
+        const im = new Image(); im.onload = () => { juniorLogo = im; last = ''; redraw(); }; im.src = 'media/hud/junior.png';
+    }
+    function metroTeams() {
+        if (typeof STATE !== 'undefined' && STATE.screen === 'playing' && typeof KIT !== 'undefined') {
+            const codes = typeof hudCodes === 'function' ? hudCodes() : { red: 'RED', blue: 'BLU' };
+            return [{ code: codes.red, color: hex(KIT[1].shirt) }, { code: codes.blue, color: hex(KIT[2].shirt) }];
+        }
+        return [{ code: 'JUN', color: '#d4202a' }, { code: 'CPU', color: '#1d4fd8' }];
+    }
+    function drawMetro(clock, s1, s2) {
+        if (!mbCtx || activeStyle !== 'metropolitano') return;
+        const c = mbCtx, [a, b] = metroTeams(), BL = '#1f44d6', BL2 = '#1533a8';
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 1024, 1024);
+        c.fillStyle = '#05091f'; c.fillRect(0, 0, 1024, 370);
+        // the blue panels either side, a lighter edge along their tops (the photo)
+        for (const x of [0, 800]) {
+            const g = c.createLinearGradient(0, 0, 0, 370); g.addColorStop(0, BL); g.addColorStop(1, BL2);
+            c.fillStyle = g; c.fillRect(x, 0, 224, 370);
+            c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(x, 0, 224, 6);
+        }
+        // the match as on television
+        if (vCanvas) c.drawImage(vCanvas, 232, 0, 560, 370);
+        // left: both teams, a colour mark, the code and the score (narrow letters: the board is wide)
+        const SX = 0.78;
+        const row = (t, sc, y) => {
+            c.fillStyle = t.color; c.fillRect(14, y - 38, 12, 76);
+            rbText(c, t.code, 38, y, 54, 800, '#ffffff', 'left', 0, 100);
+            c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(148, y - 46, 64, 92);
+            rbText(c, String(sc), 180, y, 74, 800, '#ffffff', 'center', 0, 56);
+        };
+        row(a, s1, 100); row(b, s2, 222);
+        c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(14, 161, 198, 3);
+        rbText(c, 'SUDAMERICANA', 112, 320, 26, 700, '#d6e0ff', 'center', 2, 196);
+        // right: the clock, Junior's crest under it
+        rbText(c, clock, 912, 66, 66, 800, '#ffffff', 'center', 0, 200);
+        if (juniorLogo) { const h = 220, w = h * juniorLogo.width / juniorLogo.height * SX; c.drawImage(juniorLogo, 912 - w / 2, 120, w, h); }
+        rbPixels(c, 0, 0, 1024, 370, 64);
+        mbTexture.needsUpdate = true;
+    }
+
     function drawKuip(clock, s1, s2) {
         const c = kCtx, mid = KTOP + (KH - KTOP) / 2;
         c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, KW, KH);
@@ -1426,7 +1477,7 @@ const STADIUM_SCREEN = (() => {
     function redraw() {
         if (!canvas) return;
         const teams = wkTeams();
-        const key = `${wkHeading()}|${new Date().getMinutes()}|${current.clock}|${current.s1}|${current.s2}|${!!logo}|${fontReady}|${kuipFont}|${!!kuipLogo}|${!!kuipAway}|${campinFont}|${!!cpMillos}${!!cpSantaFe}${!!cpLeague}${typeof STATE !== 'undefined' ? STATE.screen : ''}|${!!bscLogo}|${!!arenaLogo}|${!!arenaAway}|${!!rmLogo}|${!!fcbLogo}|${bFont}|${!!cbLogo}|${!!ceLogo}|${janAd()}|${!!usgLogo}|${mGoals.join('/')}|${!!xAwayLogo}|${!!psvLogo}|${!!pAwayLogo}|${!!cHome}|${!!cAway}|${campinTeams().map(t => t.code + t.color).join()}|${nacionalTeams().map(t => t.name + !!flagImage(t.flag)).join()}|${rabatTeams().map(t => t.name + !!flagImage(t.flag)).join()}|${teams.map(t => t.code + t.color + !!flagImage(t.flag)).join()}`;
+        const key = `${wkHeading()}|${new Date().getMinutes()}|${current.clock}|${current.s1}|${current.s2}|${!!logo}|${fontReady}|${kuipFont}|${!!kuipLogo}|${!!kuipAway}|${campinFont}|${!!cpMillos}${!!cpSantaFe}${!!cpLeague}${typeof STATE !== 'undefined' ? STATE.screen : ''}|${!!bscLogo}|${!!arenaLogo}|${!!arenaAway}|${!!rmLogo}|${!!fcbLogo}|${bFont}|${!!cbLogo}|${!!ceLogo}|${janAd()}|${!!usgLogo}|${mGoals.join('/')}|${!!xAwayLogo}|${!!psvLogo}|${!!pAwayLogo}|${!!cHome}|${!!cAway}|${campinTeams().map(t => t.code + t.color).join()}|${nacionalTeams().map(t => t.name + !!flagImage(t.flag)).join()}|${!!juniorLogo}${metroTeams().map(t => t.code + t.color).join()}|${rabatTeams().map(t => t.name + !!flagImage(t.flag)).join()}|${teams.map(t => t.code + t.color + !!flagImage(t.flag)).join()}`;
         if (key === last) return;
         last = key;
         draw(current.clock, current.s1, current.s2);
@@ -1445,6 +1496,7 @@ const STADIUM_SCREEN = (() => {
         drawRabat(current.clock, current.s1, current.s2);
         drawPichincha(current.clock, current.s1, current.s2);
         drawNacional(current.clock, current.s1, current.s2);
+        drawMetro(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -1468,8 +1520,9 @@ const STADIUM_SCREEN = (() => {
         if (style === 'campin') loadCampinLogos();
         if (style === 'centenario') loadCentenarioLogos();
         if (style === 'pichincha') { loadPichincha(); vLast = 0; if (vCtx) stillPicture(); }
+        if (style === 'metropolitano') { loadJunior(); vLast = 0; if (vCtx) stillPicture(); }
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();

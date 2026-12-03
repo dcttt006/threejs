@@ -467,6 +467,20 @@ const STADIUMS = [
         view: { lookZ: -12 },
     },
     {
+        id: 'metropolitano-barranquilla',
+        name: 'Estadio Metropolitano Roberto Meléndez',
+        club: 'Junior',
+        city: 'Barranquilla',
+        // built from nothing by tools/metropolitano_build.py (as rebuilt for the Sudamericana's final of 2026: OSM, the photos); ?v=: raise it with every new export
+        file: 'media/models/stadiums/metropolitano.glb?v=1',
+        capacity: '65.000',
+        pitch: { x: 0.00, z: 0.00, w: 43.31, l: 28.05, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x3f86e0, 0xcfe4f6] },
+        // the two screens at the ends under the ribbon: both teams, the clock, Junior's crest, the match
+        screen: 'metropolitano',
+        view: { lookZ: -12 },
+    },
+    {
         id: 'johan-cruijff-arena',
         name: 'Johan Cruijff ArenA',
         club: 'AFC Ajax',
@@ -531,7 +545,7 @@ const LEAGUES = [
     { id: 'ligue1',     name: 'Ligue 1',          land: 'Frankrijk',        flag: 'fr',     stadiums: ['parc-des-princes'] },
     { id: 'bundesliga2', name: '2. Bundesliga',   land: 'Duitsland',        flag: 'de',     stadiums: ['olympiastadion'] },
     { id: 'argentina',  name: 'Liga Profesional', land: 'Argentinië',       flag: 'ar',     stadiums: ['la-bombonera'] },
-    { id: 'colombia',   name: 'Liga BetPlay',     land: 'Colombia',         flag: 'co',     stadiums: ['el-campin'] },
+    { id: 'colombia',   name: 'Liga BetPlay',     land: 'Colombia',         flag: 'co',     stadiums: ['el-campin', 'metropolitano-barranquilla'] },
     { id: 'ecuador',    name: 'LigaPro',          land: 'Ecuador',          flag: 'ec',     stadiums: ['monumental-guayaquil'] },
     { id: 'peru',       name: 'Liga 1 Perú',      land: 'Peru',             flag: 'pe',     stadiums: ['nacional-lima'] },
     { id: 'uruguay',    name: 'Liga AUF',         land: 'Uruguay',          flag: 'uy',     stadiums: ['centenario'] },
