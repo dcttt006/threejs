@@ -387,6 +387,20 @@ const STADIUMS = [
         view: { lookZ: -14 },
     },
     {
+        id: 'akron',
+        name: 'Estadio Akron',
+        club: 'Guadalajara',
+        city: 'Zapopan',
+        // built from nothing by tools/akron_build.py ('Estadio Guadalajara' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/akron.glb?v=1',
+        screen: 'akron',               // a screen at each end: each team's panel either side of the match
+        wk: true,
+        capacity: '49.850',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5a90dc, 0xd8e6f4] },
+        view: { lookZ: -15 },
+    },
+    {
         id: 'de-kuip',
         name: 'De Kuip',
         club: 'Feyenoord',
@@ -594,7 +608,7 @@ const LEAGUES = [
     { id: 'uruguay',    name: 'Liga AUF',         land: 'Uruguay',          flag: 'uy',     stadiums: ['centenario'] },
     { id: 'russia',     name: 'Premjer-Liga',     land: 'Rusland',          flag: 'ru',     stadiums: ['otkritie-arena'] },
     { id: 'kleague',    name: 'K League 1',       land: 'Zuid-Korea',       flag: 'kr',     stadiums: ['jeju'] },
-    { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife', 'sofi', 'azteca', 'levis'] },
+    { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife', 'sofi', 'azteca', 'levis', 'akron'] },
     { id: 'afcon',      name: 'Afrika Cup',       land: 'Marokko',          flag: 'ma',     stadiums: ['moulay-abdellah'] },
     { id: 'college',    name: 'College',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['jordan-hare'] },
 ];
