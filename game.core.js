@@ -429,6 +429,132 @@ const STADIUMS = [
         view: { lookZ: -15 },
     },
     {
+        id: 'gillette',
+        name: 'Gillette Stadium',
+        club: 'New England',
+        city: 'Foxborough',
+        // built from nothing by tools/gillette_build.py ('Boston Stadium' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/gillette.glb?v=1',
+        screen: 'gillette',            // the end screens: flags, the match and the score strip, as at the World Cup there
+        wk: true,
+        capacity: '65.878',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b92dc, 0xd8e6f2] },
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'bmo',
+        name: 'BMO Field',
+        club: 'Toronto FC',
+        city: 'Toronto',
+        // built from nothing by tools/bmo_build.py ('Toronto Stadium' at the World Cup of 2026, with its temporary seats: OSM, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/bmo.glb?v=1',
+        screen: 'bmo',                 // the four corner screens: the match over the flags and score in Toronto's maroon
+        wk: true,
+        capacity: '45.000',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b92dc, 0xd8e6f2] },
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'mbs',
+        name: 'Mercedes-Benz Stadium',
+        club: 'Atlanta',
+        city: 'Atlanta',
+        // built from nothing by tools/mbs_build.py ('Atlanta Stadium' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/mbs.glb?v=1',
+        screen: 'mbs',                 // the Halo round the oculus: the match between the teams' flags and scores
+        wk: true,
+        capacity: '71.000',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b92dc, 0xd8e6f2] },
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'bcplace',
+        name: 'BC Place',
+        club: 'Vancouver',
+        city: 'Vancouver',
+        // built from nothing by tools/bcplace_build.py ('BC Place Vancouver' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/bcplace.glb?v=1',
+        screen: 'bcplace',             // the four-sided board under the hub: the match, the World Cup's maroon panel on the short sides
+        wk: true,
+        capacity: '54.500',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b92dc, 0xd8e6f2] },
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'lincoln',
+        name: 'Lincoln Financial Field',
+        club: 'Philadelphia',
+        city: 'Philadelphia',
+        // built from nothing by tools/lincoln_build.py ('Philadelphia Stadium' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/lincoln.glb?v=1',
+        screen: 'lincoln',             // a board at each end: the teams in their colours with flag and score, the match between them
+        wk: true,
+        capacity: '69.879',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.06 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b92dc, 0xd8e6f2] },
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'nrg',
+        name: 'NRG Stadium',
+        club: 'Houston',
+        city: 'Houston',
+        // built from nothing by tools/nrg_build.py ('Houston Stadium' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/nrg.glb?v=1',
+        screen: 'nrg',                 // a board at each end: the World Cup's panels, the match, the score in the teams' colours
+        wk: true,
+        capacity: '72.220',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b92dc, 0xd8e6f2] },
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'arrowhead',
+        name: 'Arrowhead Stadium',
+        club: 'Kansas City',
+        city: 'Kansas City',
+        // built from nothing by tools/arrowhead_build.py ('Kansas City Stadium' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/arrowhead.glb?v=1',
+        screen: 'arrowhead',           // the two oval boards: each team's flag and score in the oval's ends, the match between
+        wk: true,
+        capacity: '71.958',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5c92d8, 0xd6e2ee] },
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'hardrock',
+        name: 'Hard Rock Stadium',
+        club: 'Miami',
+        city: 'Miami Gardens',
+        // built from nothing by tools/hardrock_build.py ('Miami Stadium' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/hardrock.glb?v=1',
+        screen: 'hardrock',            // the four corner boards: each team's flag and score either side of the match
+        wk: true,
+        capacity: '65.326',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x6a9ad8, 0xdce6ee] },
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'lumen',
+        name: 'Lumen Field',
+        club: 'Seattle',
+        city: 'Seattle',
+        // built from nothing by tools/lumen_build.py ('Seattle Stadium' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/lumen.glb?v=1',
+        screen: 'lumen',               // the tower's World Cup board, the corner screens, the south board with each team's panel
+        wk: true,
+        capacity: '68.740',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5f93d6, 0xd6e2ee] },
+        view: { lookZ: -15 },
+    },
+    {
         id: 'de-kuip',
         name: 'De Kuip',
         club: 'Feyenoord',
@@ -636,7 +762,7 @@ const LEAGUES = [
     { id: 'uruguay',    name: 'Liga AUF',         land: 'Uruguay',          flag: 'uy',     stadiums: ['centenario'] },
     { id: 'russia',     name: 'Premjer-Liga',     land: 'Rusland',          flag: 'ru',     stadiums: ['otkritie-arena'] },
     { id: 'kleague',    name: 'K League 1',       land: 'Zuid-Korea',       flag: 'kr',     stadiums: ['jeju'] },
-    { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife', 'sofi', 'azteca', 'levis', 'akron', 'bbva', 'att'] },
+    { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife', 'sofi', 'azteca', 'levis', 'akron', 'bbva', 'att', 'lumen', 'hardrock', 'arrowhead', 'nrg', 'lincoln', 'bcplace', 'mbs', 'bmo', 'gillette'] },
     { id: 'afcon',      name: 'Afrika Cup',       land: 'Marokko',          flag: 'ma',     stadiums: ['moulay-abdellah'] },
     { id: 'college',    name: 'College',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['jordan-hare'] },
 ];

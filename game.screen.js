@@ -92,6 +92,33 @@
 // the match with the score in a tall strip on its right, MONTERREY in gold before it.
 // screen: 'att' (AT&T Stadium, 'Dallas Stadium') is the board hung over the middle: the match on both
 // long faces with the score and the clock in a ribbon under each, the teams' score at the ends.
+// screen: 'lumen' (Lumen Field, 'Seattle Stadium') is the tall board on the tower over the north end
+// with the World Cup's emblem, a screen on each north corner with the match, and the south end's board
+// with each team's panel either side of the match.
+// screen: 'hardrock' (Hard Rock Stadium, 'Miami Stadium') is the four corner boards, all the same: the match
+// in the middle, each team's blue panel with its flag over its score either side, a black strip under them;
+// a navy FIFA WORLD CUP 2026 band under each board.
+// screen: 'arrowhead' (Arrowhead Stadium, 'Kansas City Stadium') is the two oval ('football') boards over the
+// ends: the match in the middle, each team's flag over its score in its colour in the oval's ends; before the
+// match the World Cup's emblem in the ends and KANSAS CITY in the middle.
+// screen: 'nrg' (NRG Stadium, 'Houston Stadium') is the board at each end over the upper tier: the
+// World Cup's panel at its ends, the match either side of the score in the teams' colours, HOUSTON
+// in gold before the kick-off.
+// screen: 'lincoln' (Lincoln Financial Field, 'Philadelphia Stadium') is the two boards at the ends
+// (north 192 x 27 ft in the top half, south 160 x 27 ft in the bottom half): each team at an end in its
+// colour with flag and score, the match between them, PHILADELPHIA before the kick-off.
+// screen: 'bcplace' (BC Place, 'BC Place Vancouver') is the four-sided board under the roof's hub:
+// the match on its long sides (before it both teams in their colours with flag and name), on its short
+// sides the match over the World Cup's maroon panel with the 26 and Vancouver's gold squares.
+// screen: 'mbs' (Mercedes-Benz Stadium, 'Atlanta Stadium') is the Halo, the oval ring round the roof's
+// oculus: the match in the middle of each side between panels of the World Cup's blue with each
+// team's flag and score, ATLANTA round the ends.
+// screen: 'bmo' (BMO Field, 'Toronto Stadium') are the four corner screens (50 x 30 ft) in Toronto's
+// maroon look: the match as on television over a band with the flags, codes and score; before it
+// the teams, the score and TORONTO on the gold bar, as the photo's FULL HOUSE graphic.
+// screen: 'gillette' (Gillette Stadium, 'Boston Stadium') are its two end screens: the north's curved
+// one with the first team's flag, the match, the score strip, the match and the second team's flag as
+// on the photos of England - Ghana; the south's the match and the strip.
 // =====================================================
 
 const STADIUM_SCREEN = (() => {
@@ -316,6 +343,15 @@ const STADIUM_SCREEN = (() => {
         [akCanvas, akCtx, akTexture] = make(2048, 512, 1);
         [bbCanvas, bbCtx, bbTexture] = make(1024, 512, 1);
         [atCanvas, atCtx, atTexture] = make(2048, 1024, 1);
+        [luCanvas, luCtx, luTexture] = make(2048, 1024, 1);
+        [hrCanvas, hrCtx, hrTexture] = make(2048, 1024, 1);
+        [ahCanvas, ahCtx, ahTexture] = make(2048, 1024, 1);
+        [nrCanvas, nrCtx, nrTexture] = make(2048, 512, 1);
+        [lfCanvas, lfCtx, lfTexture] = make(2048, 512, 1);
+        [bcCanvas, bcCtx, bcTexture] = make(2048, 1024, 1);
+        [mzCanvas, mzCtx, mzTexture] = make(4096, 512, 1);
+        [tzCanvas, tzCtx, tzTexture] = make(1024, 612, 1);
+        [gxCanvas, gxCtx, gxTexture] = make(4096, 1024, 1);
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
         xCtx.setTransform(1024 / XW, 0, 0, 512 / XH, 0, 0);
@@ -1077,7 +1113,7 @@ const STADIUM_SCREEN = (() => {
     // called by the game right after it draws the match: twice a second the
     // frame goes onto the screen as its television picture
     function frame(src, now) {
-        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano' && activeStyle !== 'sofi' && activeStyle !== 'azteca' && activeStyle !== 'levis' && activeStyle !== 'akron' && activeStyle !== 'bbva' && activeStyle !== 'att') || !src || !src.width) return;
+        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano' && activeStyle !== 'sofi' && activeStyle !== 'azteca' && activeStyle !== 'levis' && activeStyle !== 'akron' && activeStyle !== 'bbva' && activeStyle !== 'att' && activeStyle !== 'lumen' && activeStyle !== 'hardrock' && activeStyle !== 'arrowhead' && activeStyle !== 'nrg' && activeStyle !== 'lincoln' && activeStyle !== 'bcplace' && activeStyle !== 'mbs' && activeStyle !== 'bmo' && activeStyle !== 'gillette') || !src || !src.width) return;
         if (now - vLast < 500) return;
         vLast = now;
         ensureVideo();
@@ -1087,7 +1123,7 @@ const STADIUM_SCREEN = (() => {
         try {
             vCtx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, VW, VH);
         } catch (_) { return; }
-        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else if (activeStyle === 'sofi') drawSofi(current.clock, current.s1, current.s2); else if (activeStyle === 'azteca') drawAzteca(current.clock, current.s1, current.s2); else if (activeStyle === 'levis') drawLevis(current.clock, current.s1, current.s2); else if (activeStyle === 'akron') drawAkron(current.clock, current.s1, current.s2); else if (activeStyle === 'bbva') drawBbva(current.clock, current.s1, current.s2); else if (activeStyle === 'att') drawAtt(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
+        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else if (activeStyle === 'sofi') drawSofi(current.clock, current.s1, current.s2); else if (activeStyle === 'azteca') drawAzteca(current.clock, current.s1, current.s2); else if (activeStyle === 'levis') drawLevis(current.clock, current.s1, current.s2); else if (activeStyle === 'akron') drawAkron(current.clock, current.s1, current.s2); else if (activeStyle === 'bbva') drawBbva(current.clock, current.s1, current.s2); else if (activeStyle === 'att') drawAtt(current.clock, current.s1, current.s2); else if (activeStyle === 'lumen') drawLumen(current.clock, current.s1, current.s2); else if (activeStyle === 'hardrock') drawHardRock(current.clock, current.s1, current.s2); else if (activeStyle === 'arrowhead') drawArrowhead(current.clock, current.s1, current.s2); else if (activeStyle === 'nrg') drawNrg(current.clock, current.s1, current.s2); else if (activeStyle === 'lincoln') drawLincoln(current.clock, current.s1, current.s2); else if (activeStyle === 'bcplace') drawBcPlace(current.clock, current.s1, current.s2); else if (activeStyle === 'mbs') drawMbs(current.clock, current.s1, current.s2); else if (activeStyle === 'bmo') drawToronto(current.clock, current.s1, current.s2); else if (activeStyle === 'gillette') drawGillette(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
     }
 
     // ---- Parc des Princes: the giant screens (1024 x 576 at the top of a 1024 x 1024
@@ -2057,6 +2093,575 @@ const STADIUM_SCREEN = (() => {
         atTexture.needsUpdate = true;
     }
 
+
+    // ---- Lumen Field ('Seattle Stadium' at the World Cup): as on the photos of the World Cup there,
+    // the tall board on the tower over the north end showing the World Cup's emblem (FIFA WORLD CUP
+    // 2026, the 2 over the 6 with the cup between, SEATTLE, stars and gold stripes), a screen on each
+    // north corner with the match (the world feed's score in its corner; before it SEATTLE), and the
+    // south end's board with each team's panel either side of the match. 2048 x 1024: the tower
+    // x 0-512 (13 x 32 m), the corner screens x 512-1536 rows 0-576 (16 x 9 m), the south board
+    // x 512-2048 rows 576-1024 (32 x 10 m)
+    let luCanvas = null, luCtx = null, luTexture = null;
+    const LU_KT = (512 / 13) / (1024 / 32), LU_KC = (1024 / 16) / (576 / 9), LU_KS = (1536 / 32) / (448 / 10);
+    function luCup(c, cx, cy, h, k) {
+        // the World Cup's trophy, plainly: the globe on the spiralling body, the green rings at its foot
+        const w = h * .34;
+        const g = c.createLinearGradient(cx - w * k, 0, cx + w * k, 0); g.addColorStop(0, '#9c6b22'); g.addColorStop(.45, '#f3d27c'); g.addColorStop(1, '#a8752a');
+        c.save(); c.translate(cx, cy); c.scale(k, 1);
+        c.fillStyle = g;
+        c.beginPath(); c.arc(0, -h * .3, w * .62, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.moveTo(-w * .62, -h * .22); c.bezierCurveTo(-w * .9, h * .05, -w * .25, h * .12, -w * .42, h * .34);
+        c.lineTo(w * .42, h * .34); c.bezierCurveTo(w * .25, h * .12, w * .9, h * .05, w * .62, -h * .22); c.closePath(); c.fill();
+        c.fillStyle = '#1e7a4a'; c.fillRect(-w * .5, h * .34, w, h * .05); c.fillRect(-w * .5, h * .43, w, h * .05);
+        c.fillStyle = g; c.fillRect(-w * .55, h * .39, w * 1.1, h * .04); c.fillRect(-w * .58, h * .48, w * 1.16, h * .03);
+        c.restore();
+    }
+    function luTower(c, x, y, w, h) {
+        const k = LU_KT;
+        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#1b2a8c'); g.addColorStop(1, '#0d1650');
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+        c.fillStyle = '#2a3fb0'; c.fillRect(x, y, w, h * .13);
+        sfType(c, 'FIFA', x + w / 2, y + h * .035, h * .022, '#ffffff', k);
+        sfType(c, 'WORLD CUP', x + w / 2, y + h * .068, h * .022, '#ffffff', k, 1, 'center', w * .9);
+        sfType(c, '2026', x + w / 2, y + h * .102, h * .022, '#ffffff', k);
+        for (let j = 0; j < 7; j++) { c.fillStyle = j % 2 ? '#ffffff' : '#e6c36e'; sfStarPath(c, x + w * (.12 + .127 * j), y + h * .155, h * .013, k); c.fill(); }
+        c.save(); c.beginPath(); c.rect(x, y + h * .18, w, h * .74); c.clip();
+        for (let j = 0; j < 9; j++) {                                    // the gold and purple stripes waving behind
+            c.strokeStyle = j % 2 ? 'rgba(232,190,110,0.85)' : 'rgba(120,70,170,0.65)'; c.lineWidth = h * .012;
+            c.beginPath(); c.moveTo(x - w * .1, y + h * (.2 + .08 * j)); c.bezierCurveTo(x + w * .3, y + h * (.14 + .08 * j), x + w * .7, y + h * (.3 + .08 * j), x + w * 1.1, y + h * (.22 + .08 * j)); c.stroke();
+        }
+        c.restore();
+        sfType(c, '2', x + w / 2, y + h * .33, h * .19, '#ffffff', k, 1.25);           // the emblem: the 2 over the 6, the cup in front
+        sfType(c, '6', x + w / 2, y + h * .56, h * .19, '#ffffff', k, 1.25);
+        luCup(c, x + w / 2, y + h * .45, h * .2, k);
+        sfType(c, 'FIFA', x + w / 2, y + h * .695, h * .025, '#ffffff', k);
+        sfType(c, 'WORLD CUP', x + w / 2, y + h * .755, h * .026, '#ffffff', k, 1, 'center', w * .9);
+        sfType(c, '2026', x + w / 2, y + h * .79, h * .026, '#ffffff', k);
+        sfType(c, 'SEATTLE', x + w / 2, y + h * .84, h * .028, '#e6c36e', k, 1, 'center', w * .88);
+        for (let j = 0; j < 7; j++) { c.fillStyle = j % 2 ? '#ffffff' : '#e6c36e'; sfStarPath(c, x + w * (.12 + .127 * j), y + h * .9, h * .013, k); c.fill(); }
+    }
+    function luIdle(c, x, y, w, h, k, small) {
+        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#1a2c92'); g.addColorStop(1, '#0b1458');
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+        for (let j = 0; j < 6; j++) { c.strokeStyle = 'rgba(232,190,110,0.8)'; c.lineWidth = h * .02; c.beginPath(); c.moveTo(x, y + h * (.75 + .04 * j)); c.bezierCurveTo(x + w * .3, y + h * (.6 + .04 * j), x + w * .6, y + h * (.9 + .04 * j), x + w, y + h * (.7 + .04 * j)); c.stroke(); }
+        sfType(c, 'SEATTLE', x + w / 2, y + h * .38, h * (small ? .16 : .2), '#e6c36e', k, 1, 'center', w * .84);
+        sfType(c, 'FIFA WORLD CUP 2026', x + w / 2, y + h * .58, h * .07, '#ffffff', k, 1, 'center', w * .84);
+    }
+    function luPanel(c, x, y, w, h, t, sc, live, k) {
+        c.fillStyle = live ? t.color : '#2443b8'; c.fillRect(x, y, w, h);
+        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(255,255,255,0.08)'); g.addColorStop(1, 'rgba(0,0,0,0.18)');
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+        if (live) {
+            sfCurlFlag(c, t, x + w * .53, y + h * .27, h * .17, k);
+            sfType(c, String(sc), x + w / 2, y + h * .67, h * .32, sfInk(t.color), k);
+        } else {
+            sfCurlFlag(c, t, x + w * .53, y + h * .3, h * .2, k);
+            sfType(c, SF_EN[t.code] || t.code, x + w / 2, y + h * .7, h * .13, '#ffffff', k, 1, 'center', w * .86);
+        }
+    }
+    function drawLumen(clock, s1, s2) {
+        if (!luCtx || activeStyle !== 'lumen') return;
+        const c = luCtx, [a, b] = wcTeams(), live = sfLive() && vCanvas;
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 2048, 1024);
+        luTower(c, 0, 0, 512, 1024);
+        if (live) wcPicture(c, 512, 0, 1024, 576, LU_KC, clock, a, b, s1, s2);
+        else luIdle(c, 512, 0, 1024, 576, LU_KC, true);
+        const P = 360, y0 = 576, h = 448;
+        luPanel(c, 512, y0, P, h, a, s1, live, LU_KS); luPanel(c, 2048 - P, y0, P, h, b, s2, live, LU_KS);
+        if (live) wcPicture(c, 512 + P + 6, y0, 1536 - 2 * P - 12, h, LU_KS, clock, a, b, s1, s2);
+        else luIdle(c, 512 + P + 6, y0, 1536 - 2 * P - 12, h, LU_KS, false);
+        rbPixels(c, 0, 0, 2048, 1024, 64);
+        luTexture.needsUpdate = true;
+    }
+
+
+    // ---- Hard Rock Stadium ('Miami Stadium' at the World Cup): as on the photos of the World Cup there
+    // (Cape Verde - Uruguay, Saudi Arabia - Uruguay), the four boards in the corners all show the same:
+    // the match in the middle with the world feed's score in its corner, on each side a blue panel with
+    // the team's flag over its score, a black strip along the bottom; before the match the cup in the
+    // side panels. Under each board a navy band with FIFA WORLD CUP 2026. 2048 x 1024: the board rows
+    // 0-890 (32 x 13.9 m), the band rows 896-1024, x 0-1150 (22 x 2.4 m)
+    let hrCanvas = null, hrCtx = null, hrTexture = null;
+    const HR_K = 1, HR_KB = (1150 / 22) / (128 / 2.4);
+    function hrCup(c, cx, cy, h, k) {
+        // the cup close up, as in the side panels before the match: the gold globe and its spiral, the green rings
+        const w = h * .36;
+        const g = c.createLinearGradient(cx - w * k, 0, cx + w * k, 0); g.addColorStop(0, '#8a5a1c'); g.addColorStop(.42, '#f1cf78'); g.addColorStop(.7, '#c08a34'); g.addColorStop(1, '#7c4e18');
+        c.save(); c.translate(cx, cy); c.scale(k, 1); c.fillStyle = g;
+        c.beginPath(); c.arc(0, -h * .3, w * .62, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.moveTo(-w * .62, -h * .22); c.bezierCurveTo(-w * .95, h * .05, -w * .25, h * .12, -w * .44, h * .34);
+        c.lineTo(w * .44, h * .34); c.bezierCurveTo(w * .25, h * .12, w * .95, h * .05, w * .62, -h * .22); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(90,50,10,0.45)'; c.lineWidth = h * .015;
+        for (let j = 0; j < 3; j++) { c.beginPath(); c.moveTo(-w * (.5 - j * .1), -h * (.18 - j * .1)); c.bezierCurveTo(-w * .1, -h * (.05 - j * .1), w * .2, -h * (.2 - j * .1), w * (.5 - j * .1), -h * (.02 - j * .1)); c.stroke(); }
+        c.fillStyle = '#1e7a4a'; c.fillRect(-w * .52, h * .34, w * 1.04, h * .06); c.fillRect(-w * .52, h * .45, w * 1.04, h * .06);
+        c.fillStyle = g; c.fillRect(-w * .56, h * .40, w * 1.12, h * .05); c.fillRect(-w * .6, h * .51, w * 1.2, h * .04);
+        c.restore();
+    }
+    function hrPanel(c, x, y, w, h, t, sc, live) {
+        const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, '#2a62e6'); g.addColorStop(1, '#1a44c4');
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+        if (live) {
+            sfCurlFlag(c, t, x + w * .52, y + h * .29, h * .14, HR_K);
+            sfType(c, String(sc), x + w / 2, y + h * .58, h * .15, '#f4f2ff', HR_K, 1.1);
+        } else {
+            c.fillStyle = '#1d6a4a'; c.fillRect(x, y, w, h * .3);
+            hrCup(c, x + w / 2, y + h * .52, h * .78, HR_K);
+        }
+    }
+    function hrIdle(c, x, y, w, h) {
+        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#1f3fae'); g.addColorStop(1, '#0d1d66');
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+        for (let j = 0; j < 6; j++) {                                    // the pink and teal waves of Miami's look
+            c.strokeStyle = j % 2 ? 'rgba(0,186,196,0.85)' : 'rgba(228,52,156,0.85)'; c.lineWidth = h * .018;
+            c.beginPath(); c.moveTo(x, y + h * (.78 + .035 * j)); c.bezierCurveTo(x + w * .3, y + h * (.62 + .035 * j), x + w * .65, y + h * (.95 + .035 * j), x + w, y + h * (.74 + .035 * j)); c.stroke();
+        }
+        sfType(c, 'MIAMI', x + w / 2, y + h * .36, h * .22, '#ffffff', HR_K, 1, 'center', w * .8);
+        sfType(c, 'FIFA WORLD CUP 2026', x + w / 2, y + h * .58, h * .075, '#ffffff', HR_K, 1, 'center', w * .8);
+    }
+    function hrCC(c, cx, cy, h) {
+        c.strokeStyle = '#ffffff'; c.lineWidth = h * .1; roundRect(c, cx - h * .75, cy - h / 2, h * 1.5, h, h * .25); c.stroke();
+        c.fillStyle = '#ffffff'; c.font = `bold ${Math.round(h * .62)}px Arial, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CC', cx, cy + h * .04);
+    }
+    function drawHardRock(clock, s1, s2) {
+        if (!hrCtx || activeStyle !== 'hardrock') return;
+        const c = hrCtx, [a, b] = wcTeams(), live = sfLive() && vCanvas;
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 2048, 1024);
+        const P = 330, H = 780;
+        hrPanel(c, 0, 0, P, H, a, s1, live); hrPanel(c, 2048 - P, 0, P, H, b, s2, live);
+        if (live) wcPicture(c, P, 0, 2048 - 2 * P, H, HR_K, clock, a, b, s1, s2);
+        else hrIdle(c, P, 0, 2048 - 2 * P, H);
+        c.fillStyle = '#08090c'; c.fillRect(0, H, 2048, 890 - H);
+        hrCC(c, P * .45, H + 55, 46); hrCC(c, 2048 - P * .45, H + 55, 46);
+        const gb = c.createLinearGradient(0, 896, 0, 1024); gb.addColorStop(0, '#24399a'); gb.addColorStop(1, '#16246e');
+        c.fillStyle = gb; c.fillRect(0, 896, 1150, 128);
+        sfType(c, 'FIFA WORLD CUP 2026', 575, 960, 62, '#e8e8f0', HR_KB, 1, 'center', 1040);
+        rbPixels(c, 0, 0, 2048, 890, 64);
+        hrTexture.needsUpdate = true;
+    }
+
+
+    // ---- Arrowhead Stadium ('Kansas City Stadium' at the World Cup): as on the photos of the World Cup there
+    // (Netherlands - Tunisia), the two oval ('football') boards over the ends: the match in the middle with the
+    // world feed's score in its corner, each team's flag over its score in its colour in the oval's ends;
+    // before the match the World Cup's emblem between gold stripes and stars in the ends and KANSAS CITY in the
+    // middle. 2048 x 1024: the oval rows 0-714 (33 x 11.5 m; its pointed ends cut the canvas's corners)
+    let ahCanvas = null, ahCtx = null, ahTexture = null;
+    const AH_K = 1, AH_H = 714, AH_CAP = 470;
+    function ahCup(c, cx, cy, h, k) {
+        const w = h * .34;
+        const g = c.createLinearGradient(cx - w * k, 0, cx + w * k, 0); g.addColorStop(0, '#9a6a22'); g.addColorStop(.45, '#f3d27c'); g.addColorStop(1, '#a8752a');
+        c.save(); c.translate(cx, cy); c.scale(k, 1); c.fillStyle = g;
+        c.beginPath(); c.arc(0, -h * .3, w * .62, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.moveTo(-w * .62, -h * .22); c.bezierCurveTo(-w * .9, h * .05, -w * .25, h * .12, -w * .42, h * .34);
+        c.lineTo(w * .42, h * .34); c.bezierCurveTo(w * .25, h * .12, w * .9, h * .05, w * .62, -h * .22); c.closePath(); c.fill();
+        c.fillStyle = '#1e7a4a'; c.fillRect(-w * .5, h * .34, w, h * .05); c.fillRect(-w * .5, h * .43, w, h * .05);
+        c.restore();
+    }
+    function ahEmblem(c, cx, cy, h) {
+        // the World Cup's emblem: the 2 over the 6, the cup in front, FIFA WORLD CUP 2026 under it
+        sfType(c, '2', cx, cy - h * .26, h * .3, '#ffffff', AH_K, 1.2);
+        sfType(c, '6', cx, cy + h * .06, h * .3, '#ffffff', AH_K, 1.2);
+        ahCup(c, cx, cy - h * .1, h * .34, AH_K);
+        sfType(c, 'FIFA', cx, cy + h * .3, h * .06, '#ffffff', AH_K);
+        sfType(c, 'WORLD CUP', cx, cy + h * .39, h * .06, '#ffffff', AH_K);
+        sfType(c, '2026', cx, cy + h * .47, h * .06, '#ffffff', AH_K);
+    }
+    function ahStars(c, x, y, w, h, side) {
+        // the gold stripes curving out from the emblem, the stars over them
+        c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+        const cx = side < 0 ? x + w * 1.1 : x - w * .1;
+        c.strokeStyle = '#d6ac60'; c.lineWidth = h * .028;
+        for (let j = 0; j < 4; j++) { c.beginPath(); c.arc(cx, y + h * .95, h * (.42 + j * .08), Math.PI, Math.PI * 2); c.stroke(); }
+        c.fillStyle = '#d6ac60';
+        for (let j = 0; j < 3; j++) { sfStarPath(c, cx - side * w * (.2 + .18 * j) * -1, y + h * (.2 + .05 * j), h * .035, AH_K); c.fill(); }
+        c.restore();
+    }
+    function ahCapTeam(c, x, w, t, sc, side) {
+        const g = c.createLinearGradient(0, 0, 0, AH_H); g.addColorStop(0, t.color); g.addColorStop(1, lightness(t.color) > .5 ? '#9a9aa2' : '#000000');
+        c.fillStyle = t.color; c.fillRect(x, 0, w, AH_H);
+        c.globalAlpha = .28; c.fillStyle = g; c.fillRect(x, AH_H * .5, w, AH_H * .5); c.globalAlpha = 1;
+        const cx = x + w * (side < 0 ? .66 : .34);
+        sfCurlFlag(c, t, cx, AH_H * .37, AH_H * .14, AH_K);
+        sfType(c, String(sc), cx, AH_H * .63, AH_H * .19, sfInk(t.color), AH_K, 1.1);
+    }
+    function ahCapIdle(c, x, w, side) {
+        const g = c.createLinearGradient(0, 0, 0, AH_H); g.addColorStop(0, '#24398f'); g.addColorStop(1, '#101c58');
+        c.fillStyle = g; c.fillRect(x, 0, w, AH_H);
+        ahStars(c, x, 0, w, AH_H, side);
+        ahEmblem(c, x + w * (side < 0 ? .66 : .34), AH_H * .42, AH_H * .62);
+    }
+    function ahIdle(c, x, w) {
+        const g = c.createLinearGradient(0, 0, 0, AH_H); g.addColorStop(0, '#2a46b4'); g.addColorStop(1, '#14227a');
+        c.fillStyle = g; c.fillRect(x, 0, w, AH_H);
+        c.strokeStyle = '#d6ac60'; c.lineWidth = AH_H * .018;
+        for (let j = 0; j < 4; j++) { c.beginPath(); c.ellipse(x + w / 2, AH_H * 1.45, w * (.62 + .05 * j), AH_H * (.78 + .06 * j), 0, Math.PI, Math.PI * 2); c.stroke(); }
+        sfType(c, 'KANSAS CITY', x + w / 2, AH_H * .36, AH_H * .15, '#ffffff', AH_K, 1, 'center', w * .86);
+        sfType(c, 'FIFA WORLD CUP 2026', x + w / 2, AH_H * .55, AH_H * .07, '#ffffff', AH_K, 1, 'center', w * .8);
+        c.fillStyle = '#d6ac60';
+        for (let j = -3; j <= 3; j++) { sfStarPath(c, x + w / 2 + j * w * .07, AH_H * .7 + Math.abs(j) * AH_H * .015, AH_H * .025, AH_K); c.fill(); }
+    }
+    function drawArrowhead(clock, s1, s2) {
+        if (!ahCtx || activeStyle !== 'arrowhead') return;
+        const c = ahCtx, [a, b] = wcTeams(), live = sfLive() && vCanvas;
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 2048, 1024);
+        if (live) {
+            ahCapTeam(c, 0, AH_CAP, a, s1, -1); ahCapTeam(c, 2048 - AH_CAP, AH_CAP, b, s2, 1);
+            wcPicture(c, AH_CAP, 0, 2048 - 2 * AH_CAP, AH_H, AH_K, clock, a, b, s1, s2);
+        } else {
+            ahCapIdle(c, 0, AH_CAP, -1); ahCapIdle(c, 2048 - AH_CAP, AH_CAP, 1);
+            ahIdle(c, AH_CAP, 2048 - 2 * AH_CAP);
+        }
+        c.fillStyle = '#05060a'; c.fillRect(AH_CAP - 4, 0, 8, AH_H); c.fillRect(2048 - AH_CAP - 4, 0, 8, AH_H);
+        rbPixels(c, 0, 0, 2048, AH_H, 64);
+        ahTexture.needsUpdate = true;
+    }
+
+
+    // ---- NRG Stadium ('Houston Stadium' at the World Cup): the boards at both ends over the upper tier,
+    // 277 x 52.5 ft, as on the photo of Germany - Curaçao there: the World Cup's panel at each end of the
+    // board, the match as on television either side of the score in the middle, each team's half in its
+    // colour like cloth with its flag (the gold curl) over its figure, a gold colon between; before the
+    // kick-off HOUSTON in gold where the match goes. 2048 x 512: panel 175, match 557, score 584, match
+    // 557, panel 175
+    let nrCanvas = null, nrCtx = null, nrTexture = null;
+    const NR_K = (2048 / 84.4) / (512 / 16), NR_E = 175, NR_T = 557, NR_S = 584;
+    function nrEmblem(c, x, w) {
+        const H = 512, k = NR_K;
+        c.fillStyle = '#16278a'; c.fillRect(x, 0, w, H);
+        c.save(); c.beginPath(); c.rect(x, 0, w, H); c.clip();
+        for (let j = 0; j < 5; j++) { c.strokeStyle = '#d9b46e'; c.lineWidth = 7; c.beginPath(); c.moveTo(x - 10, H * (.78 + .05 * j)); c.quadraticCurveTo(x + w * .5, H * (.66 + .05 * j), x + w + 10, H * (.74 + .05 * j)); c.stroke(); }
+        c.restore();
+        for (let j = 0; j < 4; j++) { c.fillStyle = '#e6c36e'; sfStarPath(c, x + w * (.18 + .21 * j), H * (.7 - .03 * j), H * .03, k); c.fill(); }
+        c.fillStyle = '#ffffff'; roundRect(c, x + w * .22, H * .1, w * .56, H * .34, H * .05); c.fill();
+        sfType(c, '26', x + w / 2, H * .27, H * .2, '#16278a', k);
+        sfType(c, 'FIFA', x + w / 2, H * .5, H * .07, '#ffffff', k);
+        sfType(c, 'WORLD CUP 2026', x + w / 2, H * .59, H * .05, '#ffffff', k, 1, 'center', w * .86);
+    }
+    function nrScore(c, x, w, a, b, s1, s2) {
+        const H = 512, k = NR_K, half = w / 2;
+        [[a, x, s1], [b, x + half, s2]].forEach(([t, x0, sc]) => {
+            c.fillStyle = t.color; c.fillRect(x0, 0, half, H);
+            c.save(); c.beginPath(); c.rect(x0, 0, half, H); c.clip();
+            for (const [u, al] of [[-.2, .08], [.35, .06], [.75, .07]]) {      // the cloth's soft folds
+                const g = c.createLinearGradient(x0 + half * u, 0, x0 + half * (u + .35), H);
+                g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${al})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+                c.fillStyle = g; c.fillRect(x0, 0, half, H);
+            }
+            c.restore();
+            sfCurlFlag(c, t, x0 + half * .53, H * .36, H * .13, k);
+            sfType(c, String(sc), x0 + half / 2, H * .68, H * .26, sfInk(t.color), k);
+        });
+        const q = H * .055; c.fillStyle = SF_COLON;
+        c.fillRect(x + half - q * k / 2, H * .62 - q / 2, q * k, q); c.fillRect(x + half - q * k / 2, H * .74 - q / 2, q * k, q);
+    }
+    function nrIdle(c, x, w) {
+        const H = 512, k = NR_K;
+        const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a2c92'); g.addColorStop(1, '#0b1458');
+        c.fillStyle = g; c.fillRect(x, 0, w, H);
+        sfType(c, 'HOUSTON', x + w / 2, H * .44, H * .2, '#e6c36e', k, 1, 'center', w * .86);
+        sfType(c, 'FIFA WORLD CUP 2026', x + w / 2, H * .68, H * .07, '#ffffff', k);
+    }
+    function drawNrg(clock, s1, s2) {
+        if (!nrCtx || activeStyle !== 'nrg') return;
+        const c = nrCtx, [a, b] = wcTeams(), live = sfLive() && vCanvas;
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 2048, 512);
+        nrEmblem(c, 0, NR_E); nrEmblem(c, 2048 - NR_E, NR_E);
+        const t1 = NR_E, t2 = NR_E + NR_T + NR_S;
+        if (live) { wcPicture(c, t1 + 4, 0, NR_T - 8, 512, NR_K, clock, a, b, s1, s2); wcPicture(c, t2 + 4, 0, NR_T - 8, 512, NR_K, clock, a, b, s1, s2); }
+        else { nrIdle(c, t1 + 4, NR_T - 8); nrIdle(c, t2 + 4, NR_T - 8); }
+        nrScore(c, NR_E + NR_T, NR_S, a, b, s1, s2);
+        rbPixels(c, 0, 0, 2048, 512, 64);
+        nrTexture.needsUpdate = true;
+    }
+
+
+    // ---- Lincoln Financial Field ('Philadelphia Stadium' at the World Cup): the boards at both ends
+    // between the bowl and the mezzanine, 192 x 27 ft in the north and 160 x 27 ft in the south, as on
+    // the photo of Côte d'Ivoire - Ecuador there: each team at an end of the board in its colour like
+    // cloth, its flag (the gold curl) over its figure, the match as on television between them (before
+    // it PHILADELPHIA). 2048 x 512: the north board in the top half, the south board in the bottom half,
+    // each drawn at its own squeeze; the teams' panels 9.6 m wide (the photo)
+    let lfCanvas = null, lfCtx = null, lfTexture = null;
+    const LF_BOARDS = [[0, 58.5], [256, 48.8]], LF_H = 8.23, LF_PANEL = 9.6;
+    function lfTeam(c, t, sc, x, y, w, h, k) {
+        c.fillStyle = t.color; c.fillRect(x, y, w, h);
+        c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+        for (const [u, al] of [[-.3, .09], [.25, .06], [.7, .08]]) {        // the cloth's soft folds
+            const g = c.createLinearGradient(x + w * u, y, x + w * (u + .45), y + h);
+            g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${al})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+            c.fillStyle = g; c.fillRect(x, y, w, h);
+        }
+        c.restore();
+        sfCurlFlag(c, t, x + w * .5, y + h * .25, h * .18, k);
+        sfType(c, String(sc), x + w / 2, y + h * .67, h * .33, sfInk(t.color), k);
+    }
+    function lfIdle(c, x, y, w, h, k) {
+        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#3a34aa'); g.addColorStop(1, '#151a70');
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+        sfType(c, 'PHILADELPHIA', x + w / 2, y + h * .42, h * .24, '#ffffff', k, 1, 'center', w * .86);
+        sfType(c, 'FIFA WORLD CUP 2026', x + w / 2, y + h * .72, h * .09, '#e6c36e', k);
+    }
+    function drawLincoln(clock, s1, s2) {
+        if (!lfCtx || activeStyle !== 'lincoln') return;
+        const c = lfCtx, [a, b] = wcTeams(), live = sfLive() && vCanvas;
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 2048, 512);
+        for (const [y, wm] of LF_BOARDS) {
+            const h = 256, k = (2048 / wm) / (h / LF_H), pw = Math.round(LF_PANEL * 2048 / wm);
+            lfTeam(c, a, s1, 0, y, pw, h, k); lfTeam(c, b, s2, 2048 - pw, y, pw, h, k);
+            if (live) wcPicture(c, pw + 3, y, 2048 - 2 * pw - 6, h, k, clock, a, b, s1, s2);
+            else lfIdle(c, pw + 3, y, 2048 - 2 * pw - 6, h, k);
+        }
+        rbPixels(c, 0, 0, 2048, 512, 64);
+        lfTexture.needsUpdate = true;
+    }
+
+
+    // ---- BC Place ('BC Place Vancouver' at the World Cup): the four-sided board under the roof's hub,
+    // as on the photos of Canada - Qatar and New Zealand - Belgium there: on its long sides (68 x 37.8
+    // ft) the match as on television, before it the two teams side by side in their colours, each with
+    // its flag (the gold curl) and its name three times; on its short sides (10 x 11.5 m) the match over
+    // the World Cup's maroon panel with the 26 and Vancouver's gold squares. 2048 x 1024: the long sides
+    // x 0-1366, the short sides x 1366-2048
+    let bcCanvas = null, bcCtx = null, bcTexture = null;
+    const BC_LW = 1366, BC_KL = (1366 / 20.7) / (1024 / 11.5), BC_KS = (682 / 10.0) / (1024 / 11.5);
+    function bcSquares(c, x0, y0, w, h, n, flip) {
+        c.fillStyle = '#d6b062';
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+            const r = Math.hypot(i - (flip ? n : 0), j - (flip ? 0 : n)) / n;
+            if (r > .95 || r < .35 || ((i * 5 + j * 3) % 7) > 4) continue;
+            const s = Math.min(w, h) / n * (.85 - r * .45);
+            c.fillRect(x0 + i * w / n, y0 + j * h / n, s, s);
+        }
+    }
+    function bcPanel(c, x, y, w, h, k) {
+        c.fillStyle = '#6e2a26'; c.fillRect(x, y, w, h);
+        bcSquares(c, x + w * .62, y + h * .04, w * .36, h * .5, 9, true);
+        bcSquares(c, x + w * .02, y + h * .52, w * .3, h * .44, 8, false);
+        c.fillStyle = '#ffffff'; roundRect(c, x + w * .36, y + h * .06, w * .28, h * .56, h * .06); c.fill();
+        sfType(c, '2', x + w * .5, y + h * .21, h * .2, '#6e2a26', k);
+        sfType(c, '6', x + w * .5, y + h * .46, h * .2, '#6e2a26', k);
+        c.fillStyle = '#d6b062';                                            // the trophy in front of the figures
+        c.beginPath(); c.ellipse(x + w * .5, y + h * .27, w * .036, h * .065, 0, 0, Math.PI * 2); c.fill();
+        c.fillRect(x + w * .485, y + h * .32, w * .03, h * .12); c.fillRect(x + w * .465, y + h * .43, w * .07, h * .025);
+        sfType(c, 'FIFA', x + w * .5, y + h * .57, h * .045, '#6e2a26', k);
+        sfType(c, 'WORLD CUP', x + w * .5, y + h * .75, h * .085, '#ffffff', k);
+        sfType(c, '2026', x + w * .5, y + h * .89, h * .1, '#ffffff', k);
+    }
+    function bcTeam(c, t, x, y, w, h, k, lines) {
+        c.fillStyle = t.color; c.fillRect(x, y, w, h);
+        c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+        for (const [u, al] of [[-.3, .1], [.2, .07], [.65, .09]]) {         // the flag's cloth
+            const g = c.createLinearGradient(x + w * u, y, x + w * (u + .5), y + h);
+            g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${al})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+            c.fillStyle = g; c.fillRect(x, y, w, h);
+        }
+        c.restore();
+        sfCurlFlag(c, t, x + w * .5, y + h * .24, h * .16, k);
+        for (let j = 0; j < lines; j++) sfType(c, t.code || '', x + w * .5, y + h * (.52 + .15 * j), h * .11, sfInk(t.color), k);
+    }
+    function bcIdleShort(c, x, y, w, h, k) {
+        c.fillStyle = '#4a1a17'; c.fillRect(x, y, w, h);
+        sfType(c, 'VANCOUVER', x + w / 2, y + h * .5, h * .16, '#ffffff', k, 1, 'center', w * .9);
+    }
+    function drawBcPlace(clock, s1, s2) {
+        if (!bcCtx || activeStyle !== 'bcplace') return;
+        const c = bcCtx, [a, b] = wcTeams(), live = sfLive() && vCanvas;
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 2048, 1024);
+        if (live) wcPicture(c, 0, 0, BC_LW, 1024, BC_KL, clock, a, b, s1, s2);       // the long sides
+        else { bcTeam(c, a, 0, 0, BC_LW / 2, 1024, BC_KL, 3); bcTeam(c, b, BC_LW / 2, 0, BC_LW / 2, 1024, BC_KL, 3); }
+        const xs = BC_LW + 4, ws = 2048 - BC_LW - 8, hp = Math.round(1024 * .53);     // the short sides
+        if (live) wcPicture(c, xs, 0, ws, hp, BC_KS, clock, a, b, s1, s2); else bcIdleShort(c, xs, 0, ws, hp, BC_KS);
+        bcPanel(c, xs, hp + 24, ws, 1024 - hp - 24, BC_KS);
+        rbPixels(c, 0, 0, 2048, 1024, 64);
+        bcTexture.needsUpdate = true;
+    }
+
+
+    // ---- Mercedes-Benz Stadium ('Atlanta Stadium' at the World Cup): the Halo, the oval ring of LEDs
+    // 18 m high round the roof's oculus, as on the photo of DR Congo - Uzbekistan there: the match in
+    // the middle of each side, either side of it a panel of the World Cup's blue with a team's flag
+    // (the gold curl) and its score, ATLANTA round the ends. 4096 x 512: half the ring (166 x 18 m),
+    // from one end round a side (its middle at 2048) to the other, shown twice round it
+    let mzCanvas = null, mzCtx = null, mzTexture = null;
+    const MZ_K = (4096 / 166) / (512 / 18), MZ_TV = 790, MZ_P = 840;
+    function mzBlue(c, x, w) {
+        const H = 512, g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1f55d6'); g.addColorStop(1, '#0e2a8e');
+        c.fillStyle = g; c.fillRect(x, 0, w, H);
+        c.save(); c.beginPath(); c.rect(x, 0, w, H); c.clip();
+        for (let j = 0; j < 9; j++) {                                  // the soft sweeps of lighter blue (the photo)
+            c.strokeStyle = `rgba(120,170,255,${0.10 + 0.03 * (j % 3)})`; c.lineWidth = 14;
+            c.beginPath(); c.moveTo(x - 40, H * (.1 + .1 * j)); c.bezierCurveTo(x + w * .3, H * (.0 + .1 * j), x + w * .6, H * (.4 + .07 * j), x + w + 40, H * (.15 + .09 * j)); c.stroke();
+        }
+        c.restore();
+    }
+    function mzTeam(c, x, w, t, sc) {
+        const H = 512, k = MZ_K;
+        mzBlue(c, x, w);
+        sfCurlFlag(c, t, x + w * .36, H * .5, H * .42, k);
+        sfType(c, String(sc), x + w * .76, H * .52, H * .46, '#ffffff', k);
+    }
+    function mzEnd(c, x, w) {
+        const H = 512, k = MZ_K;
+        mzBlue(c, x, w);
+        for (let j = 0; j < 7; j++) { c.fillStyle = j % 2 ? '#ffffff' : '#e6c36e'; sfStarPath(c, x + w * (.12 + .12 * j), H * (.82 - .05 * Math.sin(j)), H * .04, k); c.fill(); }
+        sfType(c, 'ATLANTA', x + w / 2, H * .38, H * .22, '#ffffff', k, 1, 'center', w * .8);
+        sfType(c, 'FIFA WORLD CUP 2026', x + w / 2, H * .63, H * .09, '#e6c36e', k, 1, 'center', w * .8);
+    }
+    function drawMbs(clock, s1, s2) {
+        if (!mzCtx || activeStyle !== 'mbs') return;
+        const c = mzCtx, [a, b] = wcTeams(), H = 512, x0 = 2048 - MZ_TV / 2, xa = x0 - MZ_P, xb = x0 + MZ_TV;
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 4096, H);
+        if (sfLive() && vCanvas) wcPicture(c, x0, 0, MZ_TV, H, MZ_K, clock, a, b, s1, s2);
+        else mzEnd(c, x0, MZ_TV);
+        mzTeam(c, xa + 6, MZ_P - 12, a, s1); mzTeam(c, xb + 6, MZ_P - 12, b, s2);
+        const ew = 4096 - (xb + MZ_P) + xa;                               // the end, wrapping from the far edge to the near one
+        c.save(); c.translate(xb + MZ_P + 6, 0); mzEnd(c, 0, ew - 12); c.restore();
+        c.save(); c.translate(xb + MZ_P + 6 - 4096, 0); mzEnd(c, 0, ew - 12); c.restore();
+        rbPixels(c, 0, 0, 4096, H, 64);
+        mzTexture.needsUpdate = true;
+    }
+
+
+    // ---- BMO Field ('Toronto Stadium' at the World Cup): the four corner screens of 2025 (15.25 x
+    // 9.1 m), all showing the same, in Toronto's look of the World Cup as on the photo of Germany -
+    // Ivory Coast there (FULL HOUSE 43,036): maroon with darker sweeps and white and gold dots,
+    // the World Cup's letters in a pale lilac with a dark edge, a gold bar under the figures. In the
+    // match the picture as on television over a maroon band with each team's flag and code and the
+    // score in that look; before it the same as the photo's graphic: the teams, the score, TORONTO on
+    // the gold bar. 1024 x 612 (the screen's 50 x 30 ft)
+    let tzCanvas = null, tzCtx = null, tzTexture = null;
+    const TZ_W = 1024, TZ_H = 612, TZ_K = (1024 / 15.25) / (612 / 9.1), TZ_INK = '#ebe6ff', TZ_EDGE = '#2a0710';
+    function tzGround(c, x, y, w, h) {
+        c.fillStyle = '#5c1526'; c.fillRect(x, y, w, h);
+        c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+        c.fillStyle = '#4a0f1d'; c.beginPath(); c.ellipse(x + w * .18, y + h * 1.05, w * .42, h * .95, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#6a1a2e'; c.beginPath(); c.ellipse(x + w * .86, y - h * .1, w * .36, h * .8, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+    }
+    function tzDots(c, x, y, w, h) {
+        // the dots round the figures (the photo): white and gold, in an arc at each side
+        for (const sd of [-1, 1]) for (let j = 0; j < 5; j++) {
+            const a = (j - 2) * .32, cx = x + w / 2 + sd * w * (.40 + .03 * Math.cos(a * 2)), cy = y + h * (.52 + .32 * Math.sin(a));
+            c.fillStyle = j % 2 ? '#e6c36e' : '#ffffff'; c.beginPath(); c.ellipse(cx, cy, h * .018 * TZ_K, h * .018, sd * .6, 0, Math.PI * 2); c.fill();
+        }
+    }
+    function tzType(c, str, x, y, cap, maxW) {
+        // the pale letters with their dark edge (drawn a little offset all round under them)
+        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1]]) sfType(c, str, x + dx * cap * .045, y + dy * cap * .045, cap, TZ_EDGE, TZ_K, 1, 'center', maxW);
+        sfType(c, str, x, y, cap, TZ_INK, TZ_K, 1, 'center', maxW);
+    }
+    function tzBar(c, x, y, w, h, label) {
+        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#e9be78'); g.addColorStop(1, '#b98a4a');
+        c.fillStyle = g; roundRect(c, x, y, w, h, h * .3); c.fill();
+        tzType(c, label, x + w / 2, y + h / 2, h * .56, w * .9);
+    }
+    function tzScore(c, cx, cy, cap, s1, s2) {
+        tzType(c, String(s1), cx - cap * .95 * TZ_K, cy, cap); tzType(c, String(s2), cx + cap * .95 * TZ_K, cy, cap);
+        const dw = cap * .34 * TZ_K, dh = cap * .12;
+        c.fillStyle = TZ_EDGE; c.fillRect(cx - dw / 2 - 3, cy - dh / 2 - 3, dw + 6, dh + 6); c.fillStyle = TZ_INK; c.fillRect(cx - dw / 2, cy - dh / 2, dw, dh);
+    }
+    function tzBand(c, y, h, a, b, s1, s2) {
+        tzGround(c, 0, y, TZ_W, h);
+        c.fillStyle = '#e6c36e'; c.fillRect(0, y, TZ_W, 4);
+        sfCurlFlag(c, a, 92, y + h * .5, h * .46, TZ_K); sfCurlFlag(c, b, TZ_W - 92, y + h * .5, h * .46, TZ_K);
+        tzType(c, a.code, 250, y + h * .5, h * .38); tzType(c, b.code, TZ_W - 250, y + h * .5, h * .38);
+        tzScore(c, TZ_W / 2, y + h * .5, h * .56, s1, s2);
+    }
+    function tzGraphic(c, a, b, s1, s2) {
+        tzGround(c, 0, 0, TZ_W, TZ_H);
+        tzDots(c, 0, 0, TZ_W, TZ_H);
+        sfCurlFlag(c, a, TZ_W * .2, TZ_H * .19, TZ_H * .13, TZ_K); sfCurlFlag(c, b, TZ_W * .8, TZ_H * .19, TZ_H * .13, TZ_K);
+        tzType(c, a.code + '  ' + b.code, TZ_W / 2, TZ_H * .19, TZ_H * .11, TZ_W * .5);
+        tzScore(c, TZ_W / 2, TZ_H * .5, TZ_H * .30, s1, s2);
+        tzBar(c, TZ_W * .19, TZ_H * .73, TZ_W * .62, TZ_H * .12, 'TORONTO');
+    }
+    function drawToronto(clock, s1, s2) {
+        if (!tzCtx || activeStyle !== 'bmo') return;
+        const c = tzCtx, [a, b] = wcTeams();
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, TZ_W, TZ_H);
+        if (sfLive() && vCanvas) {
+            wcPicture(c, 0, 0, TZ_W, 456, TZ_K, clock, a, b, s1, s2);
+            tzBand(c, 456, TZ_H - 456, a, b, s1, s2);
+        } else tzGraphic(c, a, b, s1, s2);
+        rbPixels(c, 0, 0, TZ_W, TZ_H, 64);
+        tzTexture.needsUpdate = true;
+    }
+
+
+    // ---- Gillette Stadium ('Boston Stadium' at the World Cup): the two end screens, as on the photos of
+    // England - Ghana there. The north's curved one (370 x 60 ft): the first team's flag (the gold
+    // curl) on its colour with soft silver sweeps, the match as on television, the score strip (the
+    // first team's colour over the second's, each with its flag and its figure in a rounded box), the
+    // match again, the second team's flag; the south's (about 220 x 53 ft) the match and the strip.
+    // Before the match Boston's look in their place: BOSTON in gold on the World Cup's blue with the
+    // gold rings. 4096 x 1024: the north's rows 0-664 (113 x 18.3 m), the south's rows 664-1024 of
+    // columns 0-1508 (67 x 16 m)
+    let gxCanvas = null, gxCtx = null, gxTexture = null;
+    const GX_K = (4096 / 113) / (664 / 18.3), GX_KS = (1508 / 67) / (360 / 16);
+    const gxCol = (t) => lightness(t.color) > 0.8 ? '#d6d8e0' : t.color;   // white shown silver, as England's
+    function gxSweeps(c, x, y, w, h) {
+        c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+        for (let j = 0; j < 6; j++) {
+            c.strokeStyle = `rgba(255,255,255,${0.10 + 0.04 * (j % 2)})`; c.lineWidth = h * .05;
+            c.beginPath(); c.moveTo(x - w * .1, y + h * (.15 + .14 * j)); c.bezierCurveTo(x + w * .35, y + h * (.0 + .14 * j), x + w * .6, y + h * (.45 + .1 * j), x + w * 1.1, y + h * (.2 + .13 * j)); c.stroke();
+        }
+        c.restore();
+    }
+    function gxFlagPanel(c, x, y, w, h, t, k) {
+        c.fillStyle = gxCol(t); c.fillRect(x, y, w, h);
+        gxSweeps(c, x, y, w, h);
+        sfCurlFlag(c, t, x + w / 2, y + h / 2, h * .34, k);
+    }
+    function gxStrip(c, x, y, w, h, a, b, s1, s2, k) {
+        const half = h / 2;
+        [[a, y, s1, true], [b, y + half, s2, false]].forEach(([t, y0, sc, top]) => {
+            c.fillStyle = gxCol(t); c.fillRect(x, y0, w, half);
+            gxSweeps(c, x, y0, w, half);
+            sfCurlFlag(c, t, x + w / 2, top ? y0 + half * .24 : y0 + half * .76, half * .16, k);
+            const light = lightness(gxCol(t)) > 0.62, bw = half * .36 * k, bh = half * .36, by = top ? y0 + half * .64 : y0 + half * .36;
+            c.fillStyle = light ? '#1b2c74' : '#ffffff'; roundRect(c, x + w / 2 - bw / 2, by - bh / 2, bw, bh, bh * .22); c.fill();
+            sfType(c, String(sc), x + w / 2, by, bh * .62, light ? '#ffffff' : t.color, k);
+        });
+    }
+    function gxIdle(c, x, y, w, h, k) {
+        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#2446c4'); g.addColorStop(1, '#101f78');
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+        c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+        for (const [cx, r] of [[x + w * .1, h * .8], [x + w * .9, h * .7]]) for (let j = 0; j < 4; j++) {
+            c.strokeStyle = j % 2 ? '#c9a05a' : '#efcf92'; c.lineWidth = h * .025;
+            c.beginPath(); c.ellipse(cx, y + h * .55, r * (1 - .2 * j) * k, r * (1 - .2 * j), 0, 0, Math.PI * 2); c.stroke();
+        }
+        c.restore();
+        sfType(c, 'BOSTON', x + w / 2, y + h * .42, h * .22, '#efcf92', k, 1, 'center', w * .7);
+        sfType(c, 'FIFA WORLD CUP 2026', x + w / 2, y + h * .68, h * .08, '#ffffff', k, 1, 'center', w * .7);
+    }
+    function drawGillette(clock, s1, s2) {
+        if (!gxCtx || activeStyle !== 'gillette') return;
+        const c = gxCtx, [a, b] = wcTeams(), live = sfLive() && vCanvas, H = 664, P = 584, TV = 1208, ST = 512;
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 4096, 1024);
+        gxFlagPanel(c, 0, 0, P, H, a, GX_K); gxFlagPanel(c, 4096 - P, 0, P, H, b, GX_K);
+        for (const x of [P, P + TV + ST]) {
+            if (live) wcPicture(c, x + 4, 0, TV - 8, H, GX_K, clock, a, b, s1, s2);
+            else gxIdle(c, x + 4, 0, TV - 8, H, GX_K);
+        }
+        gxStrip(c, P + TV, 0, ST, H, a, b, s1, s2, GX_K);
+        // the south's: the match and the strip
+        if (live) wcPicture(c, 0, H, 1204, 360, GX_KS, clock, a, b, s1, s2);
+        else gxIdle(c, 0, H, 1204, 360, GX_KS);
+        gxStrip(c, 1208, H, 300, 360, a, b, s1, s2, GX_KS);
+        rbPixels(c, 0, 0, 4096, 1024, 64);
+        gxTexture.needsUpdate = true;
+    }
+
     function drawKuip(clock, s1, s2) {
         const c = kCtx, mid = KTOP + (KH - KTOP) / 2;
         c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, KW, KH);
@@ -2160,6 +2765,15 @@ const STADIUM_SCREEN = (() => {
         drawAkron(current.clock, current.s1, current.s2);
         drawBbva(current.clock, current.s1, current.s2);
         drawAtt(current.clock, current.s1, current.s2);
+        drawLumen(current.clock, current.s1, current.s2);
+        drawHardRock(current.clock, current.s1, current.s2);
+        drawArrowhead(current.clock, current.s1, current.s2);
+        drawNrg(current.clock, current.s1, current.s2);
+        drawLincoln(current.clock, current.s1, current.s2);
+        drawBcPlace(current.clock, current.s1, current.s2);
+        drawMbs(current.clock, current.s1, current.s2);
+        drawToronto(current.clock, current.s1, current.s2);
+        drawGillette(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -2184,9 +2798,9 @@ const STADIUM_SCREEN = (() => {
         if (style === 'centenario') loadCentenarioLogos();
         if (style === 'pichincha') { loadPichincha(); vLast = 0; if (vCtx) stillPicture(); }
         if (style === 'metropolitano') { loadJunior(); vLast = 0; if (vCtx) stillPicture(); }
-        if (style === 'sofi' || style === 'azteca' || style === 'levis' || style === 'akron' || style === 'bbva' || style === 'att') { vLast = 0; if (vCtx) stillPicture(); }
+        if (style === 'sofi' || style === 'azteca' || style === 'levis' || style === 'akron' || style === 'bbva' || style === 'att' || style === 'lumen' || style === 'hardrock' || style === 'arrowhead' || style === 'nrg' || style === 'lincoln' || style === 'bcplace' || style === 'mbs' || style === 'bmo' || style === 'gillette') { vLast = 0; if (vCtx) stillPicture(); }
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : style === 'akron' ? akTexture : style === 'bbva' ? bbTexture : style === 'att' ? atTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : style === 'akron' ? akTexture : style === 'bbva' ? bbTexture : style === 'att' ? atTexture : style === 'lumen' ? luTexture : style === 'hardrock' ? hrTexture : style === 'arrowhead' ? ahTexture : style === 'nrg' ? nrTexture : style === 'lincoln' ? lfTexture : style === 'bcplace' ? bcTexture : style === 'mbs' ? mzTexture : style === 'bmo' ? tzTexture : style === 'gillette' ? gxTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();
