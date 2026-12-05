@@ -10,26 +10,33 @@
 #     1446479375, © OpenStreetMap contributors, ODbL), turned 4.2 degrees so the
 #     pitch lies on the axes: a near-square of about 218 x 243 m with the
 #     bulge of the east side, the stands close round the pitch (no track)
-#   - inside: four rings of dark blue seats, steep and close; REAL MADRID in
-#     white seats across the first ring of the east stand; white LED ribbons on
-#     the front of the second and the top ring (BIENVENIDOS, WELCOME, ...);
-#     two rows of glazed boxes; the 360-degree screen hanging round the edge of
-#     the roof's opening, leaning to the pitch, with the floodlights under it;
-#     on each side the clock, the two crests, names and score and the match
-#     live between them, as at a Clásico (game.screen.js, style 'bernabeu')
-#   - the roof: fixed over all the stands, white steel lattice underneath,
-#     floodlights along the edge of the opening; twelve big trusses across the
-#     opening carry the retractable cover, 55 m over the pitch; open, its
-#     panels stand folded at both ends of the opening
-#   - outside: the skin of silver steel ribbons wrapped round the whole
-#     building and carried over the roof in rings round the opening, lit at
-#     night; the cover white; the streets round
-#     it (Castellana to the west), trees
+#   - inside: five rings of royal navy seats, steep and close; REAL MADRID in
+#     white seats across the first ring of the east stand; blue LED ribbons
+#     with white lettering on the fronts of the second and the fourth ring,
+#     the other fronts dark; rows of glazed boxes; royal blue round the pitch;
+#     the 360-degree screen hanging round the edge of the roof's opening,
+#     leaning to the pitch, with the floodlights under it; on each side the
+#     clock, the two crests, names and score and the match live between them,
+#     as at a Clásico (game.screen.js, style 'bernabeu')
+#   - the roof: fixed over all the stands, a light steel lattice underneath
+#     with rows of floodlights, a deep ring truss round the opening and big
+#     black loudspeakers hung behind and over the screen; twelve deep trusses
+#     across the opening carry the retractable cover, 66 m over the pitch;
+#     open, its panels stand folded at both ends of the opening
+#   - outside (photos on Wikimedia Commons, 2024-2026): the skin of steel
+#     louvres a metre apart wrapped round the whole building: over a glazed
+#     ground floor set 6 m in its underside swells out to the footprint, the
+#     face rises almost upright and at the top it rolls in over a shoulder
+#     onto the roof, a white edge where they meet; the louvres go on over the
+#     roof in rings round the opening; the name lit high on the long sides
+#   - round it the streets, squares, trees and blocks of flats from
+#     OpenStreetMap (tools/bernabeu_osm.py), the flats lit at night; the
+#     blocks are the 'StadiumBackdrop'
 # No sponsor names; the crest is not drawn, the screens show the score.
 #
 # The helpers are those of tools/montjuic_build.py; metres, x towards the
 # north (the left of the match camera), y towards the west (the camera's side).
-import bpy, bmesh, math, os, random, sys, time
+import bpy, bmesh, json, math, os, random, sys, time
 import numpy as np
 from mathutils import Vector, Matrix
 
@@ -38,11 +45,12 @@ OUT_BLEND, OUT_GLB, TEX_DIR = ARGS[:3]
 QUICK = 'quick' in ARGS[3:]
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, 'bernabeu')
+OSM = json.load(open(os.path.join(ASSETS, 'osm.json')))        # tools/bernabeu_osm.py: the streets and blocks round it
 os.makedirs(TEX_DIR, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 D = bpy.data
 sc = bpy.context.scene
-for name in ('01_Pitch', '02_Bowl', '03_Seats', '04_Roof', '05_Outside', '06_RoofOpen', '07_RoofClosed'):
+for name in ('01_Pitch', '02_Bowl', '03_Seats', '04_Roof', '05_Outside', '06_RoofOpen', '07_RoofClosed', '08_Backdrop'):
     c = D.collections.new(name)
     sc.collection.children.link(c)
 UPV = Vector((0, 0, 1))
@@ -230,8 +238,9 @@ def grid_quad(bm, a, b, z0, z1, want, mat, uvf=None, step=2.5):
             face(bm, pts, want, mat, [uvf(*p) for p in pts] if uvf else None)
 
 
-# the lettering: Barlow Condensed ExtraBold
+# the lettering: Barlow Condensed ExtraBold; the name on the skin rounder and lighter
 LETTER_FONT = D.fonts.load(os.path.join(HERE, 'fonts', 'BarlowCondensed-ExtraBold.ttf'))
+SIGN_FONT = D.fonts.load(os.path.join(HERE, 'fonts', 'Comfortaa-Bold.ttf'))
 
 
 def wall_text(name, body, loc, outward, size, coll, mat, extrude=0.0):
@@ -267,9 +276,11 @@ def back_r(t): return t['r'] + t['depth'] * t['rows']
 def top_z(t): return t['z'] + t['rise'] * (t['rows'] - 1)
 SCR_R, SCR_DR, SCR_Z0, SCR_Z1 = 18.0, 2.4, 44.0, 52.8              # the 360 screen: round the edge of the roof's opening, leaning out at the top
 OX, OY, OR = 56.0, 38.5, 9.0     # the roof's opening: half its length and width, the corners' radius
-ROOF_TOP0, ROOF_TOP1 = 52.5, 56.5     # the top of the fixed roof at the facade and at the opening
+ROOF_TOP0, ROOF_TOP1 = 52.5, 60.0     # the top of the fixed roof at the footprint and at the opening
 ROOF_TH0, ROOF_TH1 = 4.0, 2.0         # its thickness there
-COVER_Z = 57.6                   # the retractable cover, 55 m and more over the pitch, on the trusses
+COVER_Z = 66.0                   # the retractable cover on its deep trusses, over 60 m above the pitch
+def rz_top(t): return ROOF_TOP0 + (ROOF_TOP1 - ROOF_TOP0) * math.sin(min(1.0, max(0.0, t) * 1.25) * math.pi / 2) ** 0.8
+def rz_under(t): return rz_top(t) - (ROOF_TH0 + (ROOF_TH1 - ROOF_TH0) * t)
 FACADE_TOP = 52.5
 GAIN = 2.0
 SEAT_W, AISLE_W = 0.5, 1.1
@@ -425,6 +436,32 @@ def to_opening(p):
     return Vector((p.x * lo, p.y * lo, 0))
 
 
+def ray_poly(theta, poly):
+    # the farthest crossing of a line from the middle with a closed outline
+    d = Vector((math.cos(theta), math.sin(theta), 0)); best = 0.0; n_ = len(poly)
+    for k in range(n_):
+        a, b = poly[k], poly[(k + 1) % n_]; e = b - a; den = d.x * e.y - d.y * e.x
+        if abs(den) < 1e-9: continue
+        t = (a.x * e.y - a.y * e.x) / den; u = (a.x * d.y - a.y * d.x) / den
+        if t > 0 and 0 <= u <= 1: best = max(best, t)
+    return best
+
+
+def t_at(p):
+    # where a point lies between the footprint (0) and the edge of the roof's opening (1), on the line from the middle
+    th = math.atan2(p.y, p.x); rf = ray_poly(th, FOOT)
+    ri = to_opening(Vector((math.cos(th), math.sin(th), 0)) * 300.0).length
+    return min(1.0, max(0.0, (rf - math.hypot(p.x, p.y)) / max(rf - ri, 1e-6)))
+
+
+def inside_poly(x, y, poly):
+    c = False; n_ = len(poly)
+    for k in range(n_):
+        (ax, ay), (bx, by) = poly[k], poly[(k + 1) % n_]
+        if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay): c = not c
+    return c
+
+
 # ---------------------------------------------------------------- materials and textures
 rng = np.random.default_rng(1947)
 
@@ -463,11 +500,11 @@ def skin_tex():
 def lattice_tex():
     # under the roof: white steel trusses close together against the light grey deck
     w = h = 128
-    t = np.ones((h, w, 3), 'f') * np.array((0.12, 0.125, 0.135), 'f')
+    t = np.ones((h, w, 3), 'f') * np.array((0.30, 0.305, 0.315), 'f')
     yy, xx = np.mgrid[0:h, 0:w]
-    steel = np.array((0.82, 0.83, 0.84), 'f')
-    t[(xx % 32) < 3] = steel
-    t[(yy % 32) < 2] = steel * 0.9
+    steel = np.array((0.86, 0.87, 0.88), 'f')
+    t[(xx % 16) < 2] = steel
+    t[(yy % 16) < 2] = steel * 0.9
     t[((xx + yy) % 32) < 2] = steel * 0.8
     t[((xx - yy) % 32) < 2] = steel * 0.8
     return t
@@ -517,16 +554,26 @@ def foliage_tex():
     return np.clip(np.ones((h, w, 3), 'f') * np.array((0.03, 0.06, 0.025), 'f') * (1 + 0.45 * a)[..., None], 0, 1)
 
 
-NAVY = [(0.014, 0.024, 0.075), (0.012, 0.021, 0.066), (0.017, 0.028, 0.084)]       # dark, greyish navy as on the photos
+NAVY = [(0.020, 0.040, 0.170), (0.017, 0.034, 0.150), (0.024, 0.046, 0.190)]       # royal navy as on the photos
 seat_cols = [image_material('M_Seat%d' % i, painted('rm_seat%d' % i, seat_tile(c)), 0.6)
              for i, c in enumerate(NAVY + [(0.86, 0.87, 0.89)])]             # 3: the white seats of REAL MADRID
 concrete = principled('M_Concrete', (0.30, 0.30, 0.31), 0.9)
 concrete_dark = principled('M_ConcreteDark', (0.14, 0.14, 0.15), 0.9)
-concrete_light = principled('M_ConcreteLight', (0.42, 0.42, 0.43), 0.85)
+concrete_light = principled('M_ConcreteLight', (0.20, 0.20, 0.21), 0.85)
+fascia = principled('M_Fascia', (0.035, 0.038, 0.05), 0.6)                      # the dark fronts of the rings
 portal = principled('M_Portal', (0.012, 0.012, 0.016), 0.95)
 steel_white = principled('M_SteelWhite', (0.80, 0.81, 0.82), 0.5)
 steel_dark = principled('M_SteelDark', (0.05, 0.05, 0.06), 0.6)
-skin = image_material('M_Skin', painted('rm_skin', skin_tex()), 0.35, 0.2)
+skin = image_material('M_Skin', load_asset('skin.png'), 0.35, 0.2)
+ribbon_m = image_material('M_Ribbon', load_asset('ribbon.png'), 0.4)                    # the LED ribbons, blue with white lettering
+glass_gf = image_material('M_GlassGF', load_asset('glass.png'), 0.2)                    # the glazed ground floor, lit at night
+rim_m = principled('M_Rim', (0.82, 0.83, 0.84), 0.4)                                     # the white edge where the skin meets the roof
+speaker = principled('M_Speaker', (0.02, 0.02, 0.022), 0.7)
+ground_m = image_material('M_Ground', load_asset('ground.png'), 0.9)
+ground_far_m = image_material('M_GroundFar', load_asset('ground_far.png'), 0.9)
+city = [image_material('M_City%d' % k, load_asset('city%d.png' % k), 0.9) for k in range(3)]
+city_roof = principled('M_CityRoof', (0.12, 0.12, 0.13), 0.9)
+sign_m = principled('M_Sign', (0.95, 0.95, 0.96), 0.4, (0.95, 0.95, 0.96), 2.0)                # the lit name on the skin
 lattice = image_material('M_Lattice', painted('rm_lattice', lattice_tex()), 0.7)
 roof_top_m = principled('M_RoofTop', (0.36, 0.37, 0.39), 0.4, metallic=0.2)
 cover_m = image_material('M_Cover', painted('rm_cover', cover_tex()), 0.5)
@@ -779,7 +826,7 @@ bring(bm, R_WALL - 0.05, WALL_Z + 0.95, R_WALL - 0.05, WALL_Z + 1.02, 1, step=6.
 B1 = back_r(T1)
 bring(bm, B1, top_z(T1), B1, top_z(T1) + 0.4, 0)
 bring(bm, B1, top_z(T1) + 0.4, T2['r'] - 0.05, top_z(T1) + 0.4, 0, want='up')
-bring(bm, T2['r'] - 0.05, top_z(T1) + 0.4, T2['r'] - 0.05, T2['z'] - 0.3, 2, want='in')          # the LED ribbon
+bring(bm, T2['r'] - 0.05, top_z(T1) + 0.4, T2['r'] - 0.05, T2['z'] - 0.3, 2, want='in', u_len=-64.0)          # the LED ribbon
 bring(bm, T2['r'] - 0.05, T2['z'] - 0.3, T2['r'], T2['z'] - 0.3, 0, want='up')
 B2, B3, B4 = back_r(T2), back_r(T3), back_r(T4)
 for Ta, Tb in ((T2, T3), (T3, T4), (T4, T5)):
@@ -787,11 +834,22 @@ for Ta, Tb in ((T2, T3), (T3, T4), (T4, T5)):
     br = Tb['r'] - 0.35
     bring(bm, Ba, ztop, Ba, ztop + 0.35, 0)
     bring(bm, Ba, ztop + 0.35, br, ztop + 0.35, 0, want='up')                                   # the walkway behind the ring
-    bring(bm, br, ztop + 0.35, br, Tb['z'] - 0.75, 3, want='in', u_len=32.0)                      # the boxes: dark glass, lit rooms
-    bring(bm, br - 0.02, Tb['z'] - 0.75, br - 0.02, Tb['z'] - 0.3, 1, want='in')                 # the white edge of the ring above
+    zr = Tb['z'] - (1.05 if Tb is T4 else 0.75)
+    bring(bm, br, ztop + 0.35, br, zr, 3, want='in', u_len=32.0)                                  # the boxes: dark glass, lit rooms
+    if Tb is T4:                                                                                  # the second LED ribbon
+        bring(bm, br - 0.02, zr, br - 0.02, Tb['z'] - 0.3, 2, want='in', u_len=-64.0)
+    else:                                                                                         # the dark front of the ring above
+        bring(bm, br - 0.02, zr, br - 0.02, Tb['z'] - 0.3, 1, want='in')
     bring(bm, br - 0.02, Tb['z'] - 0.3, Tb['r'], Tb['z'] - 0.3, 0, want='up')
 B5 = back_r(T5)
-bring(bm, B5, top_z(T5), B5, ROOF_TOP0 - ROOF_TH0 + 1.0, 4)
+p5 = bowl_pts(B5)                        # the back wall over the top ring, up into the roof
+for i in range(NP):
+    a, b = p5[i], p5[(i + 1) % NP]
+    n = max(1, math.ceil((b - a).length / 3.0))
+    for k in range(n):
+        q0, q1 = a.lerp(b, k / n), a.lerp(b, (k + 1) / n)
+        za, zb = (max(top_z(T5) + 1.5, rz_under(t_at(q)) + 0.5) for q in (q0, q1))
+        face(bm, [(q0.x, q0.y, top_z(T5)), (q1.x, q1.y, top_z(T5)), (q1.x, q1.y, zb), (q0.x, q0.y, za)], -outward(i, p5), 4)
 # the tall concrete walls (stairs and lifts) where each end meets its corners,
 # from the third ring up to the roof, as on the photos of the ends
 def fin(bm, i, th=2.4, nu=12, nv=10):
@@ -836,13 +894,7 @@ for name, n in SEGS:
     if name in ('S', 'N'):
         fin(bm, i0); fin(bm, i0 + n)
     i0 += n
-new_obj('Fronts', bm, '02_Bowl', [concrete, steel_white, led_purple, boxes_m, concrete_dark])
-for side, (loc, out) in {'E': ((0, -(CY + T2['r'] - 0.09), 0), -math.pi / 2), 'N': ((CX + T2['r'] - 0.09, 0, 0), 0.0),
-                         'S': ((-(CX + T2['r'] - 0.09), 0, 0), math.pi), 'W': ((0, CY + T2['r'] - 0.09, 0), math.pi / 2)}.items():
-    for k, s_ in enumerate((-30.0, -10.0, 10.0, 30.0) if side in 'EW' else (-12.0, 12.0)):
-        p = Vector(loc) + (Vector((s_, 0, 0)) if side in 'EW' else Vector((0, s_, 0)))
-        word = ['BIENVENIDOS', 'WELCOME', 'WILLKOMMEN', 'BEM-VINDOS', 'HOŞ GELDIN'][(k + len(side) * 3 + 'ENSW'.index(side)) % 5]
-        wall_text('Ribbon_%s%d' % (side, k), word, (p.x, p.y, top_z(T1) + 0.62), out, 0.72, '02_Bowl', letters_navy)
+new_obj('Fronts', bm, '02_Bowl', [concrete, fascia, ribbon_m, boxes_m, concrete_dark])
 
 # the LED boards round the pitch
 BOARD_Y, BOARD_X = PL / 2 + 3.6, PW / 2 + 2.8
@@ -916,7 +968,7 @@ bring(bm, SCR_R - 0.1, SCR_Z0 - 0.5, SCR_R - 0.02, SCR_Z0, 0, want='in', step=6.
 bring(bm, SCR_R + SCR_DR - 0.02, SCR_Z1, SCR_R + SCR_DR - 0.1, SCR_Z1 + 0.5, 0, want='in', step=6.0)
 bring(bm, SCR_R + 0.4, SCR_Z0 - 1.9, SCR_R + 2.2, SCR_Z0 - 1.9, 1, want='down', step=6.0)                   # the gantry of floodlights under it
 for p in bowl_pts(SCR_R + SCR_DR + 0.4)[::2]:                                 # the hangers up into the roof's trusses
-    tube(bm, Vector((p.x, p.y, SCR_Z1 + 0.5)), Vector((p.x, p.y, 56.0)), 0.14, 1, 5)
+    tube(bm, Vector((p.x, p.y, SCR_Z1 + 0.5)), Vector((p.x, p.y, rz_under(t_at(p)) - 0.1)), 0.14, 1, 5)
 def ring_samples(r, step):
     # points every `step` along the bowl's line at r, with the direction out
     p = bowl_pts(r)
@@ -934,63 +986,207 @@ def ring_samples(r, step):
 for rr, zz in ((SCR_R + 0.9, SCR_Z0 - 2.4), (SCR_R + 1.7, SCR_Z0 - 2.1)):
     for q, o in ring_samples(rr, 0.85):
         box(bm, (q.x, q.y), (o.y, -o.x), 0.26, (o.x, o.y), 0.2, zz - 0.45, zz, 2)
-new_obj('Screen_Frame', bm, '02_Bowl', [portal, steel_white, lamp])
+new_obj('Screen_Frame', bm, '02_Bowl', [principled('M_ScreenBack', (0.10, 0.105, 0.115), 0.6), steel_white, lamp])
 
-# ================================================================ the roof
-OUT_PTS = FOOT
-NR = len(OUT_PTS)
-INNER = [to_opening(p) for p in OUT_PTS]
-T_STEPS = [0.0, 0.05, 0.12, 0.22, 0.34, 0.46, 0.58, 0.70, 0.82, 0.92, 1.0]
+# ================================================================ the skin's section all round (photos: Commons 2024-2026)
+# the skin follows the footprint: over a glazed ground floor set 6 m in, its
+# underside swells out to the footprint at 13 m; the face rises almost
+# upright; at the top it rolls in over a shoulder onto the roof, a white edge
+# where it meets it. Where the top ring's back wall stands close to the
+# footprint (the ends) the shoulder is tighter and the skin a little fuller,
+# so nothing of the bowl shows through it.
+nF = len(FOOT)
+NORM = []
+for j in range(nF):
+    tg = FOOT[(j + 1) % nF] - FOOT[j - 1]
+    NORM.append(Vector((tg.y, -tg.x, 0)).normalized())
+BACK5 = bowl_pts(B5)
+INNER = [to_opening(p) for p in FOOT]
+NR = nF
+GLASS_IN, Z_BELLY0, Z_BELLY1, N_FACE, N_SH = 6.0, 7.0, 13.0, 10, 10
 
 
-def rz_top(t): return ROOF_TOP0 + (ROOF_TOP1 - ROOF_TOP0) * math.sin(min(1.0, t * 1.25) * math.pi / 2) ** 0.8
-def rz_under(t): return rz_top(t) - (ROOF_TH0 + (ROOF_TH1 - ROOF_TH0) * t)
+def face_off(z, zs, need):
+    w = min(1.0, max(0.0, (z - Z_BELLY1) / 14.0)); w = w * w * (3 - 2 * w)
+    return need * w + 0.6 * math.sin(math.pi * min(1.0, max(0.0, (z - Z_BELLY1) / (zs - Z_BELLY1))))
 
 
-def rp(i, t, z):
-    p = OUT_PTS[i % NR].lerp(INNER[i % NR], t)
-    return (p.x, p.y, z)
+def off_at(A, zs, ztop, need, z):
+    if z <= zs:
+        return face_off(z, zs, need)
+    s_ = min(1.0, (z - zs) / max(ztop - zs, 1e-6))
+    return need - A * (1 - math.sqrt(1 - s_ * s_))
+
+
+def section(A, zs, ztop, need):
+    pts = []
+    for k in range(7):                                                        # the underside over the ground floor
+        a = k / 6 * math.pi / 2
+        pts.append((-GLASS_IN + GLASS_IN * math.sin(a), Z_BELLY0 + (Z_BELLY1 - Z_BELLY0) * (1 - math.cos(a))))
+    for k in range(1, N_FACE + 1):                                            # the face
+        z = Z_BELLY1 + (zs - Z_BELLY1) * k / N_FACE
+        pts.append((face_off(z, zs, need), z))
+    for k in range(1, N_SH + 1):                                              # the shoulder
+        a = k / N_SH * math.pi / 2
+        pts.append((need - A * (1 - math.cos(a)), zs + (ztop - zs) * math.sin(a)))
+    return pts
+
+
+RF, RI, CLEAR, ZW = [], [], [], []
+for j in range(nF):
+    P = FOOT[j]; th = math.atan2(P.y, P.x)
+    rf, rb, ri = math.hypot(P.x, P.y), ray_poly(th, BACK5), to_opening(P).length
+    RF.append(rf); RI.append(ri); CLEAR.append(rf - rb)
+    ZW.append(max(top_z(T5) + 1.5, rz_under((rf - rb) / (rf - ri)) + 0.5))   # the top of the back wall there
+shape = lambda tau: (14.0 - 8.0 * tau, 40.0 + 6.0 * tau)                     # loose (0) to tight (1): the shoulder's depth, where it starts
+TAU, NEED = [], []
+for j in range(nF):
+    lim = 0.8 - CLEAR[j]                                                      # the skin at the wall's top must be at least this far out
+    for tau in np.linspace(0.0, 1.0, 21):
+        A, zs = shape(tau)
+        if off_at(A, zs, rz_top(A / (RF[j] - RI[j])), 0.0, ZW[j]) >= lim:
+            TAU.append(tau); NEED.append(0.0); break
+    else:
+        A, zs = shape(1.0)
+        TAU.append(1.0); NEED.append(lim - off_at(A, zs, rz_top(A / (RF[j] - RI[j])), 0.0, ZW[j]) + 0.1)
+
+
+def smooth_up(v, r=5):
+    # widen every high value r points either way, then even it out: never lower than before
+    n_ = len(v)
+    d = [max(v[(j + k) % n_] for k in range(-r, r + 1)) for j in range(n_)]
+    return [sum(d[(j + k) % n_] for k in range(-r, r + 1)) / (2 * r + 1) for j in range(n_)]
+
+
+TAU = smooth_up(TAU)
+NEED = smooth_up(NEED)
+for j in range(nF):                                                           # and check again with the smoothed shape
+    A, zs = shape(TAU[j]); ztop = rz_top((A - NEED[j]) / (RF[j] - RI[j]))
+    v = 0.8 - CLEAR[j] - off_at(A, zs, ztop, NEED[j], ZW[j])
+    if v > 0: NEED[j] += v + 0.05
+NEED = smooth_up(NEED, 3)
+PROF, RIM, TRIM = [], [], []
+for j in range(nF):
+    A, zs = shape(TAU[j]); tr = (A - NEED[j]) / (RF[j] - RI[j])
+    PROF.append(section(A, zs, rz_top(tr), NEED[j]))
+    RIM.append(FOOT[j] + NORM[j] * (NEED[j] - A)); TRIM.append(tr)
+print('SKIN need max %.2f  tau mean %.2f' % (max(NEED), sum(TAU) / nF))
+CUM = [0.0]
+for j in range(nF):
+    CUM.append(CUM[-1] + (FOOT[(j + 1) % nF] - FOOT[j]).length)
+
+
+def loft(bm, rows, mat, uv_fn):
+    # a skin of shared points: rows[j][k] round the plan (j) and up (k), facing out
+    uvl = bm.loops.layers.uv.verify()
+    g = [[bm.verts.new(p) for p in r] for r in rows]
+    n_, m_ = len(rows), len(rows[0])
+    for j in range(n_):
+        j1 = (j + 1) % n_
+        for k in range(m_ - 1):
+            f = bm.faces.new((g[j][k], g[j1][k], g[j1][k + 1], g[j][k + 1]))
+            f.material_index = mat
+            for l, (jj, kk) in zip(f.loops, ((j, k), (j + 1, k), (j + 1, k + 1), (j, k + 1))):
+                l[uvl].uv = uv_fn(jj, kk)
 
 
 bm = bmesh.new()
-for i in range(NR):
-    j = i + 1
-    for t0_, t1_ in zip(T_STEPS, T_STEPS[1:]):
-        face(bm, [rp(i, t0_, rz_top(t0_)), rp(j, t0_, rz_top(t0_)), rp(j, t1_, rz_top(t1_)), rp(i, t1_, rz_top(t1_))], UPV, 4,
-             [(i * 3.0 / 8.0, t0_ * 0.95), (j * 3.0 / 8.0, t0_ * 0.95), (j * 3.0 / 8.0, t1_ * 0.95), (i * 3.0 / 8.0, t1_ * 0.95)])     # ribbons parallel to the edge
-        uvs = [(rp(k, tt, 0)[0] / 16.0, rp(k, tt, 0)[1] / 16.0) for k, tt in ((i, t0_), (j, t0_), (j, t1_), (i, t1_))]
-        face(bm, [rp(i, t0_, rz_under(t0_)), rp(j, t0_, rz_under(t0_)), rp(j, t1_, rz_under(t1_)), rp(i, t1_, rz_under(t1_))], -UPV, 0, uvs)
-    # the edge of the opening, with the floodlights under it
-    a, b = INNER[i % NR], INNER[j % NR]
-    face(bm, [(a.x, a.y, rz_under(1)), (b.x, b.y, rz_under(1)), (b.x, b.y, rz_top(1)), (a.x, a.y, rz_top(1))], Vector((-a.x, -a.y, 0)), 2)
-new_obj('Roof', bm, '04_Roof', [lattice, roof_top_m, steel_white, lamp, skin])
+rows = [[FOOT[j] + NORM[j] * o + Vector((0, 0, z)) for o, z in PROF[j]] for j in range(nF)]
+ARC = []
+for j in range(nF):
+    a = [0.0]
+    for k in range(1, len(PROF[j])):
+        a.append(a[-1] + math.hypot(PROF[j][k][0] - PROF[j][k - 1][0], PROF[j][k][1] - PROF[j][k - 1][1]))
+    ARC.append(a)
+loft(bm, rows, 0, lambda jj, kk: (CUM[jj] / 8.0, (ARC[jj % nF][kk] + Z_BELLY0) / 8.0))
+rows = [[FOOT[j] + NORM[j] * -GLASS_IN + Vector((0, 0, z)) for z in (0.0, 3.5, Z_BELLY0)] for j in range(nF)]
+loft(bm, rows, 1, lambda jj, kk: (CUM[jj] / 16.0, (0.0, 0.5, 1.0)[kk]))
+new_obj('Skin', bm, '05_Outside', [skin, glass_gf])
+# the stadium's name, lit, high on the long sides (photos of 2025-2026)
+for nm, j in (('W', min(range(nF), key=lambda j: (FOOT[j].x - 8.0) ** 2 + (FOOT[j].y - 110) ** 2)),
+              ('E', min(range(nF), key=lambda j: (FOOT[j].x + 20.0) ** 2 + (FOOT[j].y + 125) ** 2))):
+    o = off_at(*shape(TAU[j]), rz_top(TRIM[j]), NEED[j], 37.0) + 0.5
+    p = FOOT[j] + NORM[j] * o
+    t_ = wall_text('Sign_' + nm, 'Bernabéu', (p.x, p.y, 33.5), math.atan2(-NORM[j].y, -NORM[j].x), 7.0, '05_Outside', sign_m, 0.15)
+    t_.data.font = SIGN_FONT
 
-# the twelve trusses across the opening that carry the retractable cover
+# ================================================================ the roof: from the white edge up to the opening, its steel in rings
+T_STEPS = [0.0, 0.035, 0.08, 0.15, 0.24, 0.34, 0.46, 0.58, 0.70, 0.82, 0.92, 1.0]
+
+
+def rpt(j, tt):
+    j %= nF
+    p = RIM[j].lerp(INNER[j], tt)
+    return p, TRIM[j] + (1 - TRIM[j]) * tt
+
+
+bm = bmesh.new()
+for i in range(nF):
+    j = i + 1
+    W_ = (RIM[i] - INNER[i]).length
+    for t0_, t1_ in zip(T_STEPS, T_STEPS[1:]):
+        (a0, ta0), (b0, tb0), (b1, tb1), (a1, ta1) = rpt(i, t0_), rpt(j, t0_), rpt(j, t1_), rpt(i, t1_)
+        face(bm, [(a0.x, a0.y, rz_top(ta0)), (b0.x, b0.y, rz_top(tb0)), (b1.x, b1.y, rz_top(tb1)), (a1.x, a1.y, rz_top(ta1))], UPV,
+             5 if t0_ == 0.0 else 4, [(CUM[i] / 8.0, t0_ * W_ / 8.0), (CUM[j] / 8.0, t0_ * W_ / 8.0), (CUM[j] / 8.0, t1_ * W_ / 8.0), (CUM[i] / 8.0, t1_ * W_ / 8.0)])
+        face(bm, [(a0.x, a0.y, rz_under(ta0)), (b0.x, b0.y, rz_under(tb0)), (b1.x, b1.y, rz_under(tb1)), (a1.x, a1.y, rz_under(ta1))], -UPV, 0,
+             [(q.x / 16.0, q.y / 16.0) for q in (a0, b0, b1, a1)])
+    a, b = INNER[i % nF], INNER[j % nF]
+    face(bm, [(a.x, a.y, rz_under(1)), (b.x, b.y, rz_under(1)), (b.x, b.y, rz_top(1)), (a.x, a.y, rz_top(1))], Vector((-a.x, -a.y, 0)), 2)
+    for tt in (0.48, 0.74):                                                   # rows of floodlights under the roof
+        q, tq = rpt(i, tt); o = (INNER[i % nF] - RIM[i % nF]).normalized()
+        box(bm, (q.x, q.y), (o.y, -o.x), 0.45, (o.x, o.y), 0.3, rz_under(tq) - 0.75, rz_under(tq) - 0.05, 3)
+new_obj('Roof', bm, '04_Roof', [lattice, roof_top_m, steel_white, lamp, skin, rim_m])
+
+# the twelve deep trusses across the opening that carry the retractable cover,
+# the ring truss round the opening's edge, the trusses under the fixed roof
 bm = bmesh.new()
 TR_X = np.linspace(-OX + 5.0, OX - 5.0, 12)
 TR_Y = OY + 10.0
 for x in TR_X:
     zb, zt = rz_top(1) - 1.2, COVER_Z - 0.4
     for z in (zb, zt):
-        tube(bm, Vector((x, -TR_Y, z)), Vector((x, TR_Y, z)), 0.38, 0, 6)
-    ys = np.linspace(-TR_Y, TR_Y, 21)
+        tube(bm, Vector((x, -TR_Y, z)), Vector((x, TR_Y, z)), 0.42, 0, 6)
+    ys = np.linspace(-TR_Y, TR_Y, 25)
     for k in range(len(ys) - 1):
-        tube(bm, Vector((x, ys[k], zb)), Vector((x, ys[k + 1], zt)), 0.16, 0, 4, trim=0.5)
-        tube(bm, Vector((x, ys[k], zb)), Vector((x, ys[k], zt)), 0.14, 0, 4, trim=0.5)
+        tube(bm, Vector((x, ys[k], zb)), Vector((x, ys[k + 1], zt)), 0.18, 0, 4, trim=0.5)
+        tube(bm, Vector((x, ys[k], zb)), Vector((x, ys[k], zt)), 0.15, 0, 4, trim=0.5)
 for y in (-OY + 2.0, 0.0, OY - 2.0):                                         # the rails the cover runs on
     tube(bm, Vector((-OX - 2.0, y, COVER_Z - 0.1)), Vector((OX + 2.0, y, COVER_Z - 0.1)), 0.2, 0, 4)
-for i in range(0, NR, 6):
+ZRB, ZRT = rz_under(1) - 4.6, rz_under(1) - 0.2
+ring_b = [INNER[j] + Vector((0, 0, ZRB)) for j in range(nF)]
+ring_t = [INNER[j] + INNER[j].normalized() * 1.5 + Vector((0, 0, ZRT)) for j in range(nF)]
+for j in range(nF):
+    j1 = (j + 1) % nF
+    tube(bm, ring_b[j], ring_b[j1], 0.22, 0, 5, step=6.0)
+    tube(bm, ring_t[j], ring_t[j1], 0.22, 0, 5, step=6.0)
+    if j % 2 == 0:
+        tube(bm, ring_b[j], ring_t[j], 0.12, 0, 4, trim=0.25, step=6.0)
+        tube(bm, ring_b[j], ring_t[j1], 0.10, 0, 4, trim=0.25, step=6.0)
+for i in range(0, nF, 6):
     pts = []
     for t_ in np.linspace(0.04, 1.0, 10):
-        x_, y_, _ = rp(i, t_, 0)
-        pts.append((Vector((x_, y_, rz_under(t_) - 2.6)), Vector((x_, y_, rz_under(t_) - 0.15))))
+        q, tq = rpt(i, t_)
+        pts.append((Vector((q.x, q.y, rz_under(tq) - 2.6)), Vector((q.x, q.y, rz_under(tq) - 0.15))))
     for k in range(len(pts) - 1):
         (b0, t0__), (b1, t1__) = pts[k], pts[k + 1]
         tube(bm, b0, b1, 0.16, 0, 4, step=8.0)
         tube(bm, t0__, t1__, 0.16, 0, 4, step=8.0)
         tube(bm, b0, t1__, 0.09, 0, 3, trim=0.2, step=8.0)
         tube(bm, b0, t0__, 0.09, 0, 3, trim=0.2, step=8.0)
-new_obj('Roof_Trusses', bm, '04_Roof', [steel_white])
+# the loudspeakers: big black boxes hung from the roof all round, behind and
+# above the screen, so from the stands they show over it (photos)
+step_ = CUM[-1] / 22
+for k in range(22):
+    s_ = (k + 0.5) * step_
+    j = max(jj for jj in range(nF) if CUM[jj] <= s_)
+    o = INNER[j].normalized()
+    c = INNER[j] + o * 7.5
+    zt_ = rz_under(t_at(c)) - 0.5
+    box(bm, (c.x, c.y), (o.y, -o.x), 2.3, (o.x, o.y), 1.2, zt_ - 3.6, zt_, 1)
+    for sgn in (-1, 1):
+        q = c + Vector((o.y, -o.x, 0)) * sgn * 1.6
+        tube(bm, Vector((q.x, q.y, zt_)), Vector((q.x, q.y, zt_ + 0.6)), 0.05, 0, 4)
+new_obj('Roof_Trusses', bm, '04_Roof', [steel_white, speaker])
 
 
 def cover_panel(bm, x0, x1, z, mat_top=0, mat_under=1):
@@ -1017,62 +1213,96 @@ for s in (-1, 1):
         cover_panel(bm, xc - PANEL_W / 2, xc + PANEL_W / 2, COVER_Z + k * 0.35)
 roof_open = new_obj('StadiumRoofOpen', bm, '06_RoofOpen', [cover_m, cover_m])
 
-# ================================================================ the steel skin round the building
-bm = bmesh.new()
-cum = 0.0
-nF = len(FOOT)
-for i in range(nF):
-    a, b = FOOT[i], FOOT[(i + 1) % nF]
-    L = (b - a).length
-    if L < 1e-6:
-        continue
-    out = Vector(((b - a).y, -(b - a).x, 0)).normalized()
-    wall(bm, a, b, 0.0, FACADE_TOP - 1.5, out, 0, 3.0, cum, 8.0, (0.0, (FACADE_TOP - 1.5) / 52.5))
-    # the skin rounds over onto the roof
-    for k in range(3):
-        z0, z1 = FACADE_TOP - 1.5 + k * 0.6, FACADE_TOP - 1.5 + (k + 1) * 0.6
-        i0, i1 = 0.25 * k * k, 0.25 * (k + 1) * (k + 1)
-        A0, B0 = a - out * i0, b - out * i0
-        A1, B1 = a - out * i1, b - out * i1
-        face(bm, [(A0.x, A0.y, z0), (B0.x, B0.y, z0), (B1.x, B1.y, z1), (A1.x, A1.y, z1)], out + UPV * (0.5 + k * 0.6), 0,
-             [(cum / 8.0, z0 / 52.5), ((cum + L) / 8.0, z0 / 52.5), ((cum + L) / 8.0, z1 / 52.5), (cum / 8.0, z1 / 52.5)])
-    cum += L
-new_obj('Skin', bm, '05_Outside', [skin])
+# ================================================================ outside: the streets and squares, the trees, the blocks round it (OpenStreetMap)
+AP, G_HALF = 210.0, 420.0
+GLASS_POLY = [(FOOT[j] + NORM[j] * -(GLASS_IN + 1.0)).to_2d() for j in range(nF)]
+GLASS_POLY = [(q.x, q.y) for q in GLASS_POLY]
+FOOT_OUT = [((FOOT[j] + NORM[j] * 6.0).x, (FOOT[j] + NORM[j] * 6.0).y) for j in range(nF)]
 
-# ================================================================ outside: the streets, trees
+
+def ground_cells(bm, half, step, skip, mat):
+    n_ = round(2 * half / step)
+    for ix in range(n_):
+        for iy in range(n_):
+            xa, ya = -half + ix * step, -half + iy * step
+            xb, yb = xa + step, ya + step
+            if skip(xa, xb, ya, yb):
+                continue
+            q = [(xa, ya), (xb, ya), (xb, yb), (xa, yb)]
+            face(bm, [(x, y, 0.0) for x, y in q], UPV, mat, [((x + half) / (2 * half), (y + half) / (2 * half)) for x, y in q])
+
+
 bm = bmesh.new()
-STEP = 5.0
-for gx in np.arange(-175.0, 180.0, STEP):
-    for gy in np.arange(-195.0, 185.0, STEP):
-        c4 = [(gx, gy), (gx + STEP, gy), (gx + STEP, gy + STEP), (gx, gy + STEP)]
-        if all(inside_foot(x, y) for x, y in c4):
-            continue
-        road = (125.0 <= gy < 150.0) or (-145.0 <= gx < -125.0) or (125.0 <= gx < 140.0) or (-170.0 <= gy < -155.0)
-        mat = 1 if road else 0
-        face(bm, [(x, y, 0.0) for x, y in c4], UPV, mat, [(x / 8.0, y / 8.0) for x, y in c4])
-for y in (130.0, 137.5, 145.0):                                               # the lanes of the Castellana
-    for x in np.arange(-170.0, 175.0, 9.0):
-        face(bm, [(x, y - 0.08, 0.02), (x + 4.5, y - 0.08, 0.02), (x + 4.5, y + 0.08, 0.02), (x, y + 0.08, 0.02)], UPV, 2)
-new_obj('Ground', bm, '05_Outside', [paving, asphalt, road_line])
+ground_cells(bm, AP, 5.0, lambda xa, xb, ya, yb: all(inside_poly(x, y, GLASS_POLY) for x in (xa, xb) for y in (ya, yb)), 0)
+new_obj('Ground', bm, '05_Outside', [ground_m])
 bm = bmesh.new()
+ground_cells(bm, G_HALF, 10.0, lambda xa, xb, ya, yb: -AP <= xa and xb <= AP and -AP <= ya and yb <= AP, 0)
+far_ground = new_obj('Ground_Far', bm, '08_Backdrop', [ground_far_m])
+
 trng = random.Random(1947)
-spots = [(x, 121.0) for x in np.arange(-165.0, 170.0, 10.0)] + [(x, 154.0) for x in np.arange(-165.0, 170.0, 10.0)]
-spots += [(-150.0, y) for y in np.arange(-120.0, 120.0, 12.0)] + [(145.0, y) for y in np.arange(-120.0, 120.0, 12.0)]
-for x, y in spots:
-    if inside_foot(x, y):
+BLDG = []
+for b in OSM['buildings']:
+    pts_ = b['pts'][:-1] if b['pts'][0] == b['pts'][-1] else b['pts']
+    if len(pts_) < 3 or max(max(abs(x), abs(y)) for x, y in pts_) > G_HALF - 3 or any(inside_poly(x, y, FOOT_OUT) for x, y in pts_):
         continue
-    h = trng.uniform(8.0, 12.0)
-    tube(bm, Vector((x, y, 0)), Vector((x, y, h * 0.6)), 0.25, 0, 5)
-    res = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
-    rx = trng.uniform(2.8, 4.2)
-    bmesh.ops.scale(bm, vec=Vector((rx, rx, h * 0.3)), verts=res['verts'])
-    bmesh.ops.translate(bm, vec=Vector((x, y, h * 0.72)), verts=res['verts'])
-    uvl = bm.loops.layers.uv.verify()
+    BLDG.append(pts_)
+spots = list(OSM['trees'])
+for row in OSM['tree_rows']:
+    for (x0, y0), (x1, y1) in zip(row, row[1:]):
+        L = math.hypot(x1 - x0, y1 - y0)
+        for k in range(int(L // 8) + 1):
+            t = k * 8 / max(L, 1e-6)
+            if t <= 1: spots.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t))
+near_t, far_t = bmesh.new(), bmesh.new()
+for x, y in spots:
+    if max(abs(x), abs(y)) > G_HALF - 4 or inside_poly(x, y, FOOT_OUT) or any(inside_poly(x, y, q) for q in BLDG):
+        continue
+    tb = near_t if max(abs(x), abs(y)) < AP - 3 else far_t
+    h = trng.uniform(7.0, 11.0)
+    tube(tb, Vector((x, y, 0)), Vector((x, y, h * 0.6)), 0.25, 0, 5)
+    res = bmesh.ops.create_icosphere(tb, subdivisions=1, radius=1.0)
+    rx = trng.uniform(2.6, 3.8)
+    bmesh.ops.scale(tb, vec=Vector((rx, rx, h * 0.3)), verts=res['verts'])
+    bmesh.ops.translate(tb, vec=Vector((x, y, h * 0.72)), verts=res['verts'])
+    uvl = tb.loops.layers.uv.verify()
     for f_ in {f_ for v in res['verts'] for f_ in v.link_faces}:
         f_.material_index = 1
         for l in f_.loops:
             l[uvl].uv = (l.vert.co.x / 5.0, (l.vert.co.y + l.vert.co.z) / 5.0)
-new_obj('Trees', bm, '05_Outside', [trunk, foliage])
+new_obj('Trees', near_t, '05_Outside', [trunk, foliage])
+far_trees = new_obj('Trees_Far', far_t, '08_Backdrop', [trunk, foliage])
+
+
+def prism_poly(bm, pts_, z0, z1, wall_mat, top_mat):
+    sa = sum(pts_[k][0] * pts_[(k + 1) % len(pts_)][1] - pts_[(k + 1) % len(pts_)][0] * pts_[k][1] for k in range(len(pts_)))
+    s_acc = trng.uniform(0, 25.6)
+    for k in range(len(pts_)):
+        a_, c_ = pts_[k], pts_[(k + 1) % len(pts_)]
+        Lw = math.hypot(c_[0] - a_[0], c_[1] - a_[1])
+        face(bm, [(*a_, z0), (*c_, z0), (*c_, z1), (*a_, z1)], Vector((c_[1] - a_[1], a_[0] - c_[0], 0)) * (1 if sa > 0 else -1), wall_mat,
+             [(s_acc / 25.6, z0 / 48.0), ((s_acc + Lw) / 25.6, z0 / 48.0), ((s_acc + Lw) / 25.6, z1 / 48.0), (s_acc / 25.6, z1 / 48.0)])
+        s_acc += Lw
+    try:
+        f = face(bm, [(x, y, z1) for x, y in pts_], UPV, top_mat)
+        bmesh.ops.triangulate(bm, faces=[f], quad_method='BEAUTY', ngon_method='EAR_CLIP')
+    except ValueError:
+        pass
+
+
+bm = bmesh.new()
+for b in OSM['buildings']:
+    pts_ = b['pts'][:-1] if b['pts'][0] == b['pts'][-1] else b['pts']
+    if pts_ not in BLDG:
+        continue
+    area = abs(sum(pts_[k][0] * pts_[(k + 1) % len(pts_)][1] - pts_[(k + 1) % len(pts_)][0] * pts_[k][1] for k in range(len(pts_)))) / 2
+    try:
+        h = float((b.get('height') or '0').split()[0]) or (float(b['levels']) * 3.1 + 1.5 if b.get('levels') else 0.0)
+    except ValueError:
+        h = 0.0
+    if not h:
+        h = 6.5 if area < 160 else trng.choice((19.0, 22.0, 25.0, 28.0, 31.0))
+    prism_poly(bm, pts_, 0.0, h, trng.randrange(3), 3)
+buildings = new_obj('Buildings', bm, '08_Backdrop', city + [city_roof])
 
 bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
 print('SAVED', OUT_BLEND)
@@ -1110,8 +1340,8 @@ light(coll, 'SUN', (0, 0, 120), 1.6, (0.80, 0.86, 1.0), target=(30, 20, 0))
 for i in range(0, nF, 5):                                                     # the skin, lit from the street
     a, b = FOOT[i], FOOT[(i + 1) % nF]
     out = Vector(((b - a).y, -(b - a).x, 0)).normalized()
-    p = a + out * 9.0
-    light(coll, 'SPOT', (p.x, p.y, 0.6), 65000, (0.88, 0.92, 1.0), target=(a.x, a.y, 34.0), size=75, blend=0.6)
+    p = a + out * 24.0
+    light(coll, 'SPOT', (p.x, p.y, 1.0), 38000, (0.88, 0.92, 1.0), target=(a.x, a.y, 32.0), size=60, blend=0.7)
 for o in (lines, goals, screen_face):
     o.hide_render = True
 for m in D.materials:                    # the LEDs, the boxes and the screen glow, the rest does not
@@ -1254,6 +1484,7 @@ for cx_, cy_ in ((0, 0), (hx - 11, 0), (-hx + 11, 0)):
     cov = np.maximum(cov, np.clip((0.2 - np.hypot(X - cx_, Y - cy_)) / px_m + 0.5, 0, 1))
 cov = cov[..., None]
 alb = alb * (1 - cov) + np.array((0.80, 0.81, 0.78), 'f') * cov
+alb[(np.abs(X) > BOARD_X) | (np.abs(Y) > BOARD_Y)] = (0.010, 0.026, 0.12)               # the royal blue round the pitch, behind the boards
 out_px = np.clip(alb * upsample(lmap, H, W) * (EXPOSE * GAIN), 0, 1)
 img = D.images.new('rm_pitch', W, H)
 px = np.ones((H, W, 4), 'f'); px[..., :3] = to_srgb(out_px)
@@ -1274,9 +1505,9 @@ for o in [o for o in D.objects if o.type == 'FONT']:
     D.objects.remove(o, do_unlink=True)
 bpy.context.view_layer.update()
 
-skip = ('Pitch_Lines', 'StadiumGoals', 'ScreenFace_', 'StadiumRoof')
+skip = ('Pitch_Lines', 'StadiumGoals', 'ScreenFace_', 'StadiumRoof', 'Ground_Far', 'Buildings', 'Trees_Far')
 export = [o for o in sc.objects if o.type == 'MESH' and not o.name.startswith(skip)]
-for o in export + [goals, screen_face, roof_open, roof_closed]:
+for o in export + [goals, screen_face, roof_open, roof_closed, far_ground, buildings, far_trees]:
     if not o.data.uv_layers:
         o.data.uv_layers.new(name='UVMap')
     else:
@@ -1290,12 +1521,19 @@ target = grass
 select_only(export, target)
 bpy.ops.object.join()
 target.name = 'SantiagoBernabeu'
+select_only([far_ground, buildings, far_trees], far_ground)
+bpy.ops.object.join()
+backdrop = far_ground
+backdrop.name = 'StadiumBackdrop'
 bpy.context.view_layer.update()
 
-SELF_LIT = {'M_Pitch', 'M_LEDBand', 'M_LEDBoard', 'M_Lettering', 'M_LetteringDark', 'M_FloodLight', 'M_Boxes'}
+SELF_LIT = {'M_Pitch', 'M_LEDBand', 'M_LEDBoard', 'M_Lettering', 'M_LetteringDark', 'M_FloodLight', 'M_Boxes', 'M_Ribbon', 'M_GlassGF', 'M_Sign',
+            'M_Ground', 'M_GroundFar', 'M_City0', 'M_City1', 'M_City2'}              # lit by themselves, or painted as the street lights show them
+# the roof's steel, under the lights all round, and what stands in the street lights: one even light each
+FIXED_LIGHT = {'M_Cover': 0.85, 'M_Lattice': 0.80, 'M_SteelWhite': 0.75, 'M_Speaker': 0.6, 'M_CityRoof': 0.45, 'M_Trunk': 0.5, 'M_Foliage': 0.55}
 
 
-def bake_light(obj, samples=128):
+def bake_light(obj, samples=128, fill=0.0):
     me = obj.data
     me.color_attributes.active_color = me.color_attributes.new('Light', 'FLOAT_COLOR', 'POINT')
     bk.target = 'VERTEX_COLORS'
@@ -1307,6 +1545,7 @@ def bake_light(obj, samples=128):
     fc = me.color_attributes['Light']
     c = np.empty(len(fc.data) * 4, 'f'); fc.data.foreach_get('color', c); c = c.reshape(-1, 4)
     c[:, :3] = np.clip(c[:, :3] * EXPOSE, 0, 1)
+    c[:, :3] = c[:, :3] + fill * (1 - c[:, :3])            # the light thrown back by the lit pitch and stands
     mi = np.empty(len(me.polygons), 'i'); me.polygons.foreach_get('material_index', mi)
     ls = np.empty(len(me.polygons), 'i'); me.polygons.foreach_get('loop_start', ls)
     lt = np.empty(len(me.polygons), 'i'); me.polygons.foreach_get('loop_total', lt)
@@ -1318,6 +1557,11 @@ def bake_light(obj, samples=128):
     if (~vert_own).any():
         print('LIGHT p10/p50/p90', [round(float(v), 3) for v in np.percentile(c[~vert_own, :3].mean(1), (10, 50, 90))])
     c[vert_own, :3] = 1.0 / GAIN
+    for mname, val in FIXED_LIGHT.items():
+        fx = np.array([m is not None and m.name.split('.')[0] == mname for m in me.materials])
+        if fx.any():
+            lfx = np.repeat(fx[mi][order], lt[order])
+            c[lv[lfx], :3] = val / GAIN
     c[:, 3] = 1
     me.color_attributes.new('Col', 'BYTE_COLOR', 'POINT').data.foreach_set('color', c.ravel())
     me.color_attributes.remove(me.color_attributes['Light'])
@@ -1327,7 +1571,8 @@ def bake_light(obj, samples=128):
 
 
 roof_closed.hide_render = True
-bake_light(target)
+bake_light(target, fill=0.08)
+bake_light(backdrop, 16)
 bake_light(roof_open, 64)
 roof_open.hide_render = True; roof_closed.hide_render = False
 bake_light(roof_closed, 64)
@@ -1341,7 +1586,7 @@ for m in D.materials:
             if nd.type == 'BSDF_PRINCIPLED':
                 nd.inputs['Emission Strength'].default_value = 0.0
 
-objs = [target, goals, screen_face, roof_open, roof_closed]
+objs = [target, goals, screen_face, roof_open, roof_closed, backdrop]
 bb = [o.matrix_world @ Vector(cc) for o in objs for cc in o.bound_box]
 mn = [min(v[i] for v in bb) for i in range(3)]; mx = [max(v[i] for v in bb) for i in range(3)]
 s = 264 / max(mx[0] - mn[0], mx[1] - mn[1])
