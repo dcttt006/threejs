@@ -124,6 +124,19 @@
 // boxes, as on the photos: black with white lettering all round, and in the
 // middle of each long side the score twice, a dark panel and a blue one with both
 // crests, FC BARCELONA, the scores, the clock and REAL MADRID, CAMP NOU between.
+// screen: 'atanasio' (Estadio Atanasio Girardot) is the wide screen on its mast behind
+// the Gol Norte: the stadium's name on top, Nacional's crest and green on the left,
+// Medellín's red-and-blue roundel on the right, the score in white boxes between
+// them and the clock under it (media/hud/nacional.png, dim.png).
+// screen: 'pascual' (Estadio Olímpico Pascual Guerrero) is the screen hung under the
+// arches at the north end: the clásico vallecaucano, América's red roundel and name on
+// the left, Deportivo Cali's green on the right, the score big and the clock under it.
+// screen: 'ado' (ADO Den Haag's stadium) is the pair of screens under the roof in the
+// corners: the club's green and yellow, its crest and name on the left, the visitors
+// on the right, the score and the clock.
+// screen: 'palmaseca' (Estadio Deportivo Cali) is the white-framed screen on the north
+// end's top: Deportivo Cali's green roundel and name on the left, América's red on the
+// right, the score big and the clock under it.
 // =====================================================
 
 const STADIUM_SCREEN = (() => {
@@ -358,6 +371,10 @@ const STADIUM_SCREEN = (() => {
         [tzCanvas, tzCtx, tzTexture] = make(1024, 612, 1);
         [gxCanvas, gxCtx, gxTexture] = make(4096, 1024, 1);
         [cnCanvas, cnCtx, cnTexture] = make(CNW, CNH, 1);
+        [agCanvas, agCtx, agTexture] = make(AGW, AGH, 1);
+        [pgCanvas, pgCtx, pgTexture] = make(PGW, PGH, 1);
+        [dcCanvas, dcCtx, dcTexture] = make(DCW, DCH, 1);
+        [adoCanvas, adoCtx, adoTexture] = make(ADW, ADH, 1);
         cnTexture.wrapS = THREE.RepeatWrapping;               // the ribbon's picture repeats all round the bowl
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
@@ -2737,6 +2754,150 @@ const STADIUM_SCREEN = (() => {
         cnTexture.needsUpdate = true;
     }
 
+    // ---- Estadio Atanasio Girardot: the wide screen on its mast behind the Gol
+    // Norte (photos 2025), the clásico paisa: Nacional's crest and green on the
+    // left, Medellín's red and blue on the right, the score big between them and
+    // the clock under it; the stadium's name along the top. 1024 x 384.
+    let agCanvas = null, agCtx = null, agTexture = null, agNacional = null, agLoading = false;
+    const AGW = 1024, AGH = 384;
+    const coCrest = {};                                  // the Colombian clubs' crests (media/hud)
+    function loadAtanasio() {
+        if (agLoading) return; agLoading = true;
+        [['nacional', 'nacional'], ['dim', 'dim'], ['america', 'america'], ['cali', 'deportivocali']].forEach(([k, f]) => {
+            const im = new Image(); im.onload = () => { coCrest[k] = im; if (k === 'nacional') agNacional = im; last = ''; redraw(); }; im.src = 'media/hud/' + f + '.png?v=2';
+        });
+    }
+    function drawAtanasio(clock, s1, s2) {
+        const c = agCtx;
+        if (!c) return;
+        c.fillStyle = '#04070a'; c.fillRect(0, 0, AGW, AGH);
+        c.textBaseline = 'middle'; c.textAlign = 'center';
+        const text = (str, x, y, size, color = '#ffffff', maxW = 1e4, weight = 700) => {
+            c.font = `${weight} ${size}px ${B_FONT}`;
+            const w = c.measureText(str).width;
+            if (w > maxW) c.font = `${weight} ${Math.floor(size * maxW / w)}px ${B_FONT}`;
+            c.fillStyle = color; c.fillText(str, x, y);
+        };
+        // the band along the top
+        c.fillStyle = '#0b3d23'; c.fillRect(0, 0, AGW, 58);
+        text('ESTADIO ATANASIO GIRARDOT', AGW / 2, 31, 40, '#ffffff', 900, 600);
+        // the two halves: Nacional's green, Medellín's red into blue
+        let g = c.createLinearGradient(0, 0, 420, 0); g.addColorStop(0, '#00863a'); g.addColorStop(1, '#00552a');
+        c.fillStyle = g; c.fillRect(0, 66, 420, AGH - 66);
+        g = c.createLinearGradient(AGW - 420, 0, AGW, 0); g.addColorStop(0, '#1d3c96'); g.addColorStop(1, '#c8102e');
+        c.fillStyle = g; c.fillRect(AGW - 420, 66, 420, AGH - 66);
+        crestAt(c, agNacional, 110, 200, 140, 200);
+        text('NACIONAL', 300, 200, 64, '#ffffff', 220);
+        crestAt(c, coCrest.dim, AGW - 110, 200, 170, 190);
+        text('MEDELLÍN', AGW - 300, 200, 64, '#ffffff', 220);
+        // the score and the clock between them
+        c.fillStyle = '#ffffff'; c.fillRect(436, 92, 72, 150); c.fillRect(516, 92, 72, 150);
+        text(String(s1), 472, 170, 130, '#04070a', 70, 800);
+        text(String(s2), 552, 170, 130, '#04070a', 70, 800);
+        c.fillStyle = '#0b3d23'; c.fillRect(436, 262, 152, 76);
+        text(clock, 512, 302, 56, '#ffffff', 140, 600);
+        agTexture.needsUpdate = true;
+    }
+
+    // ---- Estadio Olímpico Pascual Guerrero: the screen hung under the arches at the
+    // north end (photos), the clásico vallecaucano: América's red on the left,
+    // Deportivo Cali's green on the right, the score big between them, the clock
+    // under it. 1024 x 512.
+    let pgCanvas = null, pgCtx = null, pgTexture = null;
+    const PGW = 1024, PGH = 512;
+    function drawPascual(clock, s1, s2) {
+        const c = pgCtx;
+        if (!c) return;
+        c.fillStyle = '#05060a'; c.fillRect(0, 0, PGW, PGH);
+        c.textBaseline = 'middle'; c.textAlign = 'center';
+        const text = (str, x, y, size, color = '#ffffff', maxW = 1e4, weight = 700) => {
+            c.font = `${weight} ${size}px ${B_FONT}`;
+            const w = c.measureText(str).width;
+            if (w > maxW) c.font = `${weight} ${Math.floor(size * maxW / w)}px ${B_FONT}`;
+            c.fillStyle = color; c.fillText(str, x, y);
+        };
+        c.fillStyle = '#b5121b'; c.fillRect(0, 0, PGW / 2 - 4, 150);
+        c.fillStyle = '#0a7a3a'; c.fillRect(PGW / 2 + 4, 0, PGW / 2 - 4, 150);
+        // the clubs' roundels: América's red with a white star, Cali's green and white
+        crestAt(c, coCrest.america, 190, 300, 150, 190); crestAt(c, coCrest.cali, PGW - 190, 300, 170, 190);
+        text('AMÉRICA', PGW / 4, 78, 80, '#ffffff', 440);
+        text('DEPORTIVO CALI', PGW * 3 / 4, 78, 66, '#ffffff', 440);
+        // the crests out to the sides, the score between them
+        c.fillStyle = '#ffffff'; c.fillRect(PGW / 2 - 150, 210, 140, 180); c.fillRect(PGW / 2 + 10, 210, 140, 180);
+        text(String(s1), PGW / 2 - 80, 304, 170, '#05060a', 130, 800);
+        text(String(s2), PGW / 2 + 80, 304, 170, '#05060a', 130, 800);
+        c.fillStyle = '#16161e'; c.fillRect(PGW / 2 - 150, 420, 300, 76);
+        text(clock, PGW / 2, 459, 62, '#ffffff', 270, 600);
+        pgTexture.needsUpdate = true;
+    }
+
+    // ---- Estadio Deportivo Cali (Palmira): the white-framed screen on the north
+    // end's top (photos), the clásico vallecaucano the other way round: Deportivo
+    // Cali's green on the left, América's red on the right. 1024 x 512.
+    let dcCanvas = null, dcCtx = null, dcTexture = null;
+    const DCW = 1024, DCH = 512;
+    function drawPalmaseca(clock, s1, s2) {
+        const c = dcCtx;
+        if (!c) return;
+        c.fillStyle = '#eef2ee'; c.fillRect(0, 0, DCW, DCH);
+        c.fillStyle = '#05080a'; c.fillRect(14, 14, DCW - 28, DCH - 28);
+        c.textBaseline = 'middle'; c.textAlign = 'center';
+        const text = (str, x, y, size, color = '#ffffff', maxW = 1e4, weight = 700) => {
+            c.font = `${weight} ${size}px ${B_FONT}`;
+            const w = c.measureText(str).width;
+            if (w > maxW) c.font = `${weight} ${Math.floor(size * maxW / w)}px ${B_FONT}`;
+            c.fillStyle = color; c.fillText(str, x, y);
+        };
+        c.fillStyle = '#0a7a3a'; c.fillRect(14, 14, DCW / 2 - 18, 140);
+        c.fillStyle = '#b5121b'; c.fillRect(DCW / 2 + 4, 14, DCW / 2 - 18, 140);
+        text('DEPORTIVO CALI', DCW / 4, 86, 66, '#ffffff', 440);
+        text('AMÉRICA', DCW * 3 / 4, 86, 80, '#ffffff', 440);
+        crestAt(c, coCrest.cali, 190, 300, 170, 190); crestAt(c, coCrest.america, DCW - 190, 300, 150, 190);
+        c.fillStyle = '#ffffff'; c.fillRect(DCW / 2 - 150, 210, 140, 180); c.fillRect(DCW / 2 + 10, 210, 140, 180);
+        text(String(s1), DCW / 2 - 80, 304, 170, '#05060a', 130, 800);
+        text(String(s2), DCW / 2 + 80, 304, 170, '#05060a', 130, 800);
+        c.fillStyle = '#0a7a3a'; c.fillRect(DCW / 2 - 150, 410, 300, 74);
+        text(clock, DCW / 2, 448, 60, '#ffffff', 270, 600);
+        dcTexture.needsUpdate = true;
+    }
+
+    // ---- ADO Den Haag's stadium (Forepark): the two screens under the roof in the
+    // corners: the club's green with a yellow edge, the crest (media/hud/ado.png)
+    // and ADO DEN HAAG on the left, the visitors on the right, the score between
+    // them, the clock under it. 1024 x 576.
+    let adoCanvas = null, adoCtx = null, adoTexture = null, adoCrest = null, adoLoading = false;
+    const ADW = 1024, ADH = 576;
+    function loadAdo() {
+        if (adoLoading) return; adoLoading = true;
+        const im = new Image(); im.onload = () => { adoCrest = im; last = ''; redraw(); }; im.src = 'media/hud/ado.png';
+    }
+    function drawAdo(clock, s1, s2) {
+        const c = adoCtx;
+        if (!c) return;
+        c.fillStyle = '#f2d21e'; c.fillRect(0, 0, ADW, ADH);
+        c.fillStyle = '#04361f'; c.fillRect(12, 12, ADW - 24, ADH - 24);
+        c.fillStyle = '#00683a'; c.fillRect(12, 12, ADW - 24, 120);
+        c.textBaseline = 'middle'; c.textAlign = 'center';
+        const text = (str, x, y, size, color = '#ffffff', maxW = 1e4, weight = 700) => {
+            c.font = `${weight} ${size}px ${B_FONT}`;
+            const w = c.measureText(str).width;
+            if (w > maxW) c.font = `${weight} ${Math.floor(size * maxW / w)}px ${B_FONT}`;
+            c.fillStyle = color; c.fillText(str, x, y);
+        };
+        text('ADO DEN HAAG', ADW / 4 + 10, 76, 72, '#f2d21e', 430);
+        text('GASTEN', ADW * 3 / 4 - 10, 76, 72, '#ffffff', 430);
+        crestAt(c, adoCrest, 180, 330, 220, 250);
+        // the visitors: a plain white shield
+        c.fillStyle = '#e8ece8'; c.beginPath(); c.moveTo(ADW - 270, 230); c.lineTo(ADW - 90, 230); c.lineTo(ADW - 90, 350);
+        c.quadraticCurveTo(ADW - 100, 420, ADW - 180, 446); c.quadraticCurveTo(ADW - 260, 420, ADW - 270, 350); c.closePath(); c.fill();
+        c.fillStyle = '#ffffff'; c.fillRect(ADW / 2 - 170, 190, 160, 220); c.fillRect(ADW / 2 + 10, 190, 160, 220);
+        text(String(s1), ADW / 2 - 90, 306, 200, '#04361f', 150, 800);
+        text(String(s2), ADW / 2 + 90, 306, 200, '#04361f', 150, 800);
+        c.fillStyle = '#f2d21e'; c.fillRect(ADW / 2 - 170, 440, 340, 90);
+        text(clock, ADW / 2, 487, 72, '#04361f', 300, 700);
+        adoTexture.needsUpdate = true;
+    }
+
     function drawKuip(clock, s1, s2) {
         const c = kCtx, mid = KTOP + (KH - KTOP) / 2;
         c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, KW, KH);
@@ -2850,6 +3011,10 @@ const STADIUM_SCREEN = (() => {
         drawToronto(current.clock, current.s1, current.s2);
         drawGillette(current.clock, current.s1, current.s2);
         drawCampNou(current.clock, current.s1, current.s2);
+        drawAtanasio(current.clock, current.s1, current.s2);
+        drawPascual(current.clock, current.s1, current.s2);
+        drawPalmaseca(current.clock, current.s1, current.s2);
+        drawAdo(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -2870,6 +3035,8 @@ const STADIUM_SCREEN = (() => {
         if (style === 'montjuic') { loadBernabeuLogos(); mGoals = [[], []]; mPrev = [0, 0]; }
         if (style === 'marien') loadMarienLogos();
         if (style === 'campnou') loadBernabeuLogos();
+        if (style === 'atanasio' || style === 'pascual' || style === 'palmaseca') loadAtanasio();
+        if (style === 'ado') loadAdo();
         if (style === 'philips') loadPhilipsLogos();
         if (style === 'campin') loadCampinLogos();
         if (style === 'centenario') loadCentenarioLogos();
@@ -2877,7 +3044,7 @@ const STADIUM_SCREEN = (() => {
         if (style === 'metropolitano') { loadJunior(); vLast = 0; if (vCtx) stillPicture(); }
         if (style === 'sofi' || style === 'azteca' || style === 'levis' || style === 'akron' || style === 'bbva' || style === 'att' || style === 'lumen' || style === 'hardrock' || style === 'arrowhead' || style === 'nrg' || style === 'lincoln' || style === 'bcplace' || style === 'mbs' || style === 'bmo' || style === 'gillette') { vLast = 0; if (vCtx) stillPicture(); }
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : style === 'akron' ? akTexture : style === 'bbva' ? bbTexture : style === 'att' ? atTexture : style === 'lumen' ? luTexture : style === 'hardrock' ? hrTexture : style === 'arrowhead' ? ahTexture : style === 'nrg' ? nrTexture : style === 'lincoln' ? lfTexture : style === 'bcplace' ? bcTexture : style === 'mbs' ? mzTexture : style === 'bmo' ? tzTexture : style === 'gillette' ? gxTexture : style === 'campnou' ? cnTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : style === 'akron' ? akTexture : style === 'bbva' ? bbTexture : style === 'att' ? atTexture : style === 'lumen' ? luTexture : style === 'hardrock' ? hrTexture : style === 'arrowhead' ? ahTexture : style === 'nrg' ? nrTexture : style === 'lincoln' ? lfTexture : style === 'bcplace' ? bcTexture : style === 'mbs' ? mzTexture : style === 'bmo' ? tzTexture : style === 'gillette' ? gxTexture : style === 'campnou' ? cnTexture : style === 'atanasio' ? agTexture : style === 'pascual' ? pgTexture : style === 'palmaseca' ? dcTexture : style === 'ado' ? adoTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();

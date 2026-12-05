@@ -652,6 +652,21 @@ const STADIUMS = [
         view: { lookZ: -12 },
     },
     {
+        id: 'ado-den-haag-stadion',
+        name: 'ADO Den Haag Stadion',
+        club: 'ADO Den Haag',
+        city: 'Den Haag',
+        // built from nothing by tools/ado_build.py (OSM, the photos, the aerial picture); ?v=: raise it with every new export
+        file: 'media/models/stadiums/ado.glb?v=1',
+        capacity: '15.000',
+        pitch: { x: 0, z: 0, w: 33.00, l: 21.37, angle: Math.PI, y: 0.06 },
+        // a spring afternoon baked into the model, drawn unlit at twice the stored light under a Dutch sky
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5f97dc, 0xd4e2ee] },
+        // the two screens under the roof in the corners (game.screen.js)
+        screen: 'ado',
+        view: { lookZ: -12 },
+    },
+    {
         id: 'centenario',
         name: 'Estadio Centenario',
         club: 'Uruguay · Peñarol · Nacional',
@@ -695,6 +710,49 @@ const STADIUMS = [
         look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x3f86e0, 0xcfe4f6] },
         // the two screens at the ends under the ribbon: both teams, the clock, Junior's crest, the match
         screen: 'metropolitano',
+        view: { lookZ: -12 },
+    },
+    {
+        id: 'atanasio-girardot',
+        name: 'Estadio Atanasio Girardot',
+        club: 'Atlético Nacional · Independiente Medellín',
+        city: 'Medellín',
+        // built from nothing by tools/atanasio_build.py, as it stands in December 2026 (the Occidental's roof
+        // taken down in October, its bare beams left; OSM, the photos); ?v=: raise it with every new export
+        file: 'media/models/stadiums/atanasio.glb?v=3',
+        capacity: '40.943',
+        pitch: { x: 0, z: 0, w: 33.00, l: 21.37, angle: Math.PI, y: 0.05 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5a8fd0, 0xd0dde8] },
+        // the wide screen on its mast behind the Gol Norte: Nacional against Medellín
+        screen: 'atanasio',
+        view: { lookZ: -12 },
+    },
+    {
+        id: 'pascual-guerrero',
+        name: 'Estadio Olímpico Pascual Guerrero',
+        club: 'América de Cali',
+        city: 'Cali',
+        // built from nothing by tools/pascual_build.py (OSM, the photos of 2016-2026); ?v=: raise it with every new export
+        file: 'media/models/stadiums/pascual.glb?v=3',
+        capacity: '38.588',
+        pitch: { x: 0, z: 0, w: 33.00, l: 21.37, angle: Math.PI, y: 0.03 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x4a86d8, 0xc9dff2] },
+        // the screen under the arches at the north end: América against Deportivo Cali
+        screen: 'pascual',
+        view: { lookZ: -12 },
+    },
+    {
+        id: 'estadio-deportivo-cali',
+        name: 'Estadio Deportivo Cali',
+        club: 'Deportivo Cali',
+        city: 'Palmira',
+        // built from nothing by tools/palmaseca_build.py (OSM, the photos, the aerial picture); ?v=: raise it with every new export
+        file: 'media/models/stadiums/palmaseca.glb?v=19',
+        capacity: '42.000',
+        pitch: { x: 0, z: 0, w: 33.00, l: 21.37, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x4f8be0, 0xd6e6f6] },
+        // the white-framed screen on the north end: Deportivo Cali against América
+        screen: 'palmaseca',
         view: { lookZ: -12 },
     },
     {
@@ -756,13 +814,13 @@ const STADIUMS = [
 const LEAGUES = [
     { id: 'laliga',     name: 'La Liga',          land: 'Spanje',           flag: 'es',     stadiums: ['bernabeu', 'camp-nou', 'montjuic', 'wanda-metropolitano'] },
     { id: 'premier',    name: 'Premier League',   land: 'Engeland',         flag: 'gb-eng', stadiums: ['old-trafford', 'anfield', 'emirates', 'etihad'] },
-    { id: 'eredivisie', name: 'Eredivisie',       land: 'Nederland',        flag: 'nl',     stadiums: ['johan-cruijff-arena', 'de-kuip', 'philips-stadion'] },
+    { id: 'eredivisie', name: 'Eredivisie',       land: 'Nederland',        flag: 'nl',     stadiums: ['johan-cruijff-arena', 'de-kuip', 'philips-stadion', 'ado-den-haag-stadion'] },
     { id: 'proleague',  name: 'Pro League',       land: 'België',           flag: 'be',     stadiums: ['lotto-park', 'jan-breydel', 'joseph-marien'] },
     { id: 'efl',        name: 'EFL',              land: 'Engeland',         flag: 'gb-eng', stadiums: ['home-park', 'cheltenham'] },
     { id: 'ligue1',     name: 'Ligue 1',          land: 'Frankrijk',        flag: 'fr',     stadiums: ['parc-des-princes'] },
     { id: 'bundesliga2', name: '2. Bundesliga',   land: 'Duitsland',        flag: 'de',     stadiums: ['olympiastadion'] },
     { id: 'argentina',  name: 'Liga Profesional', land: 'Argentinië',       flag: 'ar',     stadiums: ['la-bombonera'] },
-    { id: 'colombia',   name: 'Liga BetPlay',     land: 'Colombia',         flag: 'co',     stadiums: ['el-campin', 'metropolitano-barranquilla'] },
+    { id: 'colombia',   name: 'Liga BetPlay',     land: 'Colombia',         flag: 'co',     stadiums: ['el-campin', 'metropolitano-barranquilla', 'atanasio-girardot', 'pascual-guerrero', 'estadio-deportivo-cali'] },
     { id: 'ecuador',    name: 'LigaPro',          land: 'Ecuador',          flag: 'ec',     stadiums: ['monumental-guayaquil'] },
     { id: 'peru',       name: 'Liga 1 Perú',      land: 'Peru',             flag: 'pe',     stadiums: ['nacional-lima'] },
     { id: 'uruguay',    name: 'Liga AUF',         land: 'Uruguay',          flag: 'uy',     stadiums: ['centenario'] },
