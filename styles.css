@@ -2393,6 +2393,8 @@ kbd {
 .wk-next.is-champion .wk-next__result { color: var(--amber); }
 .wk-next .wk-photo { order: 1; }          /* on a phone the match and its button come first */
 /* the stadium for your next match: one button each, the picked one amber */
+.wk-stadiums__mode { justify-self: start; }
+.wk-stadiums__real { margin: 0; color: #fff; font: 400 16px/1.25 var(--font-led); text-transform: uppercase; overflow-wrap: anywhere; }
 .wk-stadiums { display: grid; gap: 8px; }
 .wk-stadiums__label { margin: 0; color: var(--dim); font: 400 14px/1.2 var(--font-led); text-transform: uppercase; }
 .wk-stadiums__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }

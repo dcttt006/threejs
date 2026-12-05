@@ -146,6 +146,22 @@ const WK_VENUES = {
     "Toronto": { stadium: "BMO Field", file: 'toronto.jpg', by: "Wladyslaw", license: 'CC BY-SA 3.0', page: 'https://commons.wikimedia.org/wiki/File:Toronto_-_ON_-_BMO_Field.jpg' },
     "Vancouver": { stadium: "BC Place", file: 'vancouver.jpg', by: "Yvrphoto", license: 'CC BY-SA 3.0', page: 'https://commons.wikimedia.org/wiki/File:BC_Place_Opening_Day_2011-09-30.jpg' },
 };
+// where each group match was played (FIFA's schedule, as on Wikipedia's group pages; it agrees with
+// every World Cup photo on Commons we used), keyed by both teams' codes in alphabetical order
+const WK_GROUP_CITY = {
+    'MEX-RSA': 'Mexico-Stad', 'CZE-KOR': 'Guadalajara', 'CZE-RSA': 'Atlanta', 'KOR-MEX': 'Guadalajara', 'CZE-MEX': 'Mexico-Stad', 'KOR-RSA': 'Monterrey',
+    'BIH-CAN': 'Toronto', 'QAT-SUI': 'San Francisco Bay Area', 'BIH-SUI': 'Los Angeles', 'CAN-QAT': 'Vancouver', 'CAN-SUI': 'Vancouver', 'BIH-QAT': 'Seattle',
+    'BRA-MAR': 'New York New Jersey', 'HAI-SCO': 'Boston', 'MAR-SCO': 'Boston', 'BRA-HAI': 'Philadelphia', 'BRA-SCO': 'Miami', 'HAI-MAR': 'Atlanta',
+    'PAR-USA': 'Los Angeles', 'AUS-TUR': 'Vancouver', 'AUS-USA': 'Seattle', 'PAR-TUR': 'San Francisco Bay Area', 'TUR-USA': 'Los Angeles', 'AUS-PAR': 'San Francisco Bay Area',
+    'CUW-GER': 'Houston', 'CIV-ECU': 'Philadelphia', 'CIV-GER': 'Toronto', 'CUW-ECU': 'Kansas City', 'CIV-CUW': 'Philadelphia', 'ECU-GER': 'New York New Jersey',
+    'JPN-NED': 'Dallas', 'SWE-TUN': 'Monterrey', 'NED-SWE': 'Houston', 'JPN-TUN': 'Monterrey', 'JPN-SWE': 'Dallas', 'NED-TUN': 'Kansas City',
+    'BEL-EGY': 'Seattle', 'IRN-NZL': 'Los Angeles', 'BEL-IRN': 'Los Angeles', 'EGY-NZL': 'Vancouver', 'EGY-IRN': 'Seattle', 'BEL-NZL': 'Vancouver',
+    'CPV-ESP': 'Atlanta', 'KSA-URU': 'Miami', 'ESP-KSA': 'Atlanta', 'CPV-URU': 'Miami', 'CPV-KSA': 'Houston', 'ESP-URU': 'Guadalajara',
+    'FRA-SEN': 'New York New Jersey', 'IRQ-NOR': 'Boston', 'FRA-IRQ': 'Philadelphia', 'NOR-SEN': 'New York New Jersey', 'FRA-NOR': 'Boston', 'IRQ-SEN': 'Toronto',
+    'ALG-ARG': 'Kansas City', 'AUT-JOR': 'San Francisco Bay Area', 'ARG-AUT': 'Dallas', 'ALG-JOR': 'San Francisco Bay Area', 'ALG-AUT': 'Kansas City', 'ARG-JOR': 'Dallas',
+    'COD-POR': 'Houston', 'COL-UZB': 'Mexico-Stad', 'POR-UZB': 'Houston', 'COD-COL': 'Guadalajara', 'COL-POR': 'Miami', 'COD-UZB': 'Atlanta',
+    'CRO-ENG': 'Dallas', 'GHA-PAN': 'Toronto', 'ENG-GHA': 'Boston', 'CRO-PAN': 'Toronto', 'ENG-PAN': 'New York New Jersey', 'CRO-GHA': 'Philadelphia',
+};
 const WK_ROUND_ORDER = ['r32', 'r16', 'qf', 'sf', 'bronze', 'final'];
 const WK_ROUND_NAME = {
     group: 'Groepsfase', r32: 'Laatste 32', r16: 'Achtste finale', qf: 'Kwartfinale',
@@ -359,40 +375,58 @@ function wkMatchLevel(opp) {
 }
 
 // ----------- the stadium -----------
-// Every World Cup stadium that is built can be picked for your next match. Left to the game, a
-// knockout match goes to its own city's stadium when that one is built, any other to MetLife.
+// Your next match is played where it really was ('Zoals in het echt': the opening match in the
+// Azteca, the final at MetLife, every match in its own city's stadium), or in the World Cup stadium
+// you pick yourself ('Zelf kiezen'); both are remembered with your World Cup.
 function wkStadiums() {
     return STADIUMS.filter(st => isWkStadium(st) && st.file);
 }
-function wkAutoStadium(f) {
-    const v = f && f.kind === 'ko' && WK_VENUES[f.city];
+const wkPair = (a, b) => [a, b].sort().join('-');
+function wkFixtureCity(f) {
+    if (!f) return null;
+    return f.kind === 'ko' ? f.city : WK_GROUP_CITY[wkPair(f.home, f.away)] || null;
+}
+function wkRealStadium(f) {
+    const v = WK_VENUES[wkFixtureCity(f)];
     const own = v && wkStadiums().find(st => st.name === v.stadium);
     return (own || wkStadiums().find(st => st.id === 'metlife') || wkStadiums()[0] || {}).id;
 }
+const wkStadiumMode = () => (wk.stadiumMode === 'pick' ? 'pick' : 'real');
 function wkChosenStadium(f) {
-    return wk.stadium && wkStadiums().some(st => st.id === wk.stadium) ? wk.stadium : wkAutoStadium(f);
+    if (wkStadiumMode() === 'real') return wkRealStadium(f);
+    return wk.stadium && wkStadiums().some(st => st.id === wk.stadium) ? wk.stadium : wkRealStadium(f);
 }
 function wkStadiumPicker(f) {
     const box = wkEl('div', 'wk-stadiums');
     box.appendChild(wkEl('p', 'wk-stadiums__label', 'Stadion'));
+    const seg = wkEl('div', 'seg wk-stadiums__mode');
+    seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', 'Stadion');
+    const real = wkEl('p', 'wk-stadiums__real');
     const list = wkEl('div', 'wk-stadiums__list');
-    list.setAttribute('role', 'radiogroup');
-    list.setAttribute('aria-label', 'Stadion');
-    const chosen = wkChosenStadium(f);
+    list.setAttribute('role', 'radiogroup'); list.setAttribute('aria-label', 'Kies het stadion');
+    const show = () => {
+        const mode = wkStadiumMode(), chosen = wkChosenStadium(f);
+        seg.querySelectorAll('.seg__btn').forEach(x => { const on = x.dataset.mode === mode; x.classList.toggle('active', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+        const st = STADIUMS.find(x => x.id === chosen), city = wkFixtureCity(f);
+        real.textContent = st ? `${st.name}${city ? ', ' + city : ''}` : '';
+        real.hidden = mode !== 'real'; list.hidden = mode !== 'pick';
+        list.querySelectorAll('.wk-stadium').forEach(x => { const on = x.dataset.id === chosen; x.classList.toggle('active', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    };
+    [['real', 'Zoals in het echt'], ['pick', 'Zelf kiezen']].forEach(([mode, text]) => {
+        const b = wkEl('button', 'seg__btn', text);
+        b.type = 'button'; b.dataset.mode = mode; b.setAttribute('role', 'radio');
+        b.addEventListener('click', () => { wk.stadiumMode = mode; wkSave(); show(); });
+        seg.appendChild(b);
+    });
     wkStadiums().forEach(st => {
-        const b = wkEl('button', 'wk-stadium' + (st.id === chosen ? ' active' : ''));
-        b.type = 'button';
-        b.setAttribute('role', 'radio');
-        b.setAttribute('aria-checked', st.id === chosen ? 'true' : 'false');
+        const b = wkEl('button', 'wk-stadium');
+        b.type = 'button'; b.dataset.id = st.id; b.setAttribute('role', 'radio');
         b.append(wkEl('span', 'wk-stadium__name', st.name), wkEl('span', 'wk-stadium__city', st.club || st.city || ''));
-        b.addEventListener('click', () => {
-            wk.stadium = st.id;
-            wkSave();
-            list.querySelectorAll('.wk-stadium').forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
-        });
+        b.addEventListener('click', () => { wk.stadium = st.id; wkSave(); show(); });
         list.appendChild(b);
     });
-    box.appendChild(list);
+    box.append(seg, real, list);
+    show();
     return box;
 }
 
