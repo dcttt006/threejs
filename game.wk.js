@@ -358,6 +358,44 @@ function wkMatchLevel(opp) {
     return ids[wkClamp(i, 0, 2)];
 }
 
+// ----------- the stadium -----------
+// Every World Cup stadium that is built can be picked for your next match. Left to the game, a
+// knockout match goes to its own city's stadium when that one is built, any other to MetLife.
+function wkStadiums() {
+    return STADIUMS.filter(st => isWkStadium(st) && st.file);
+}
+function wkAutoStadium(f) {
+    const v = f && f.kind === 'ko' && WK_VENUES[f.city];
+    const own = v && wkStadiums().find(st => st.name === v.stadium);
+    return (own || wkStadiums().find(st => st.id === 'metlife') || wkStadiums()[0] || {}).id;
+}
+function wkChosenStadium(f) {
+    return wk.stadium && wkStadiums().some(st => st.id === wk.stadium) ? wk.stadium : wkAutoStadium(f);
+}
+function wkStadiumPicker(f) {
+    const box = wkEl('div', 'wk-stadiums');
+    box.appendChild(wkEl('p', 'wk-stadiums__label', 'Stadion'));
+    const list = wkEl('div', 'wk-stadiums__list');
+    list.setAttribute('role', 'radiogroup');
+    list.setAttribute('aria-label', 'Stadion');
+    const chosen = wkChosenStadium(f);
+    wkStadiums().forEach(st => {
+        const b = wkEl('button', 'wk-stadium' + (st.id === chosen ? ' active' : ''));
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', st.id === chosen ? 'true' : 'false');
+        b.append(wkEl('span', 'wk-stadium__name', st.name), wkEl('span', 'wk-stadium__city', st.club || st.city || ''));
+        b.addEventListener('click', () => {
+            wk.stadium = st.id;
+            wkSave();
+            list.querySelectorAll('.wk-stadium').forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+        });
+        list.appendChild(b);
+    });
+    box.appendChild(list);
+    return box;
+}
+
 function wkStartMatch() {
     const f = wkMyFixture();
     if (!f) return;
@@ -371,7 +409,7 @@ function wkStartMatch() {
     STATE.score1 = 0; STATE.score2 = 0;
     STATE.gameDuration = 90;
     STATE.goldenGoal = false;
-    STATE.wkMatch = { f, me: wk.team, opp, knockout: f.kind === 'ko', city: f.kind === 'ko' ? f.city : null, extra: false };
+    STATE.wkMatch = { f, me: wk.team, opp, knockout: f.kind === 'ko', city: f.kind === 'ko' ? f.city : null, extra: false, stadium: wkChosenStadium(f) };
     STATE.wkStarting = true;
     startGame();
     STATE.wkStarting = false;
@@ -868,6 +906,7 @@ function wkRenderHub() {
             if (photo) next.insertBefore(photo, next.firstChild);
             next.appendChild(wkEl('p', 'wk-next__city', `In ${v ? v.stadium + ', ' : ''}${f.city}. Gelijk na 90 seconden: verlenging, wie scoort wint, anders strafschoppen.`));
         }
+        next.appendChild(wkStadiumPicker(f));
         const play = wkEl('button', 'btn wk-next__play', 'Speel de wedstrijd');
         play.type = 'button';
         play.addEventListener('click', wkStartMatch);

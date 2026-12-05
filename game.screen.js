@@ -90,6 +90,8 @@
 // blue panels with the flags and names, GUADALAJARA in gold.
 // screen: 'bbva' (Estadio BBVA, 'Estadio Monterrey') is the screen at two corners under the roof:
 // the match with the score in a tall strip on its right, MONTERREY in gold before it.
+// screen: 'att' (AT&T Stadium, 'Dallas Stadium') is the board hung over the middle: the match on both
+// long faces with the score and the clock in a ribbon under each, the teams' score at the ends.
 // =====================================================
 
 const STADIUM_SCREEN = (() => {
@@ -313,6 +315,7 @@ const STADIUM_SCREEN = (() => {
         [lvCanvas, lvCtx, lvTexture] = make(2048, 512, 1);
         [akCanvas, akCtx, akTexture] = make(2048, 512, 1);
         [bbCanvas, bbCtx, bbTexture] = make(1024, 512, 1);
+        [atCanvas, atCtx, atTexture] = make(2048, 1024, 1);
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
         xCtx.setTransform(1024 / XW, 0, 0, 512 / XH, 0, 0);
@@ -1074,7 +1077,7 @@ const STADIUM_SCREEN = (() => {
     // called by the game right after it draws the match: twice a second the
     // frame goes onto the screen as its television picture
     function frame(src, now) {
-        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano' && activeStyle !== 'sofi' && activeStyle !== 'azteca' && activeStyle !== 'levis' && activeStyle !== 'akron' && activeStyle !== 'bbva') || !src || !src.width) return;
+        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano' && activeStyle !== 'sofi' && activeStyle !== 'azteca' && activeStyle !== 'levis' && activeStyle !== 'akron' && activeStyle !== 'bbva' && activeStyle !== 'att') || !src || !src.width) return;
         if (now - vLast < 500) return;
         vLast = now;
         ensureVideo();
@@ -1084,7 +1087,7 @@ const STADIUM_SCREEN = (() => {
         try {
             vCtx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, VW, VH);
         } catch (_) { return; }
-        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else if (activeStyle === 'sofi') drawSofi(current.clock, current.s1, current.s2); else if (activeStyle === 'azteca') drawAzteca(current.clock, current.s1, current.s2); else if (activeStyle === 'levis') drawLevis(current.clock, current.s1, current.s2); else if (activeStyle === 'akron') drawAkron(current.clock, current.s1, current.s2); else if (activeStyle === 'bbva') drawBbva(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
+        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else if (activeStyle === 'sofi') drawSofi(current.clock, current.s1, current.s2); else if (activeStyle === 'azteca') drawAzteca(current.clock, current.s1, current.s2); else if (activeStyle === 'levis') drawLevis(current.clock, current.s1, current.s2); else if (activeStyle === 'akron') drawAkron(current.clock, current.s1, current.s2); else if (activeStyle === 'bbva') drawBbva(current.clock, current.s1, current.s2); else if (activeStyle === 'att') drawAtt(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
     }
 
     // ---- Parc des Princes: the giant screens (1024 x 576 at the top of a 1024 x 1024
@@ -1988,6 +1991,72 @@ const STADIUM_SCREEN = (() => {
         bbTexture.needsUpdate = true;
     }
 
+    // ---- AT&T Stadium ('Dallas Stadium' at the World Cup): the board hung over the middle of the
+    // field, as on the photos of the World Cup there: on both long faces (48.8 x 22 m) the match, its
+    // edges blue with gold lines and stars, a ribbon under each with the score and the clock; at each
+    // end the World Cup's panel over a smaller screen with each team's colour, flag and score. 2048 x
+    // 1024: the long faces rows 0-640, the ribbons 640-768, the ends' screens x 0-1024 and the panels
+    // x 1024-2048 of rows 768-1024 (15.5 x 11 m each)
+    let atCanvas = null, atCtx = null, atTexture = null;
+    const AT_KL = (2048 / 48.8) / (640 / 22), AT_KR = (2048 / 48.8) / (128 / 2.6), AT_KE = (1024 / 16) / (256 / 11);
+    function atEdge(c, x, y, w, h, k, dir) {
+        c.fillStyle = '#16278a'; c.fillRect(x, y, w, h);
+        c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+        for (let j = 0; j < 5; j++) { c.strokeStyle = '#d9b46e'; c.lineWidth = 5; c.beginPath(); c.arc(x + (dir > 0 ? 0 : w), y + h * .3, w * (.5 + .22 * j), 0, Math.PI * 2); c.stroke(); }
+        c.restore();
+        for (let j = 0; j < 3; j++) { c.fillStyle = '#e6c36e'; sfStarPath(c, x + w / 2, y + h * (.62 + .1 * j), w * .16, k); c.fill(); }
+    }
+    function atIdle(c, x, y, w, h, k) {
+        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#1a2c92'); g.addColorStop(1, '#0b1458');
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+        sfType(c, 'DALLAS', x + w / 2, y + h * .42, h * .2, '#e6c36e', k);
+        sfType(c, 'FIFA WORLD CUP 2026', x + w / 2, y + h * .66, h * .08, '#ffffff', k);
+    }
+    function atRibbon(c, y, h, clock, a, b, s1, s2) {
+        const k = AT_KR, W = 2048;
+        c.fillStyle = '#0d1a4f'; c.fillRect(0, y, W, h);
+        c.fillStyle = '#c81e2c'; c.fillRect(0, y, W * .04, h); c.fillStyle = '#148250'; c.fillRect(W * .96, y, W * .04, h);
+        const cy = y + h / 2, cap = h * .5;
+        sfCurlFlag(c, a, W * .33, cy, h * .48, k); sfType(c, a.code, W * .39, cy, cap, '#ffffff', k);
+        c.fillStyle = a.color; c.fillRect(W * .445, y + h * .12, W * .04, h * .76); sfType(c, String(s1), W * .465, cy, cap, sfInk(a.color), k);
+        c.fillStyle = b.color; c.fillRect(W * .515, y + h * .12, W * .04, h * .76); sfType(c, String(s2), W * .535, cy, cap, sfInk(b.color), k);
+        sfType(c, b.code, W * .61, cy, cap, '#ffffff', k); sfCurlFlag(c, b, W * .67, cy, h * .48, k);
+        sfType(c, clock, W * .85, cy, cap, '#e6c36e', k);
+    }
+    function atEndScreen(c, x, y, w, h, a, b, s1, s2) {
+        const k = AT_KE, half = w / 2;
+        [[a, x, s1], [b, x + half, s2]].forEach(([t, x0, sc]) => {
+            c.fillStyle = t.color; c.fillRect(x0, y, half, h);
+            sfCurlFlag(c, t, x0 + half * .55, y + h * .28, h * .16, k);
+            sfType(c, String(sc), x0 + half / 2, y + h * .66, h * .32, sfInk(t.color), k);
+        });
+        c.fillStyle = SF_COLON; const q = h * .06; c.fillRect(x + half - q * k / 2, y + h * .58, q * k, q); c.fillRect(x + half - q * k / 2, y + h * .7, q * k, q);
+    }
+    function atPanel(c, x, y, w, h) {
+        const k = AT_KE;
+        c.fillStyle = '#16278a'; c.fillRect(x, y, w, h);
+        c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+        for (let j = 0; j < 6; j++) { c.strokeStyle = '#d9b46e'; c.lineWidth = 5; c.beginPath(); c.arc(x, y + h, h * (.5 + .16 * j), -Math.PI / 2, 0); c.stroke(); }
+        c.restore();
+        sfType(c, 'FIFA', x + w * .62, y + h * .3, h * .14, '#ffffff', k);
+        sfType(c, 'WORLD CUP', x + w * .62, y + h * .52, h * .11, '#ffffff', k);
+        sfType(c, '2026', x + w * .62, y + h * .72, h * .14, '#e6c36e', k);
+    }
+    function drawAtt(clock, s1, s2) {
+        if (!atCtx || activeStyle !== 'att') return;
+        const c = atCtx, [a, b] = wcTeams(), edge = 120;
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 2048, 1024);
+        if (sfLive() && vCanvas) wcPicture(c, edge, 0, 2048 - 2 * edge, 640, AT_KL, clock, a, b, s1, s2);
+        else atIdle(c, edge, 0, 2048 - 2 * edge, 640, AT_KL);
+        atEdge(c, 0, 0, edge, 640, AT_KL, 1); atEdge(c, 2048 - edge, 0, edge, 640, AT_KL, -1);
+        atRibbon(c, 640, 128, clock, a, b, s1, s2);
+        atEndScreen(c, 0, 768, 1024, 256, a, b, s1, s2);
+        atPanel(c, 1024, 768, 1024, 256);
+        rbPixels(c, 0, 0, 2048, 1024, 64);
+        atTexture.needsUpdate = true;
+    }
+
     function drawKuip(clock, s1, s2) {
         const c = kCtx, mid = KTOP + (KH - KTOP) / 2;
         c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, KW, KH);
@@ -2090,6 +2159,7 @@ const STADIUM_SCREEN = (() => {
         drawLevis(current.clock, current.s1, current.s2);
         drawAkron(current.clock, current.s1, current.s2);
         drawBbva(current.clock, current.s1, current.s2);
+        drawAtt(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -2114,9 +2184,9 @@ const STADIUM_SCREEN = (() => {
         if (style === 'centenario') loadCentenarioLogos();
         if (style === 'pichincha') { loadPichincha(); vLast = 0; if (vCtx) stillPicture(); }
         if (style === 'metropolitano') { loadJunior(); vLast = 0; if (vCtx) stillPicture(); }
-        if (style === 'sofi' || style === 'azteca' || style === 'levis' || style === 'akron' || style === 'bbva') { vLast = 0; if (vCtx) stillPicture(); }
+        if (style === 'sofi' || style === 'azteca' || style === 'levis' || style === 'akron' || style === 'bbva' || style === 'att') { vLast = 0; if (vCtx) stillPicture(); }
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : style === 'akron' ? akTexture : style === 'bbva' ? bbTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : style === 'akron' ? akTexture : style === 'bbva' ? bbTexture : style === 'att' ? atTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();

@@ -415,6 +415,20 @@ const STADIUMS = [
         view: { lookZ: -15 },
     },
     {
+        id: 'att',
+        name: 'AT&T Stadium',
+        club: 'Dallas',
+        city: 'Arlington',
+        // built from nothing by tools/att_build.py ('Dallas Stadium' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/att.glb?v=1',
+        screen: 'att',                 // the board over the middle: the match, the score in a ribbon under it
+        wk: true,
+        capacity: '80.000',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b92dc, 0xd8e6f2] },
+        view: { lookZ: -15 },
+    },
+    {
         id: 'de-kuip',
         name: 'De Kuip',
         club: 'Feyenoord',
@@ -622,7 +636,7 @@ const LEAGUES = [
     { id: 'uruguay',    name: 'Liga AUF',         land: 'Uruguay',          flag: 'uy',     stadiums: ['centenario'] },
     { id: 'russia',     name: 'Premjer-Liga',     land: 'Rusland',          flag: 'ru',     stadiums: ['otkritie-arena'] },
     { id: 'kleague',    name: 'K League 1',       land: 'Zuid-Korea',       flag: 'kr',     stadiums: ['jeju'] },
-    { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife', 'sofi', 'azteca', 'levis', 'akron', 'bbva'] },
+    { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife', 'sofi', 'azteca', 'levis', 'akron', 'bbva', 'att'] },
     { id: 'afcon',      name: 'Afrika Cup',       land: 'Marokko',          flag: 'ma',     stadiums: ['moulay-abdellah'] },
     { id: 'college',    name: 'College',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['jordan-hare'] },
 ];
@@ -648,14 +662,17 @@ function getSelectedStadium() {
 function isWkStadium(s) {
     return !!s && (s.screen === 'wk' || s.wk === true);
 }
-// the stadium a match is played in: a WK match goes to the chosen stadium when
-// that is a World Cup one, otherwise to MetLife; any other match to the chosen one
+// the stadium a match is played in: a WK match goes to the one picked for it in the World Cup's
+// screen, else to the chosen stadium when that is a World Cup one, else to MetLife; any other
+// match to the chosen one
 function matchStadium() {
     if (typeof STATE !== 'undefined' && STATE.mode === 'online' && STATE.onlineStadium) {
         const own = STADIUMS.find(s => s.id === STATE.onlineStadium);
         if (own) return own;
     }
     if (typeof STATE !== 'undefined' && STATE.wkMatch) {
+        const picked = STATE.wkMatch.stadium && STADIUMS.find(s => s.id === STATE.wkMatch.stadium);
+        if (picked && picked.file) return picked;                      // picked in the World Cup's screen
         const chosen = getSelectedStadium();
         if (isWkStadium(chosen) && chosen.file) return chosen;
         const wkStadium = STADIUMS.find(s => s.screen === 'wk' && s.file);
