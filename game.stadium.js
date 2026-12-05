@@ -674,7 +674,7 @@ function buildStadium() {
     const ownPitch = scene.getObjectByName('own-pitch');
     if (ownPitch) ownPitch.visible = true;
     // a WK match without a World Cup stadium model: the built stand bowl
-    if (STATE.wkMatch && stadium.screen !== 'wk' && typeof buildWkStadium === 'function') {
+    if (STATE.wkMatch && !isWkStadium(stadium) && typeof buildWkStadium === 'function') {
         $('stadium-loading') && ($('stadium-loading').hidden = true);
         buildWkStadium();
         return;

@@ -344,6 +344,21 @@ const STADIUMS = [
         view: { lookZ: -17 },
     },
     {
+        id: 'sofi',
+        name: 'SoFi Stadium',
+        club: 'Los Angeles',
+        city: 'Inglewood',
+        // built from nothing by tools/sofi_build.py ('Los Angeles Stadium' at the World Cup of 2026: OSM, the photos); ?v=: raise it with every new export
+        file: 'media/models/stadiums/sofi.glb?v=3',
+        screen: 'sofi',                // the Infinity Screen: the match, the score between both flags, the clock, LOS ANGELES
+        wk: true,                      // a World Cup stadium: a WK match is played here when it is the chosen one
+        capacity: '70.240',
+        pitch: { x: 9.04, z: 0.00, w: 37.97, l: 24.59, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x4a8ee0, 0xd2e4f4] },
+        // a tall bowl under a high roof: the camera aims further out, as at MetLife
+        view: { lookZ: -17 },
+    },
+    {
         id: 'de-kuip',
         name: 'De Kuip',
         club: 'Feyenoord',
@@ -551,7 +566,7 @@ const LEAGUES = [
     { id: 'uruguay',    name: 'Liga AUF',         land: 'Uruguay',          flag: 'uy',     stadiums: ['centenario'] },
     { id: 'russia',     name: 'Premjer-Liga',     land: 'Rusland',          flag: 'ru',     stadiums: ['otkritie-arena'] },
     { id: 'kleague',    name: 'K League 1',       land: 'Zuid-Korea',       flag: 'kr',     stadiums: ['jeju'] },
-    { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife'] },
+    { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife', 'sofi'] },
     { id: 'afcon',      name: 'Afrika Cup',       land: 'Marokko',          flag: 'ma',     stadiums: ['moulay-abdellah'] },
     { id: 'college',    name: 'College',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['jordan-hare'] },
 ];
@@ -573,14 +588,20 @@ function getSelectedStadium() {
     try { id = sessionStorage.getItem(STADIUM_STORAGE_KEY); } catch (_) {}
     return STADIUMS.find(s => s.id === id) || STADIUMS.find(s => s.id === 'lotto-park');
 }
-// the stadium a match is played in: a WK match goes to the World Cup stadium
-// (the one with World Cup screens, MetLife), otherwise the chosen one
+// a World Cup stadium: MetLife (its 'wk' screens) and the others marked wk
+function isWkStadium(s) {
+    return !!s && (s.screen === 'wk' || s.wk === true);
+}
+// the stadium a match is played in: a WK match goes to the chosen stadium when
+// that is a World Cup one, otherwise to MetLife; any other match to the chosen one
 function matchStadium() {
     if (typeof STATE !== 'undefined' && STATE.mode === 'online' && STATE.onlineStadium) {
         const own = STADIUMS.find(s => s.id === STATE.onlineStadium);
         if (own) return own;
     }
     if (typeof STATE !== 'undefined' && STATE.wkMatch) {
+        const chosen = getSelectedStadium();
+        if (isWkStadium(chosen) && chosen.file) return chosen;
         const wkStadium = STADIUMS.find(s => s.screen === 'wk' && s.file);
         if (wkStadium) return wkStadium;
     }

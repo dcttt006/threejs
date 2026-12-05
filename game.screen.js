@@ -72,6 +72,13 @@
 // Sudamericana's final: blue panels either side, on the left both teams with their
 // scores, on the right the clock over Junior's crest, the match as on television
 // in the middle (media/hud/junior.png).
+// screen: 'sofi' (SoFi Stadium, 'Los Angeles Stadium' at the World Cup) is the Infinity
+// Screen, the oval ring over the pitch, as on the photos of the World Cup there: round the
+// middle of each side the match as on television (the world feed's score with the clock in
+// its corner) between the scores, each team's half in its colour with its flag over its
+// figure and a gold colon on the seam; the World Cup's blue with rose-gold ribbons and stars
+// elsewhere, LOS ANGELES in rose gold, FIFA WORLD CUP 2026 in white round the ends. The
+// teams are the World Cup's (flags and colours) as on the 'wk' screens.
 // =====================================================
 
 const STADIUM_SCREEN = (() => {
@@ -290,6 +297,7 @@ const STADIUM_SCREEN = (() => {
         [gCanvas, gCtx, gTexture] = make(1024, 1024, 1);
         [nCanvas, nCtx, nTexture] = make(1024, 1024, 1);
         [mbCanvas, mbCtx, mbTexture] = make(1024, 1024, 1);
+        [sfCanvas, sfCtx, sfTexture] = make(4096, 512, 1);
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
         xCtx.setTransform(1024 / XW, 0, 0, 512 / XH, 0, 0);
@@ -1051,7 +1059,7 @@ const STADIUM_SCREEN = (() => {
     // called by the game right after it draws the match: twice a second the
     // frame goes onto the screen as its television picture
     function frame(src, now) {
-        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano') || !src || !src.width) return;
+        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano' && activeStyle !== 'sofi') || !src || !src.width) return;
         if (now - vLast < 500) return;
         vLast = now;
         ensureVideo();
@@ -1061,7 +1069,7 @@ const STADIUM_SCREEN = (() => {
         try {
             vCtx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, VW, VH);
         } catch (_) { return; }
-        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
+        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else if (activeStyle === 'sofi') drawSofi(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
     }
 
     // ---- Parc des Princes: the giant screens (1024 x 576 at the top of a 1024 x 1024
@@ -1400,6 +1408,396 @@ const STADIUM_SCREEN = (() => {
         mbTexture.needsUpdate = true;
     }
 
+    // ---- SoFi Stadium's Infinity Screen (4096 x 512), as on the photos of the World Cup there
+    // (the user's and the free ones on Wikimedia Commons of Spain - Belgium, Belgium - Iran and
+    // Switzerland - Bosnia). Rows 0-256 are the outer face and rows 256-512 the inner one, each
+    // half the ring from one end (x 0) round a long side (its middle at x 2048) to the other end
+    // (x 4096), shown twice round it. During a match the faces run the match as on television
+    // (in its top left corner the world feed's score: the clock, each team's flag and code, the
+    // score) and between the pictures the score: each team's half in its colour, its flag with a
+    // gold curl on its left over its figure, the figures white and as wide as they are tall,
+    // the zero a rounded block with a slanting slot, a gold colon of two squares on the seam.
+    // Elsewhere the World Cup's blue: bundles of rose-gold ribbons waving across it, rose-gold
+    // stars with lit facets, rows of small stars, LOS ANGELES in rose gold, FIFA WORLD CUP 2026
+    // in white round the ends. Before the kick-off the pictures are each team's card: its
+    // colour, its flag and its name.
+    // The outer face is 9.1 m at the middle of a side and 7 m at the ends, the inner one 7 m
+    // along the sides and 12.2 m at the ends: 256 rows are a face's tallest and where it is
+    // lower it shows their middle (the model); sfVisO and sfVisI give the rows either side of
+    // that middle a face shows at a column.
+    const SF_W = 4096;
+    const SF_EN = { MEX: 'MEXICO', RSA: 'SOUTH AFRICA', KOR: 'KOREA REPUBLIC', CZE: 'CZECHIA', CAN: 'CANADA', BIH: 'BOSNIA AND HERZEGOVINA', QAT: 'QATAR', SUI: 'SWITZERLAND',
+        BRA: 'BRAZIL', MAR: 'MOROCCO', HAI: 'HAITI', SCO: 'SCOTLAND', USA: 'USA', PAR: 'PARAGUAY', AUS: 'AUSTRALIA', TUR: 'TÜRKIYE', GER: 'GERMANY', CUW: 'CURAÇAO',
+        CIV: "CÔTE D'IVOIRE", ECU: 'ECUADOR', NED: 'NETHERLANDS', JPN: 'JAPAN', SWE: 'SWEDEN', TUN: 'TUNISIA', BEL: 'BELGIUM', EGY: 'EGYPT', IRN: 'IR IRAN', NZL: 'NEW ZEALAND',
+        ESP: 'SPAIN', CPV: 'CABO VERDE', KSA: 'SAUDI ARABIA', URU: 'URUGUAY', FRA: 'FRANCE', SEN: 'SENEGAL', IRQ: 'IRAQ', NOR: 'NORWAY', ARG: 'ARGENTINA', ALG: 'ALGERIA',
+        AUT: 'AUSTRIA', JOR: 'JORDAN', POR: 'PORTUGAL', COD: 'CONGO DR', UZB: 'UZBEKISTAN', COL: 'COLOMBIA', ENG: 'ENGLAND', CRO: 'CROATIA', GHA: 'GHANA', PAN: 'PANAMA' };
+    // the colours on the photos
+    const SF_ROSE = '#f4c8b2', SF_ROSE_LIT = '#ffe6d9', SF_ROSE_DARK = '#d7977b', SF_COLON = '#f7b085';
+    // the end of the ring a column is in (0 along a side, 1 at an end): the model's, sampled
+    // every 136.5 columns from an end
+    const SF_E = [1, .99, .94, .85, .71, .55, .39, .23, .10, .01, 0];
+    function sfEnd(x) {
+        x = ((x % SF_W) + SF_W) % SF_W;
+        const d = Math.min(x, SF_W - x) / (SF_W / 30), k = Math.floor(d);
+        return k >= 10 ? 0 : SF_E[k] + (SF_E[k + 1] - SF_E[k]) * (d - k);
+    }
+    const sfVisO = (x) => 128 * (9.1 - 2.1 * sfEnd(x)) / 9.1;
+    const sfVisI = (x) => 128 * (7 + 5.2 * sfEnd(x)) / 12.2;
+    // the canvas runs 22.9 px a metre along the outer face and 28.1 up it, 25.6 and 21.0 on the
+    // inner one: k squeezes (or widens) everything, so it comes out true on the ring
+    const SF_OUT = { y: 128, k: 0.81, vis: sfVisO }, SF_IN = { y: 384, k: 1.22, vis: sfVisI };
+    // the pictures (16:9) and the scores (2:1), each as tall as the face where it starts, going
+    // away from the middle of the side (dir 1 rightwards, -1 leftwards): on the outer face
+    // picture, score, picture, score, picture round the middle of the side; on the inner one
+    // LOS ANGELES in the middle (the face lowest there) and picture, score, picture either side,
+    // growing with the face towards the ends (the photo of Spain - Belgium)
+    function sfRun(f, kinds, x0, dir, fixed) {
+        let x = x0;
+        const run = kinds.map((kind) => {
+            const hc = fixed || 2 * f.vis(x), w = Math.round((kind === 'tv' ? 16 / 9 : 2) * hc * f.k);
+            const a = dir > 0 ? x : x - w;
+            let lo = 999, hi = 0;
+            for (let u = a; u <= a + w; u += 8) { lo = Math.min(lo, f.vis(u)); hi = Math.max(hi, f.vis(u)); }
+            x += dir * w;
+            return { kind, f, x: a, w, hc: 2 * lo, top: f.y - hi, hb: 2 * hi };
+        });
+        return dir > 0 ? run : run.reverse();
+    }
+    const SF_SLOTS = (() => {
+        const tv = Math.round(16 / 9 * 256 * SF_OUT.k), sc = Math.round(2 * 256 * SF_OUT.k), mid = 400;
+        const out = sfRun(SF_OUT, ['tv', 'score', 'tv', 'score', 'tv'], 2048 - (3 * tv + 2 * sc) / 2, 1, 256);
+        return out.concat(sfRun(SF_IN, ['tv', 'score', 'tv'], 2048 - mid, -1), sfRun(SF_IN, ['tv', 'score', 'tv'], 2048 + mid, 1));
+    })();
+    let sfCanvas = null, sfCtx = null, sfTexture = null, sfBase = null, sfBaseKey = '';
+
+    // the World Cup's letters (FWC26), drawn after the photos of the screen there: wide, very heavy
+    // and square-round, the stems 29 of a capital's 100, the bars 25, the round letters rounded
+    // blocks with narrow counters, the zero a rounded block with a white bar slanting across its
+    // counter. Each glyph: its width and its steps, '+' filling and '-' cutting a rounded box
+    // [x, y, w, h, r] or a polygon [x0, y0, x1, y1, ...]
+    const SF_G = (() => {
+        const R = (x, y, w, h, r = 3) => ['r', x, y, w, h, r], P = (...p) => ['p', p];
+        const stem = R(0, 0, 29, 100);
+        const g = {
+            ' ': [30],
+            A: [98, '+', P(30, 0, 68, 0, 98, 100, 65, 100, 60, 82, 38, 82, 33, 100, 0, 100), '-', P(46, 28, 52, 28, 58, 58, 40, 58)],
+            B: [92, '+', R(0, 0, 92, 100, 30), '+', R(0, 0, 40, 100), '-', R(29, 24, 32, 14, 5), '-', R(29, 62, 32, 14, 5)],
+            C: [88, '+', R(0, 0, 88, 100, 34), '-', R(29, 25, 80, 50, 10)],
+            D: [92, '+', R(0, 0, 92, 100, 34), '+', R(0, 0, 40, 100), '-', R(29, 25, 34, 50, 10)],
+            E: [72, '+', stem, '+', R(0, 0, 72, 25), '+', R(0, 37.5, 66, 25), '+', R(0, 75, 72, 25)],
+            F: [70, '+', stem, '+', R(0, 0, 70, 25), '+', R(0, 40, 62, 25)],
+            G: [94, '+', R(0, 0, 94, 100, 34), '-', R(29, 25, 36, 50, 10), '-', R(60, 25, 40, 22, 0), '+', R(48, 45, 46, 24, 0)],
+            H: [94, '+', stem, '+', R(65, 0, 29, 100), '+', R(0, 37.5, 94, 25, 0)],
+            I: [29, '+', stem],
+            J: [80, '+', R(51, 0, 29, 70), '+', R(0, 30, 80, 70, 30), '-', R(-5, 30, 56, 45, 0)],
+            K: [94, '+', stem, '+', P(29, 42, 60, 0, 94, 0, 50, 60, 29, 72), '+', P(44, 48, 66, 36, 94, 100, 60, 100)],
+            L: [70, '+', stem, '+', R(0, 75, 70, 25)],
+            M: [120, '+', stem, '+', R(91, 0, 29, 100), '+', P(0, 0, 34, 0, 60, 54, 86, 0, 120, 0, 120, 10, 74, 82, 46, 82, 0, 10)],
+            N: [96, '+', stem, '+', R(67, 0, 29, 100), '+', P(0, 0, 36, 0, 96, 100, 60, 100)],
+            O: [92, '+', R(0, 0, 92, 100, 34), '-', R(29, 25, 34, 50, 10)],
+            P: [86, '+', stem, '+', R(0, 0, 86, 66, 26), '+', R(0, 0, 40, 66), '-', R(29, 24, 28, 18, 6)],
+            Q: [94, '+', R(0, 0, 92, 100, 34), '-', R(29, 25, 34, 50, 10), '+', P(50, 70, 78, 60, 94, 100, 64, 100)],
+            R: [90, '+', stem, '+', R(0, 0, 90, 62, 26), '+', R(0, 0, 40, 62), '-', R(29, 24, 32, 14, 6), '+', P(42, 56, 74, 56, 92, 100, 60, 100)],
+            S: [88, '+', R(0, 0, 88, 61.5, 31), '-', R(29, 23, 70, 15.5, 7), '+', R(0, 38.5, 88, 61.5, 31), '-', R(-10, 61.5, 69, 15.5, 7)],
+            T: [80, '+', R(0, 0, 80, 25), '+', R(25.5, 0, 29, 100)],
+            U: [92, '+', R(0, 0, 92, 100, 34), '+', R(0, 0, 92, 50, 0), '-', R(29, -5, 34, 80, 10)],
+            V: [98, '+', P(0, 0, 32, 0, 49, 66, 66, 0, 98, 0, 67, 100, 31, 100)],
+            W: [126, '+', P(0, 0, 29, 0, 38, 60, 49, 0, 77, 0, 88, 60, 97, 0, 126, 0, 106, 100, 76, 100, 63, 44, 50, 100, 20, 100)],
+            X: [98, '+', P(0, 0, 34, 0, 98, 100, 64, 100), '+', P(64, 0, 98, 0, 34, 100, 0, 100)],
+            Y: [96, '+', P(0, 0, 33, 0, 48, 36, 63, 0, 96, 0, 63, 58, 63, 100, 33, 100, 33, 58)],
+            Z: [84, '+', R(0, 0, 84, 25), '+', R(0, 75, 84, 25), '+', P(48, 25, 84, 25, 36, 75, 0, 75)],
+            0: [104, '+', R(0, 0, 104, 100, 38), '-', R(26, 20, 52, 60, 14), '+', P(20, 86, 47, 86, 84, 14, 57, 14)],
+            1: [60, '+', R(31, 0, 29, 100), '+', P(31, 0, 31, 30, 0, 38, 0, 13)],
+            2: [90, '+', R(0, 0, 90, 60, 30), '-', R(-10, 25, 71, 50, 0), '+', P(61, 38, 90, 46, 90, 52, 40, 76, 0, 76, 0, 70), '+', R(0, 75, 90, 25)],
+            3: [88, '+', R(0, 0, 88, 100, 32), '-', R(-10, 25, 69, 12.5, 0), '-', R(-10, 62.5, 69, 12.5, 0), '-', R(-10, 37.5, 28, 25, 0)],
+            4: [94, '+', P(22, 0, 54, 0, 30, 52, 0, 52), '+', R(0, 52, 94, 25), '+', R(55, 18, 29, 82)],
+            5: [88, '+', R(0, 0, 88, 25), '+', R(0, 0, 29, 55), '+', R(0, 37.5, 88, 62.5, 30), '+', R(0, 37.5, 40, 25, 0), '-', R(-10, 62.5, 69, 12.5, 0)],
+            6: [92, '+', R(0, 0, 92, 100, 34), '-', R(29, 25, 80, 12.5, 0), '-', R(29, 62.5, 34, 12.5, 5)],
+            7: [86, '+', R(0, 0, 86, 25), '+', P(52, 25, 86, 25, 46, 100, 12, 100)],
+            8: [92, '+', R(0, 0, 92, 100, 32), '-', R(29, 24, 34, 13, 6), '-', R(29, 63, 34, 13, 6)],
+            9: [92, '+', R(0, 0, 92, 100, 34), '-', R(29, 24.5, 34, 13, 5), '-', R(-10, 62.5, 73, 12.5, 0)],
+            ':': [26, '+', R(0, 24, 26, 24, 4), '+', R(0, 62, 26, 24, 4)],
+            '.': [26, '+', R(0, 74, 26, 26, 4)],
+            '-': [50, '+', R(0, 40, 50, 22)],
+            "'": [20, '+', P(4, 0, 20, 0, 14, 30, 2, 30)],
+        };
+        // the letters with marks: the plain letter and its mark
+        const mark = (base, ...steps) => [g[base][0], ...g[base].slice(1), ...steps];
+        g['Ü'] = mark('U', '+', R(16, -26, 22, 17), '+', R(54, -26, 22, 17));
+        g['Ô'] = mark('O', '+', P(22, -8, 46, -30, 70, -8, 56, -8, 46, -17, 36, -8));
+        g['Ç'] = mark('C', '+', P(34, 100, 58, 100, 52, 122, 28, 122));
+        g['É'] = mark('E', '+', P(30, -8, 50, -30, 66, -30, 44, -8));
+        return g;
+    })();
+    const SF_GAP = 17, SF_GS = 2, SF_GTOP = 34, SF_GH = 160;   // the gap between glyphs; the glyphs drawn at 200 px a capital, from 34 over it to 26 under the line
+    const sfGlyphs = {};
+    function sfGlyph(ch, color) {
+        const key = ch + color;
+        if (sfGlyphs[key]) return sfGlyphs[key];
+        const d = SF_G[ch] || SF_G[' '], w = d[0];
+        const cv = document.createElement('canvas');
+        cv.width = Math.ceil((w + 4) * SF_GS); cv.height = SF_GH * SF_GS;
+        const x = cv.getContext('2d');
+        x.setTransform(SF_GS, 0, 0, SF_GS, 2 * SF_GS, SF_GTOP * SF_GS);
+        x.fillStyle = color;
+        for (let i = 1; i < d.length; i += 2) {
+            const s = d[i + 1];
+            x.globalCompositeOperation = d[i] === '-' ? 'destination-out' : 'source-over';
+            if (s[0] === 'r') { roundRect(x, s[1], s[2], s[3], s[4], Math.min(s[5], s[3] / 2, s[4] / 2)); }
+            else { x.beginPath(); s[1].forEach((v, j) => { if (j % 2) return; j ? x.lineTo(v, s[1][j + 1]) : x.moveTo(v, s[1][j + 1]); }); x.closePath(); }
+            x.fill();
+        }
+        return (sfGlyphs[key] = { cv, w });
+    }
+    // a line in those letters, set on its capitals' middle (y), cap px tall, squeezed by k
+    function sfType(c, str, x, y, cap, color, k, wide = 1, align = 'center', maxW) {
+        const chars = [...String(str).toUpperCase()].map(ch => SF_G[ch] ? ch : ' ');
+        let total = 0;
+        chars.forEach((ch, i) => { total += SF_G[ch][0] + (i < chars.length - 1 && ch !== ' ' && chars[i + 1] !== ' ' ? SF_GAP : 0); });
+        const s = cap / 100;
+        let sx = s * k * wide;
+        if (maxW && total * sx > maxW) sx = maxW / total;
+        let u = align === 'left' ? x : align === 'right' ? x - total * sx : x - total * sx / 2;
+        const top = y - cap / 2 - SF_GTOP * s;
+        chars.forEach((ch, i) => {
+            const gl = sfGlyph(ch, color);
+            if (ch !== ' ') c.drawImage(gl.cv, u - 2 * sx, top, (gl.w + 4) * sx, SF_GH * s);
+            u += (gl.w + (i < chars.length - 1 && ch !== ' ' && chars[i + 1] !== ' ' ? SF_GAP : 0)) * sx;
+        });
+    }
+    const sfInk = (col) => lightness(col) > 0.62 ? '#0d1a4f' : '#ffffff';
+    function sfStarPath(c, x, y, r, k, rot = 0) {
+        c.beginPath();
+        for (let j = 0; j < 10; j++) {
+            const a = -Math.PI / 2 + rot + Math.PI * j / 5, rr = j % 2 ? r * 0.42 : r;
+            const px = x + rr * Math.cos(a) * k, py = y + rr * Math.sin(a);
+            j ? c.lineTo(px, py) : c.moveTo(px, py);
+        }
+        c.closePath();
+    }
+    // a rose-gold star, each point split down its middle into a lit and a shaded facet (photos)
+    function sfStar3D(c, x, y, r, k, rot = 0) {
+        const p = [];
+        for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + rot + Math.PI * j / 5, rr = j % 2 ? r * 0.44 : r; p.push([x + rr * Math.cos(a) * k, y + rr * Math.sin(a), a]); }
+        for (let j = 0; j < 10; j++) {
+            const q = p[(j + 1) % 10], lit = 0.5 + 0.5 * Math.cos((p[j][2] + q[2]) / 2 + Math.PI * 0.75);
+            const mix = (a, b) => Math.round(a + (b - a) * lit);
+            c.fillStyle = j % 2 ? `rgb(${mix(206, 255)},${mix(140, 214)},${mix(116, 196)})` : `rgb(${mix(236, 255)},${mix(178, 236)},${mix(154, 226)})`;
+            c.beginPath(); c.moveTo(x, y); c.lineTo(p[j][0], p[j][1]); c.lineTo(q[0], q[1]); c.closePath(); c.fill();
+        }
+    }
+    // a row of small stars along a gentle curve, light lavender and rose (photos)
+    function sfStarRow(c, x0, y0, x1, y1, bend, n, r, k) {
+        for (let j = 0; j < n; j++) {
+            const t = n > 1 ? j / (n - 1) : 0.5;
+            const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t - bend * Math.sin(Math.PI * t);
+            c.fillStyle = j % 2 ? '#f2c9b8' : '#dfe0fb';
+            sfStarPath(c, x, y, r * (0.85 + 0.3 * ((j * 7) % 3) / 2), k, 0.08 * (j % 3 - 1)); c.fill();
+        }
+    }
+    // a bundle of n ribbons along a cubic (points [x, y]), each moved by (ox, oy) from the last:
+    // a broad rose stroke with a pale line along its middle; faint blue when ghost (photos)
+    function sfRibbons(c, p, n, ox, oy, lw, ghost = false) {
+        for (let i = 0; i < n; i++) {
+            const dx = (i - (n - 1) / 2) * ox, dy = (i - (n - 1) / 2) * oy;
+            c.beginPath();
+            c.moveTo(p[0][0] + dx, p[0][1] + dy);
+            c.bezierCurveTo(p[1][0] + dx, p[1][1] + dy, p[2][0] + dx, p[2][1] + dy, p[3][0] + dx, p[3][1] + dy);
+            c.lineCap = 'round';
+            if (ghost) { c.strokeStyle = 'rgba(150,176,255,0.17)'; c.lineWidth = lw; c.stroke(); continue; }
+            c.strokeStyle = SF_ROSE_DARK; c.lineWidth = lw; c.stroke();
+            c.strokeStyle = SF_ROSE; c.lineWidth = lw * 0.66; c.stroke();
+            c.strokeStyle = 'rgba(255,240,233,0.9)'; c.lineWidth = lw * 0.22; c.stroke();
+        }
+    }
+    // the flag with the gold curl round its left edge, waving a little; the code when there is none
+    const sfFlagCache = {};
+    function sfCurlFlag(c, t, cx, cy, h, k) {
+        const w = h * 1.5, im = flagImage(t.flag);
+        c.save(); c.translate(cx, cy); c.scale(k, 1);
+        if (!im) { c.restore(); sfType(c, t.code, cx, cy, h * 0.7, sfInk(t.color), k); return; }
+        const key = t.flag + Math.round(w) + 'x' + Math.round(h);
+        let fc = sfFlagCache[key];
+        if (!fc) {
+            fc = document.createElement('canvas'); fc.width = Math.ceil(w * 2); fc.height = Math.ceil(h * 2);
+            const x = fc.getContext('2d'), kk = Math.max(fc.width / (im.width || 3), fc.height / (im.height || 2));
+            x.drawImage(im, (fc.width - (im.width || 3) * kk) / 2, (fc.height - (im.height || 2) * kk) / 2, (im.width || 3) * kk, (im.height || 2) * kk);
+            sfFlagCache[key] = fc;
+        }
+        // the flag in a box with rounded corners, waving a little, and the gold stroke down its
+        // left edge turning in under it (the photos of Switzerland - Bosnia and Spain - Belgium)
+        c.save(); roundRect(c, -w / 2, -h / 2, w, h, h * 0.16); c.clip();
+        const n = 14;
+        for (let j = 0; j < n; j++) {
+            const u = j / n, dy = Math.sin(u * Math.PI * 1.4 + 0.3) * h * 0.03;
+            c.drawImage(fc, fc.width * u, 0, fc.width / n + 1, fc.height, -w / 2 + w * u, -h / 2 + dy, w / n + 0.6, h);
+            const lit = Math.cos(u * Math.PI * 1.4 + 0.3);
+            c.fillStyle = lit > 0 ? `rgba(255,255,255,${0.12 * lit})` : `rgba(0,0,0,${-0.14 * lit})`;
+            c.fillRect(-w / 2 + w * u, -h / 2, w / n + 0.6, h);
+        }
+        c.restore();
+        const lx = -w / 2 - h * 0.17;
+        c.strokeStyle = '#f1ae6c'; c.lineWidth = h * 0.13; c.lineCap = 'butt';
+        c.beginPath(); c.moveTo(lx, -h * 0.5); c.lineTo(lx, h * 0.18);
+        c.quadraticCurveTo(lx, h * 0.56, lx + h * 0.38, h * 0.56); c.stroke();
+        c.restore();
+    }
+    // the figures in the World Cup's letters (the zero's counter shows the ground through it)
+    function sfNumber(c, str, cx, cy, cap, k, ink) { sfType(c, str, cx, cy, cap, ink, k); }
+    // the score's ground: each half in its team's colour with the cloth's soft light, the flags,
+    // the gold colon (the figures go on with every redraw)
+    function sfScoreGround(c, s, a, b) {
+        const half = s.w / 2, f = s.f, hc = s.hc, y0 = f.y - hc / 2;
+        c.fillStyle = a.color; c.fillRect(s.x, s.top, half, s.hb);
+        c.fillStyle = b.color; c.fillRect(s.x + half, s.top, s.w - half, s.hb);
+        c.save(); c.beginPath(); c.rect(s.x, s.top, s.w, s.hb); c.clip();
+        for (const [u, al] of [[-0.1, 0.07], [0.45, 0.05]]) {
+            const g = c.createLinearGradient(s.x + s.w * u, s.top, s.x + s.w * (u + 0.4), s.top + s.hb);
+            g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(255,255,255,${al})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+            c.fillStyle = g; c.fillRect(s.x, s.top, s.w, s.hb);
+        }
+        c.restore();
+        sfCurlFlag(c, a, s.x + 0.3 * s.w, y0 + 0.25 * hc, 0.17 * hc, f.k);
+        sfCurlFlag(c, b, s.x + 0.7 * s.w, y0 + 0.25 * hc, 0.17 * hc, f.k);
+        const q = 0.068 * hc;
+        c.fillStyle = SF_COLON;
+        for (const v of [0.575, 0.69]) c.fillRect(s.x + half - q * f.k / 2, y0 + v * hc - q / 2, q * f.k, q);
+    }
+    function sfScoreFigures(c, s, a, b, s1, s2) {
+        const f = s.f, cy = f.y - s.hc / 2 + 0.63 * s.hc, cap = 0.37 * s.hc;
+        sfNumber(c, String(s1), s.x + 0.3 * s.w, cy, cap, f.k, sfInk(a.color), a.color);
+        sfNumber(c, String(s2), s.x + 0.7 * s.w, cy, cap, f.k, sfInk(b.color), b.color);
+    }
+    // before the kick-off a team's card where the pictures go (photos 10, 11): its colour, its flag, its name
+    function sfCard(c, s, t) {
+        const f = s.f, hc = s.hc;
+        c.fillStyle = t.color; c.fillRect(s.x, s.top, s.w, s.hb);
+        const g = c.createLinearGradient(s.x, s.top, s.x + s.w, s.top + s.hb);
+        g.addColorStop(0, 'rgba(255,255,255,0.08)'); g.addColorStop(0.6, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,0.12)');
+        c.fillStyle = g; c.fillRect(s.x, s.top, s.w, s.hb);
+        sfCurlFlag(c, t, s.x + s.w / 2, f.y - 0.14 * hc, 0.3 * hc, f.k);
+        sfType(c, SF_EN[t.code] || t.code, s.x + s.w / 2, f.y + 0.24 * hc, 0.15 * hc, sfInk(t.color), f.k, 1, 'center', s.w * 0.86);
+    }
+    // the match as on television, the world feed's score in its top left corner (photos): the
+    // clock on white, each team's flag and code on navy, the score on white between them
+    function sfPicture(c, s, clock, a, b, s1, s2) {
+        const f = s.f, want = (s.w / f.k) / s.hb;
+        let sw = VW, sh = VW / want;
+        if (sh > VH) { sh = VH; sw = VH * want; }
+        c.drawImage(vCanvas, (VW - sw) / 2, (VH - sh) / 2, sw, sh, s.x, s.top, s.w, s.hb);
+        const h = 0.095 * s.hc;
+        c.save(); c.translate(s.x + 0.05 * s.hc * f.k, f.y - s.hc / 2 + 0.06 * s.hc); c.scale(f.k, 1);
+        let u = 0;
+        const box = (w, col) => { c.fillStyle = col; c.fillRect(u, 0, w, h); u += w; };
+        const txt = (str, x, col) => sfType(c, str, x, h / 2, h * 0.5, col, 1);
+        const flag = (t, x) => { const im = flagImage(t.flag); if (im) c.drawImage(im, x, h * 0.24, h * 0.78, h * 0.52); };
+        box(h * 2.6, '#ffffff'); txt(clock, h * 1.3, '#0d1a4f');
+        u += h * 0.12;
+        const ta = u; box(h * 2.8, '#0d1a4f'); flag(a, ta + h * 0.2); txt(a.code, ta + h * 1.82, '#ffffff');
+        const sa = u; box(h * 0.95, '#ffffff'); txt(String(s1), sa + h * 0.475, '#0d1a4f');
+        c.fillStyle = '#c9d2ea'; c.fillRect(u, h * 0.15, h * 0.06, h * 0.7); u += h * 0.06;
+        const sb = u; box(h * 0.95, '#ffffff'); txt(String(s2), sb + h * 0.475, '#0d1a4f');
+        const tb = u; box(h * 2.8, '#0d1a4f'); txt(b.code, tb + h * 0.98, '#ffffff'); flag(b, tb + h * 1.82);
+        c.restore();
+    }
+    // the World Cup's blue where nothing else goes; the faces' middles lighter
+    function sfBlue(c) {
+        for (const [y0, y1] of [[0, 256], [256, 512]]) {
+            const g = c.createLinearGradient(0, y0, 0, y1);
+            g.addColorStop(0, '#1a3593'); g.addColorStop(0.5, '#2b50c6'); g.addColorStop(1, '#1a3490');
+            c.fillStyle = g; c.fillRect(0, y0, SF_W, y1 - y0);
+        }
+    }
+    // round an end of the outer face (x: the tip, the region d columns either side of it):
+    // FIFA WORLD CUP 2026 on the tip, LOS ANGELES further round, the ribbons sweeping up by the
+    // pictures, the big stars between (photos)
+    function sfOuterEnd(c, T, D) {
+        const f = SF_OUT, k = f.k, y = f.y;
+        c.save(); c.beginPath(); c.rect(T - D, 0, 2 * D, 256); c.clip();
+        for (const sg of [-1, 1]) {
+            const X = (d) => T + sg * d;
+            sfRibbons(c, [[X(0), 70], [X(300), 20], [X(600), 140], [X(D), 60]], 7, 0, 9, 4, true);
+            sfRibbons(c, [[X(120), 214], [X(420), 250], [X(700), 170], [X(D), 226]], 6, 0, 9, 4, true);
+            sfRibbons(c, [[X(D + 20), 268], [X(D - 40), 150], [X(D - 170), 110], [X(D - 240), -12]], 6, sg * 26, 0, 11);
+            sfStar3D(c, X(D - 205), 200, 30, k, 0.1);
+            sfStar3D(c, X(D - 330), 48, 22, k, -0.15);
+            sfStar3D(c, X(372), 64, 20, k, 0.2);
+            sfStar3D(c, X(410), 196, 15, k, -0.1);
+            sfRibbons(c, [[X(440), 222], [X(530), 196], [X(670), 236], [X(780), 206]], 4, 0, 10, 4);
+            sfStarRow(c, X(470), 186, X(760), 186, 18, 6, 8, k);
+            sfType(c, 'LOS ANGELES', X(610), y - 6, 48, SF_ROSE, k, 1, 'center', 420);
+        }
+        sfStarRow(c, T - 300, 210, T + 300, 210, -14, 9, 7, k);
+        sfType(c, 'FIFA WORLD CUP 2026', T, y - 4, 46, '#ffffff', k, 1, 'center', 640);
+        c.restore();
+    }
+    // round an end of the inner face: FIFA WORLD CUP 2026 on the tip, ribbons and stars over and under it
+    function sfInnerEnd(c, T, D) {
+        const f = SF_IN, k = f.k, y = f.y;
+        c.save(); c.beginPath(); c.rect(T - D, 256, 2 * D, 256); c.clip();
+        for (const sg of [-1, 1]) {
+            const X = (d) => T + sg * d;
+            sfRibbons(c, [[X(0), 300], [X(200), 268], [X(420), 330], [X(D), 290]], 7, 0, 10, 4, true);
+            sfRibbons(c, [[X(0), 470], [X(260), 500], [X(480), 440], [X(D), 476]], 7, 0, 10, 4, true);
+            sfRibbons(c, [[X(D + 10), 520], [X(D - 40), 420], [X(D - 150), 360], [X(D - 210), 250]], 5, sg * 24, 0, 11);
+            sfStar3D(c, X(D - 175), 448, 24, k, 0.12);
+            sfStar3D(c, X(520), 318, 20, k, -0.2);
+            sfRibbons(c, [[X(60), 446], [X(220), 426], [X(380), 462], [X(520), 440]], 4, 0, 9, 4);
+        }
+        sfStarRow(c, T - 340, 330, T + 340, 330, -12, 9, 8, k);
+        sfType(c, 'FIFA WORLD CUP 2026', T, y, 38, '#ffffff', k, 1, 'center', 900);
+        c.restore();
+    }
+    // the middle of a side of the inner face: LOS ANGELES with a row of stars over waving
+    // ribbons on its left and ribbons sweeping up at both edges (photo of Spain - Belgium)
+    function sfInnerMiddle(c, x0, x1) {
+        const f = SF_IN, k = f.k, y = f.y, top = y - 73, bot = y + 73;
+        c.save(); c.beginPath(); c.rect(x0, 256, x1 - x0, 256); c.clip();
+        sfRibbons(c, [[x0, y - 30], [x0 + 300, y - 70], [x0 + 560, y + 10], [x1, y - 40]], 8, 0, 9, 4, true);
+        for (const [e, sg] of [[x0, 1], [x1, -1]]) {
+            sfRibbons(c, [[e + sg * 14, bot + 14], [e + sg * 40, y + 10], [e + sg * 90, y - 30], [e + sg * 130, top - 14]], 5, sg * 15, 0, 6);
+            sfStar3D(c, e + sg * 120, y + 34, 15, k, 0.15 * sg);
+        }
+        sfStar3D(c, x0 + 46, top + 22, 11, k, -0.1);
+        sfRibbons(c, [[x0 + 130, y + 40], [x0 + 190, y + 22], [x0 + 260, y + 58], [x0 + 330, y + 40]], 4, 0, 8, 3.2);
+        sfStarRow(c, x0 + 150, y + 6, x0 + 310, y + 6, 14, 6, 7, k);
+        sfType(c, 'LOS ANGELES', (x0 + 330 + x1 - 130) / 2, y + 2, 34, SF_ROSE, k, 1, 'center', x1 - 130 - x0 - 330);
+        c.restore();
+    }
+    function sfLive() { return typeof STATE !== 'undefined' && STATE.screen === 'playing' && vLast > 0; }
+    function sfDrawBase(a, b) {
+        const live = sfLive();
+        const key = [a, b].map(t => t.code + t.color + !!flagImage(t.flag)).join() + live;
+        if (sfBase && key === sfBaseKey) return;
+        sfBaseKey = key;
+        if (!sfBase) { sfBase = document.createElement('canvas'); sfBase.width = SF_W; sfBase.height = 512; }
+        const c = sfBase.getContext('2d');
+        c.fillStyle = '#000000'; c.fillRect(0, 0, SF_W, 512);
+        sfBlue(c);
+        // the ends wrap round from x 4096 to x 0: drawn at both
+        const outEnd = SF_W - (SF_SLOTS[4].x + SF_SLOTS[4].w), inEnd = SF_SLOTS[5].x;
+        for (const T of [0, SF_W]) { sfOuterEnd(c, T, outEnd); sfInnerEnd(c, T, inEnd); }
+        sfInnerMiddle(c, SF_SLOTS[7].x + SF_SLOTS[7].w, SF_SLOTS[8].x);
+        let n = 0;
+        for (const s of SF_SLOTS) {
+            if (s.kind === 'score') sfScoreGround(c, s, a, b);
+            else if (!live) sfCard(c, s, (n++ % 2) ? b : a);
+        }
+    }
+    function drawSofi(clock, s1, s2) {
+        if (!sfCtx || activeStyle !== 'sofi') return;
+        const c = sfCtx, [a, b] = wkTeams(), live = sfLive();
+        ensureVideo();
+        sfDrawBase(a, b);
+        c.drawImage(sfBase, 0, 0);
+        for (const s of SF_SLOTS) {
+            if (s.kind === 'score') sfScoreFigures(c, s, a, b, s1, s2);
+            else if (live && vCanvas) sfPicture(c, s, clock, a, b, s1, s2);
+        }
+        rbPixels(c, 0, 0, SF_W, 512, 64);
+        sfTexture.needsUpdate = true;
+    }
+
     function drawKuip(clock, s1, s2) {
         const c = kCtx, mid = KTOP + (KH - KTOP) / 2;
         c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, KW, KH);
@@ -1497,6 +1895,7 @@ const STADIUM_SCREEN = (() => {
         drawPichincha(current.clock, current.s1, current.s2);
         drawNacional(current.clock, current.s1, current.s2);
         drawMetro(current.clock, current.s1, current.s2);
+        drawSofi(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -1521,8 +1920,9 @@ const STADIUM_SCREEN = (() => {
         if (style === 'centenario') loadCentenarioLogos();
         if (style === 'pichincha') { loadPichincha(); vLast = 0; if (vCtx) stillPicture(); }
         if (style === 'metropolitano') { loadJunior(); vLast = 0; if (vCtx) stillPicture(); }
+        if (style === 'sofi') { vLast = 0; if (vCtx) stillPicture(); }
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();
