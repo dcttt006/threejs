@@ -155,9 +155,15 @@ const STADIUMS = [
         name: 'Camp Nou',
         club: 'FC Barcelona',
         city: 'Barcelona',
-        file: 'media/models/stadiums/camp_nou_stadium.glb',
-        capacity: '99.354',
-        pitch: { x: -6.7, z: 0.24, w: 113.75, l: 78, angle: 1.202, y: 0.11 },
+        // built from nothing by tools/campnou_build.py, as it stands in December 2026 (the works going on,
+        // the third tier closed, the compression ring on top, the cranes round it); ?v=: raise it with every new export
+        file: 'media/models/stadiums/campnou.glb?v=10',
+        capacity: '62.652',
+        pitch: { x: 0, z: 0, w: 33.00, l: 21.37, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x4a86d8, 0xc9dff2] },
+        // the two 360-degree LED ribbons inside the bowl (game.screen.js)
+        screen: 'campnou',
+        view: { lookZ: -12 },
     },
     {
         id: 'old-trafford',

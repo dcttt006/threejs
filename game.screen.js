@@ -119,6 +119,11 @@
 // screen: 'gillette' (Gillette Stadium, 'Boston Stadium') are its two end screens: the north's curved
 // one with the first team's flag, the match, the score strip, the match and the second team's flag as
 // on the photos of England - Ghana; the south's the match and the strip.
+// screen: 'campnou' (Spotify Camp Nou, December 2026) is the two 360-degree LED
+// ribbons inside the bowl, on the second tier's front and between the rings of
+// boxes, as on the photos: black with white lettering all round, and in the
+// middle of each long side the score twice, a dark panel and a blue one with both
+// crests, FC BARCELONA, the scores, the clock and REAL MADRID, CAMP NOU between.
 // =====================================================
 
 const STADIUM_SCREEN = (() => {
@@ -352,6 +357,8 @@ const STADIUM_SCREEN = (() => {
         [mzCanvas, mzCtx, mzTexture] = make(4096, 512, 1);
         [tzCanvas, tzCtx, tzTexture] = make(1024, 612, 1);
         [gxCanvas, gxCtx, gxTexture] = make(4096, 1024, 1);
+        [cnCanvas, cnCtx, cnTexture] = make(CNW, CNH, 1);
+        cnTexture.wrapS = THREE.RepeatWrapping;               // the ribbon's picture repeats all round the bowl
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
         xCtx.setTransform(1024 / XW, 0, 0, 512 / XH, 0, 0);
@@ -2662,6 +2669,74 @@ const STADIUM_SCREEN = (() => {
         gxTexture.needsUpdate = true;
     }
 
+    // ---- Spotify Camp Nou: the 360-degree LED screens round the bowl (the first
+    // on the front of the second tier since August 2026, the second between the
+    // rings of boxes), as on the photos of the matches there: black, the boards'
+    // white lettering all round, and in the middle of each long side the score
+    // twice, side by side, the stadium's name between: a dark panel and a blue
+    // one, each with both crests, both names, the scores and the clock. 4096 x 64
+    // for 120 m: the score panel on its first 1708 px (centred on the halfway line
+    // in the model), the boards on the rest, repeated round the ring.
+    let cnCanvas = null, cnCtx = null, cnTexture = null;
+    const CNW = 4096, CNH = 64, CN_SCORE = 1978, CN_BLUE = '#004d98', CN_GRANA = '#a50044', CN_GOLD = '#edbb00';
+    function drawCampNou(clock, s1, s2) {
+        const c = cnCtx;
+        if (!c) return;
+        c.fillStyle = '#040406'; c.fillRect(0, 0, CNW, CNH);
+        c.textBaseline = 'middle';
+        const text = (str, x, y, size, align = 'left', color = '#ffffff', maxW = 1e4, weight = 700) => {
+            c.font = `${weight} ${size}px ${B_FONT}`; c.textAlign = align;
+            const w = c.measureText(str).width;
+            if (w > maxW) c.font = `${weight} ${Math.floor(size * maxW / w)}px ${B_FONT}`;
+            c.fillStyle = color; c.fillText(str, x, y);
+        };
+        const mid = CNH / 2 + 2;
+        // as on the photo of Barça - Oviedo (img/1.png): a red badge, the home half
+        // royal blue (crest, FC BARCELONA, its score), the clock where blue runs into
+        // red, the away half red (its score, REAL MADRID, crest); between the two
+        // panels SPOTIFY CAMP NOU with its round mark on black
+        const badge = (x) => {
+            c.fillStyle = '#c8102e'; c.fillRect(x, 3, 70, CNH - 6);
+            text('★', x + 35, mid, 34, 'center', CN_GOLD);
+        };
+        const panel = (x) => {
+            const W = 780;
+            const g = c.createLinearGradient(x, 0, x + W, 0);
+            g.addColorStop(0, '#1d2f9e'); g.addColorStop(0.40, '#2440c4'); g.addColorStop(0.50, '#5a2a8a'); g.addColorStop(0.60, '#c41230'); g.addColorStop(1, '#b0102a');
+            c.fillStyle = g; c.fillRect(x, 3, W, CNH - 6);
+            crestAt(c, fcbLogo, x + 30, mid - 1, 40, 52);
+            text('FC BARCELONA', x + 58, mid, 50, 'left', '#ffffff', 220, 600);
+            text(String(s1), x + 318, mid, 54, 'center', '#ffffff', 60, 600);
+            text(clock, x + 390, mid, 46, 'center', '#ffffff', 100, 500);
+            text(String(s2), x + 462, mid, 54, 'center', '#ffffff', 60, 600);
+            text('REAL MADRID', x + 498, mid, 50, 'left', '#ffffff', 220, 600);
+            crestAt(c, rmLogo, x + W - 28, mid - 1, 40, 52);
+        };
+        const spotifyMark = (cx, cy, r) => {                 // a white disc, three dark arcs
+            c.fillStyle = '#ffffff'; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = '#040406'; c.lineCap = 'round';
+            [[0.66, 1.05, 0.22, 0.64], [0.86, 0.90, 0.185, 0.55], [1.08, 0.80, 0.155, 0.46]].forEach(([dy, R, t, hw]) => {
+                const a = Math.asin(hw / R);
+                c.lineWidth = t * r; c.beginPath(); c.arc(cx, cy + dy * r, R * r, -Math.PI / 2 - a, -Math.PI / 2 + a); c.stroke();
+            });
+        };
+        badge(0);
+        panel(74);
+        spotifyMark(892, mid - 1, 15);
+        text('SPOTIFY CAMP NOU', 914, mid, 36, 'left', '#ffffff', 200, 600);
+        panel(1124);
+        badge(CN_SCORE - 72);
+        // the boards: white lettering on black, as the sponsors' are on the photos
+        const words = ['★ MÉS QUE UN CLUB', '★ FC BARCELONA', '★ VISCA EL BARÇA', '★ MÉS QUE UN CLUB', '★ FORÇA BARÇA', '★ FC BARCELONA'];
+        const bw = (CNW - CN_SCORE) / words.length;
+        words.forEach((wd, k) => {
+            const x = CN_SCORE + k * bw;
+            text(wd, x + bw / 2, mid, 38, 'center', '#f4f4f6', bw - 60);
+            c.fillStyle = '#16161c'; c.fillRect(x, 6, 2, CNH - 12);
+        });
+        cnTexture.needsUpdate = true;
+    }
+
     function drawKuip(clock, s1, s2) {
         const c = kCtx, mid = KTOP + (KH - KTOP) / 2;
         c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, KW, KH);
@@ -2774,6 +2849,7 @@ const STADIUM_SCREEN = (() => {
         drawMbs(current.clock, current.s1, current.s2);
         drawToronto(current.clock, current.s1, current.s2);
         drawGillette(current.clock, current.s1, current.s2);
+        drawCampNou(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -2793,6 +2869,7 @@ const STADIUM_SCREEN = (() => {
         if (style === 'janbreydel') loadJanLogos();
         if (style === 'montjuic') { loadBernabeuLogos(); mGoals = [[], []]; mPrev = [0, 0]; }
         if (style === 'marien') loadMarienLogos();
+        if (style === 'campnou') loadBernabeuLogos();
         if (style === 'philips') loadPhilipsLogos();
         if (style === 'campin') loadCampinLogos();
         if (style === 'centenario') loadCentenarioLogos();
@@ -2800,7 +2877,7 @@ const STADIUM_SCREEN = (() => {
         if (style === 'metropolitano') { loadJunior(); vLast = 0; if (vCtx) stillPicture(); }
         if (style === 'sofi' || style === 'azteca' || style === 'levis' || style === 'akron' || style === 'bbva' || style === 'att' || style === 'lumen' || style === 'hardrock' || style === 'arrowhead' || style === 'nrg' || style === 'lincoln' || style === 'bcplace' || style === 'mbs' || style === 'bmo' || style === 'gillette') { vLast = 0; if (vCtx) stillPicture(); }
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : style === 'akron' ? akTexture : style === 'bbva' ? bbTexture : style === 'att' ? atTexture : style === 'lumen' ? luTexture : style === 'hardrock' ? hrTexture : style === 'arrowhead' ? ahTexture : style === 'nrg' ? nrTexture : style === 'lincoln' ? lfTexture : style === 'bcplace' ? bcTexture : style === 'mbs' ? mzTexture : style === 'bmo' ? tzTexture : style === 'gillette' ? gxTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : style === 'akron' ? akTexture : style === 'bbva' ? bbTexture : style === 'att' ? atTexture : style === 'lumen' ? luTexture : style === 'hardrock' ? hrTexture : style === 'arrowhead' ? ahTexture : style === 'nrg' ? nrTexture : style === 'lincoln' ? lfTexture : style === 'bcplace' ? bcTexture : style === 'mbs' ? mzTexture : style === 'bmo' ? tzTexture : style === 'gillette' ? gxTexture : style === 'campnou' ? cnTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();
