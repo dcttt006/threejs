@@ -401,6 +401,20 @@ const STADIUMS = [
         view: { lookZ: -15 },
     },
     {
+        id: 'bbva',
+        name: 'Estadio BBVA',
+        club: 'Monterrey',
+        city: 'Guadalupe',
+        // built from nothing by tools/bbva_build.py ('Estadio Monterrey' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/bbva.glb?v=1',
+        screen: 'bbva',                // a screen at two corners: the match, the score in a tall strip on its right
+        wk: true,
+        capacity: '53.500',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b92dc, 0xd8e6f2] },
+        view: { lookZ: -15 },
+    },
+    {
         id: 'de-kuip',
         name: 'De Kuip',
         club: 'Feyenoord',
@@ -608,7 +622,7 @@ const LEAGUES = [
     { id: 'uruguay',    name: 'Liga AUF',         land: 'Uruguay',          flag: 'uy',     stadiums: ['centenario'] },
     { id: 'russia',     name: 'Premjer-Liga',     land: 'Rusland',          flag: 'ru',     stadiums: ['otkritie-arena'] },
     { id: 'kleague',    name: 'K League 1',       land: 'Zuid-Korea',       flag: 'kr',     stadiums: ['jeju'] },
-    { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife', 'sofi', 'azteca', 'levis', 'akron'] },
+    { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife', 'sofi', 'azteca', 'levis', 'akron', 'bbva'] },
     { id: 'afcon',      name: 'Afrika Cup',       land: 'Marokko',          flag: 'ma',     stadiums: ['moulay-abdellah'] },
     { id: 'college',    name: 'College',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['jordan-hare'] },
 ];

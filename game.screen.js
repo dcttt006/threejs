@@ -88,6 +88,8 @@
 // screen: 'akron' (Estadio Akron, 'Estadio Guadalajara') is the screen at each end over the upper
 // tier: each team's panel in its colour with its flag and score either side of the match; before it
 // blue panels with the flags and names, GUADALAJARA in gold.
+// screen: 'bbva' (Estadio BBVA, 'Estadio Monterrey') is the screen at two corners under the roof:
+// the match with the score in a tall strip on its right, MONTERREY in gold before it.
 // =====================================================
 
 const STADIUM_SCREEN = (() => {
@@ -310,6 +312,7 @@ const STADIUM_SCREEN = (() => {
         [azCanvas, azCtx, azTexture] = make(1024, 512, 1);
         [lvCanvas, lvCtx, lvTexture] = make(2048, 512, 1);
         [akCanvas, akCtx, akTexture] = make(2048, 512, 1);
+        [bbCanvas, bbCtx, bbTexture] = make(1024, 512, 1);
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
         xCtx.setTransform(1024 / XW, 0, 0, 512 / XH, 0, 0);
@@ -1071,7 +1074,7 @@ const STADIUM_SCREEN = (() => {
     // called by the game right after it draws the match: twice a second the
     // frame goes onto the screen as its television picture
     function frame(src, now) {
-        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano' && activeStyle !== 'sofi' && activeStyle !== 'azteca' && activeStyle !== 'levis' && activeStyle !== 'akron') || !src || !src.width) return;
+        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano' && activeStyle !== 'sofi' && activeStyle !== 'azteca' && activeStyle !== 'levis' && activeStyle !== 'akron' && activeStyle !== 'bbva') || !src || !src.width) return;
         if (now - vLast < 500) return;
         vLast = now;
         ensureVideo();
@@ -1081,7 +1084,7 @@ const STADIUM_SCREEN = (() => {
         try {
             vCtx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, VW, VH);
         } catch (_) { return; }
-        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else if (activeStyle === 'sofi') drawSofi(current.clock, current.s1, current.s2); else if (activeStyle === 'azteca') drawAzteca(current.clock, current.s1, current.s2); else if (activeStyle === 'levis') drawLevis(current.clock, current.s1, current.s2); else if (activeStyle === 'akron') drawAkron(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
+        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else if (activeStyle === 'sofi') drawSofi(current.clock, current.s1, current.s2); else if (activeStyle === 'azteca') drawAzteca(current.clock, current.s1, current.s2); else if (activeStyle === 'levis') drawLevis(current.clock, current.s1, current.s2); else if (activeStyle === 'akron') drawAkron(current.clock, current.s1, current.s2); else if (activeStyle === 'bbva') drawBbva(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
     }
 
     // ---- Parc des Princes: the giant screens (1024 x 576 at the top of a 1024 x 1024
@@ -1959,6 +1962,32 @@ const STADIUM_SCREEN = (() => {
         akTexture.needsUpdate = true;
     }
 
+    // ---- Estadio BBVA ('Estadio Monterrey' at the World Cup): the screen at two corners under the
+    // roof, as on the photos of the World Cup there: the match as on television with a tall strip on
+    // its right for the score (the first team's colour over the second's, flags and figures), before
+    // it MONTERREY in gold on the World Cup's green. 1024 x 512: the picture x 0-776 (12.5 x 7.5 m),
+    // the strip x 792-1024 (3.8 x 7.5 m)
+    let bbCanvas = null, bbCtx = null, bbTexture = null;
+    const BB_KM = (776 / 12.5) / (512 / 7.5), BB_KS = (232 / 3.8) / (512 / 7.5);
+    function bbIdle(c, x, y, w, h, k) {
+        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#0f6a4c'); g.addColorStop(1, '#073a2a');
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+        for (let j = 0; j < 7; j++) { c.strokeStyle = 'rgba(226,190,90,0.85)'; c.lineWidth = 6; c.beginPath(); c.moveTo(x + w * (.04 + .025 * j), y + h * .9); c.lineTo(x + w * (.16 + .025 * j), y + h * .1); c.stroke(); }
+        sfType(c, 'MONTERREY', x + w * .56, y + h * .44, h * .17, '#e6c36e', k, 1, 'center', w * .7);
+        sfType(c, 'FIFA WORLD CUP 2026', x + w * .56, y + h * .66, h * .07, '#ffffff', k);
+    }
+    function drawBbva(clock, s1, s2) {
+        if (!bbCtx || activeStyle !== 'bbva') return;
+        const c = bbCtx, [a, b] = wcTeams();
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 1024, 512);
+        if (sfLive() && vCanvas) wcPicture(c, 0, 0, 776, 512, BB_KM, clock, a, b, s1, s2);
+        else bbIdle(c, 0, 0, 776, 512, BB_KM);
+        azStrip(c, 792, 0, 232, 512, a, b, s1, s2, BB_KS);
+        rbPixels(c, 0, 0, 1024, 512, 64);
+        bbTexture.needsUpdate = true;
+    }
+
     function drawKuip(clock, s1, s2) {
         const c = kCtx, mid = KTOP + (KH - KTOP) / 2;
         c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, KW, KH);
@@ -2060,6 +2089,7 @@ const STADIUM_SCREEN = (() => {
         drawAzteca(current.clock, current.s1, current.s2);
         drawLevis(current.clock, current.s1, current.s2);
         drawAkron(current.clock, current.s1, current.s2);
+        drawBbva(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -2084,9 +2114,9 @@ const STADIUM_SCREEN = (() => {
         if (style === 'centenario') loadCentenarioLogos();
         if (style === 'pichincha') { loadPichincha(); vLast = 0; if (vCtx) stillPicture(); }
         if (style === 'metropolitano') { loadJunior(); vLast = 0; if (vCtx) stillPicture(); }
-        if (style === 'sofi' || style === 'azteca' || style === 'levis' || style === 'akron') { vLast = 0; if (vCtx) stillPicture(); }
+        if (style === 'sofi' || style === 'azteca' || style === 'levis' || style === 'akron' || style === 'bbva') { vLast = 0; if (vCtx) stillPicture(); }
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : style === 'akron' ? akTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : style === 'akron' ? akTexture : style === 'bbva' ? bbTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();
