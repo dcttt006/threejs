@@ -359,6 +359,34 @@ const STADIUMS = [
         view: { lookZ: -17 },
     },
     {
+        id: 'azteca',
+        name: 'Estadio Azteca',
+        club: 'Ciudad de México',
+        city: 'Mexico-Stad',
+        // built from nothing by tools/azteca_build.py ('Estadio Ciudad de México' at the World Cup of 2026: OSM, the photos); ?v=: raise it with every new export
+        file: 'media/models/stadiums/azteca.glb?v=1',
+        screen: 'azteca',              // a screen at each end: the match, the score in a tall strip on its right
+        wk: true,
+        capacity: '83.264',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5a8fd8, 0xd8e4f0] },
+        view: { lookZ: -17 },
+    },
+    {
+        id: 'levis',
+        name: "Levi's Stadium",
+        club: 'San Francisco Bay Area',
+        city: 'Santa Clara',
+        // built from nothing by tools/levis_build.py ('San Francisco Bay Area Stadium' at the World Cup of 2026: OSM's parts, the photos); ?v=: raise it with every new export
+        file: 'media/models/stadiums/levis.glb?v=1',
+        screen: 'levis',               // a board at each end: the score in the first team's colour either side of the match
+        wk: true,
+        capacity: '68.500',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x4f8be0, 0xd6e6f6] },
+        view: { lookZ: -14 },
+    },
+    {
         id: 'de-kuip',
         name: 'De Kuip',
         club: 'Feyenoord',
@@ -566,7 +594,7 @@ const LEAGUES = [
     { id: 'uruguay',    name: 'Liga AUF',         land: 'Uruguay',          flag: 'uy',     stadiums: ['centenario'] },
     { id: 'russia',     name: 'Premjer-Liga',     land: 'Rusland',          flag: 'ru',     stadiums: ['otkritie-arena'] },
     { id: 'kleague',    name: 'K League 1',       land: 'Zuid-Korea',       flag: 'kr',     stadiums: ['jeju'] },
-    { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife', 'sofi'] },
+    { id: 'wk2026',     name: 'WK 2026',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['metlife', 'sofi', 'azteca', 'levis'] },
     { id: 'afcon',      name: 'Afrika Cup',       land: 'Marokko',          flag: 'ma',     stadiums: ['moulay-abdellah'] },
     { id: 'college',    name: 'College',          land: 'Verenigde Staten', flag: 'us',     stadiums: ['jordan-hare'] },
 ];

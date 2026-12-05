@@ -79,6 +79,12 @@
 // figure and a gold colon on the seam; the World Cup's blue with rose-gold ribbons and stars
 // elsewhere, LOS ANGELES in rose gold, FIFA WORLD CUP 2026 in white round the ends. The
 // teams are the World Cup's (flags and colours) as on the 'wk' screens.
+// screen: 'azteca' (Estadio Azteca, 'Estadio Ciudad de México' at the World Cup) is the screen at
+// each end under the roof: the match, the score in a tall strip on its right (the first team's
+// colour over the second's, flags and figures in the World Cup's letters), MEXICO CITY before it.
+// screen: 'levis' (Levi's Stadium, 'San Francisco Bay Area Stadium') is the board at each end: the
+// score in the first team's colour with both flags either side of the match, SAN FRANCISCO BAY
+// AREA in gold before it.
 // =====================================================
 
 const STADIUM_SCREEN = (() => {
@@ -298,6 +304,8 @@ const STADIUM_SCREEN = (() => {
         [nCanvas, nCtx, nTexture] = make(1024, 1024, 1);
         [mbCanvas, mbCtx, mbTexture] = make(1024, 1024, 1);
         [sfCanvas, sfCtx, sfTexture] = make(4096, 512, 1);
+        [azCanvas, azCtx, azTexture] = make(1024, 512, 1);
+        [lvCanvas, lvCtx, lvTexture] = make(2048, 512, 1);
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
         xCtx.setTransform(1024 / XW, 0, 0, 512 / XH, 0, 0);
@@ -1059,7 +1067,7 @@ const STADIUM_SCREEN = (() => {
     // called by the game right after it draws the match: twice a second the
     // frame goes onto the screen as its television picture
     function frame(src, now) {
-        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano' && activeStyle !== 'sofi') || !src || !src.width) return;
+        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano' && activeStyle !== 'sofi' && activeStyle !== 'azteca' && activeStyle !== 'levis') || !src || !src.width) return;
         if (now - vLast < 500) return;
         vLast = now;
         ensureVideo();
@@ -1069,7 +1077,7 @@ const STADIUM_SCREEN = (() => {
         try {
             vCtx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, VW, VH);
         } catch (_) { return; }
-        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else if (activeStyle === 'sofi') drawSofi(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
+        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else if (activeStyle === 'sofi') drawSofi(current.clock, current.s1, current.s2); else if (activeStyle === 'azteca') drawAzteca(current.clock, current.s1, current.s2); else if (activeStyle === 'levis') drawLevis(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
     }
 
     // ---- Parc des Princes: the giant screens (1024 x 576 at the top of a 1024 x 1024
@@ -1566,6 +1574,10 @@ const STADIUM_SCREEN = (() => {
         });
     }
     const sfInk = (col) => lightness(col) > 0.62 ? '#0d1a4f' : '#ffffff';
+    // the colour the World Cup's screens gave a team, where it is not its shirt's (photos: the USA's
+    // panels blue at Levi's Stadium, Iran's red at SoFi's)
+    const WC_SCREEN_COL = { USA: '#1f3c9a', IRN: '#d21f2b' };
+    const wcTeams = () => wkTeams().map(t => WC_SCREEN_COL[t.code] ? Object.assign({}, t, { color: WC_SCREEN_COL[t.code] }) : t);
     function sfStarPath(c, x, y, r, k, rot = 0) {
         c.beginPath();
         for (let j = 0; j < 10; j++) {
@@ -1786,7 +1798,7 @@ const STADIUM_SCREEN = (() => {
     }
     function drawSofi(clock, s1, s2) {
         if (!sfCtx || activeStyle !== 'sofi') return;
-        const c = sfCtx, [a, b] = wkTeams(), live = sfLive();
+        const c = sfCtx, [a, b] = wcTeams(), live = sfLive();
         ensureVideo();
         sfDrawBase(a, b);
         c.drawImage(sfBase, 0, 0);
@@ -1796,6 +1808,108 @@ const STADIUM_SCREEN = (() => {
         }
         rbPixels(c, 0, 0, SF_W, 512, 64);
         sfTexture.needsUpdate = true;
+    }
+
+    // ---- the match as on television in any box: the picture cut to the box's shape and the
+    // world feed's score in its corner (as on SoFi's screen); k: the canvas's squeeze there
+    function wcPicture(c, x, y, w, h, k, clock, a, b, s1, s2) {
+        sfPicture(c, { f: { k, y: y + h / 2 }, x, w, hb: h, top: y, hc: h }, clock, a, b, s1, s2);
+    }
+    // a fan of leaves, gold, from (cx, cy): the World Cup's ornament on Mexico City's boards
+    function wcFan(c, cx, cy, r, a0, a1, n, k) {
+        for (let j = 0; j < n; j++) {
+            const a = a0 + (a1 - a0) * (j + .5) / n, dw = (a1 - a0) / n * .36;
+            c.fillStyle = j % 2 ? '#a88226' : '#e6c24a';
+            c.beginPath(); c.moveTo(cx, cy);
+            c.lineTo(cx + r * Math.cos(a - dw) * k, cy + r * Math.sin(a - dw)); c.lineTo(cx + r * 1.04 * Math.cos(a) * k, cy + r * 1.04 * Math.sin(a)); c.lineTo(cx + r * Math.cos(a + dw) * k, cy + r * Math.sin(a + dw));
+            c.closePath(); c.fill();
+        }
+    }
+
+    // ---- Estadio Azteca ('Estadio Ciudad de México' at the World Cup): the screen at each end under
+    // the roof, as on the photos there (6, 7): the match as on television (before it MEXICO CITY in
+    // gold over dark green with the golden fans of leaves) and on its right a tall strip with the
+    // score, the first team's colour over the second's, each with its flag (the gold curl) and its
+    // figure in the World Cup's letters (photo 6: Mexico's green over England's white).
+    // 1024 x 512: the picture x 0-800 (18.4 x 9 m), the strip x 816-1024 (4.6 x 9 m)
+    let azCanvas = null, azCtx = null, azTexture = null;
+    const AZ_KM = (800 / 18.4) / (512 / 9.0), AZ_KS = (208 / 4.6) / (512 / 9.0);
+    function azIdle(c, x, y, w, h, k) {
+        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#0e4c36'); g.addColorStop(1, '#062a1d');
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+        c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+        wcFan(c, x, y + h * .5, h * .62, -Math.PI * .5, Math.PI * .5, 9, k); wcFan(c, x + w, y + h * .5, h * .62, Math.PI * .5, Math.PI * 1.5, 9, k);
+        c.restore();
+        sfType(c, 'MEXICO', x + w / 2, y + h * .37, h * .19, '#e8c470', k);
+        sfType(c, 'CITY', x + w / 2, y + h * .65, h * .19, '#e8c470', k);
+    }
+    function azStrip(c, x, y, w, h, a, b, s1, s2, k) {
+        const half = h / 2;
+        [[a, y, s1, true], [b, y + half, s2, false]].forEach(([t, y0, sc, top]) => {
+            c.fillStyle = t.color; c.fillRect(x, y0, w, half);
+            const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, 'rgba(0,0,0,0.10)'); g.addColorStop(.5, 'rgba(255,255,255,0.06)'); g.addColorStop(1, 'rgba(0,0,0,0.10)');
+            c.fillStyle = g; c.fillRect(x, y0, w, half);
+            sfCurlFlag(c, t, x + w * .54, top ? y0 + half * .24 : y0 + half * .76, half * .17, k);
+            sfType(c, String(sc), x + w / 2, top ? y0 + half * .65 : y0 + half * .34, half * .31, sfInk(t.color), k);
+        });
+    }
+    function drawAzteca(clock, s1, s2) {
+        if (!azCtx || activeStyle !== 'azteca') return;
+        const c = azCtx, [a, b] = wcTeams();
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 1024, 512);
+        if (sfLive() && vCanvas) wcPicture(c, 0, 0, 800, 512, AZ_KM, clock, a, b, s1, s2);
+        else azIdle(c, 0, 0, 800, 512, AZ_KM);
+        azStrip(c, 816, 0, 208, 512, a, b, s1, s2, AZ_KS);
+        rbPixels(c, 0, 0, 1024, 512, 64);
+        azTexture.needsUpdate = true;
+    }
+
+    // ---- Levi's Stadium ('San Francisco Bay Area Stadium' at the World Cup): the board at each end,
+    // 59 x 17 m, as on the photos there (23, 24): either side of the match a panel in the first team's
+    // colour, lighter in its middle, with both flags (the gold curl) over the score in the World Cup's
+    // letters and the gold colon between; before the kick-off the middle shows SAN FRANCISCO BAY AREA
+    // in gold over the World Cup's blue with white sweeps and stars (photos 16, 17). 2048 x 512
+    let lvCanvas = null, lvCtx = null, lvTexture = null;
+    const LV_K = (2048 / 59) / (512 / 17), LV_P = 563;
+    function lvPanel(c, x, w, a, b, s1, s2) {
+        const H = 512, k = LV_K;
+        c.fillStyle = a.color; c.fillRect(x, 0, w, H);
+        const g = c.createRadialGradient(x + w / 2, H * .55, H * .1, x + w / 2, H * .55, w * .75);
+        g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(1, 'rgba(0,0,0,0.24)');
+        c.fillStyle = g; c.fillRect(x, 0, w, H);
+        const ink = sfInk(a.color);
+        sfCurlFlag(c, a, x + w * .3, H * .3, H * .12, k); sfCurlFlag(c, b, x + w * .7, H * .3, H * .12, k);
+        sfType(c, String(s1), x + w * .3, H * .61, H * .22, ink, k); sfType(c, String(s2), x + w * .7, H * .61, H * .22, ink, k);
+        const q = H * .045; c.fillStyle = SF_COLON;
+        c.fillRect(x + w / 2 - q * k / 2, H * .565 - q / 2, q * k, q); c.fillRect(x + w / 2 - q * k / 2, H * .655 - q / 2, q * k, q);
+    }
+    function lvIdle(c, x, w) {
+        const H = 512, k = LV_K;
+        const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a2c92'); g.addColorStop(1, '#0c1762');
+        c.fillStyle = g; c.fillRect(x, 0, w, H);
+        c.save(); c.beginPath(); c.rect(x, 0, w, H); c.clip();
+        for (const [sx, dir] of [[x, 1], [x + w, -1]]) {
+            for (let j = 0; j < 7; j++) {                          // the white sweeps from the edges
+                c.strokeStyle = j % 3 === 1 ? 'rgba(232,206,150,0.9)' : 'rgba(236,240,255,0.85)'; c.lineWidth = 7;
+                c.beginPath(); c.moveTo(sx, H * (.15 + .1 * j)); c.bezierCurveTo(sx + dir * w * .1, H * (.05 + .1 * j), sx + dir * w * .16, H * (.4 + .08 * j), sx + dir * w * .24, H * (.25 + .1 * j)); c.stroke();
+            }
+        }
+        c.restore();
+        for (let j = 0; j < 5; j++) { c.fillStyle = j % 2 ? '#ffffff' : '#e6c36e'; sfStarPath(c, x + w * (.78 + .045 * j), H * (.78 - .1 * Math.sin(j * .8)), H * .035, k); c.fill(); }
+        sfType(c, 'SAN FRANCISCO', x + w / 2, H * .38, H * .14, '#e6c36e', k, 1, 'center', w * .84);
+        sfType(c, 'BAY AREA', x + w / 2, H * .63, H * .14, '#e6c36e', k);
+    }
+    function drawLevis(clock, s1, s2) {
+        if (!lvCtx || activeStyle !== 'levis') return;
+        const c = lvCtx, [a, b] = wcTeams();
+        ensureVideo();
+        c.fillStyle = '#000000'; c.fillRect(0, 0, 2048, 512);
+        lvPanel(c, 0, LV_P, a, b, s1, s2); lvPanel(c, 2048 - LV_P, LV_P, a, b, s1, s2);
+        if (sfLive() && vCanvas) wcPicture(c, LV_P + 6, 0, 2048 - 2 * LV_P - 12, 512, LV_K, clock, a, b, s1, s2);
+        else lvIdle(c, LV_P + 6, 2048 - 2 * LV_P - 12);
+        rbPixels(c, 0, 0, 2048, 512, 64);
+        lvTexture.needsUpdate = true;
     }
 
     function drawKuip(clock, s1, s2) {
@@ -1896,6 +2010,8 @@ const STADIUM_SCREEN = (() => {
         drawNacional(current.clock, current.s1, current.s2);
         drawMetro(current.clock, current.s1, current.s2);
         drawSofi(current.clock, current.s1, current.s2);
+        drawAzteca(current.clock, current.s1, current.s2);
+        drawLevis(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -1920,9 +2036,9 @@ const STADIUM_SCREEN = (() => {
         if (style === 'centenario') loadCentenarioLogos();
         if (style === 'pichincha') { loadPichincha(); vLast = 0; if (vCtx) stillPicture(); }
         if (style === 'metropolitano') { loadJunior(); vLast = 0; if (vCtx) stillPicture(); }
-        if (style === 'sofi') { vLast = 0; if (vCtx) stillPicture(); }
+        if (style === 'sofi' || style === 'azteca' || style === 'levis') { vLast = 0; if (vCtx) stillPicture(); }
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();
