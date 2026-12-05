@@ -593,11 +593,11 @@ LOGO_ZONE = lambda p: abs(p.x) > 70 and abs(p.y) < 14
 # the first tier: 25 rows from the wall round the field to the 360-degree screen,
 # 1.5 m to 10 m (the old lower tier, rebuilt); the players' tunnel on the west
 LOW = [(0.7 + 0.76 * k, 1.46 + 0.76 * k, 1.45 + 0.345 * (k + 1)) for k in range(25)]
-TUNNEL = lambda p, k: not (p.y > 0 and abs(p.x) < 3.4 and k < 8)
+TUNNEL = lambda p, k: True                                     # no tunnel box: the stand runs through
 tier('Low', LOW, blaugrana((0.02, 0.20), 24), keep=TUNNEL, z0=.345, mouths=((11, 4, 13),))
 # the second tier: 26 rows from 12.6 m to 25.6 m to the outer ring
-MID = [(20.0 + 0.765 * k, 20.765 + 0.765 * k, 12.9 + 0.50 * (k + 1)) for k in range(26)]
-tier('Mid', MID, spotify(blaugrana((0.10, 0.78), 25)), z0=.50, mouths=((6, 4, 11), (17, 4, 11)), no_mouth=LOGO_ZONE)
+MID = [(11.8 + 0.765 * k, 12.565 + 0.765 * k, 12.6 + 0.36 * (k + 1)) for k in range(37)]     # from right behind the screen (img/1.png)
+tier('Mid', MID, spotify(blaugrana((0.10, 0.78), 36)), z0=.36, mouths=((10, 4, 11), (25, 4, 11)), no_mouth=LOGO_ZONE)
 # the third tier, rebuilt in 2025-26 and structurally finished: 23 rows of
 # white precast terraces from 36 m to 48.5 m, closed until the roof is on (2027)
 UP = [(43.0 + 0.82 * k, 43.82 + 0.82 * k, 35.9 + 0.55 * (k + 1)) for k in range(23)]
@@ -629,7 +629,7 @@ def flat(bm_, d0, d1, z, mat, want=UPV, keep=lambda p: True, step=1):
         if keep(a.lerp(c, .5)): face(bm_, [(a.x, a.y, z), (b.x, b.y, z), (c.x, c.y, z), (e.x, e.y, z)], want, mat)
 
 
-TUN = lambda p: not (p.y > 0 and abs(p.x) < 3.4)
+TUN = lambda p: True
 # the 360-degree screens' picture (game.screen.js, 4096 x 64 for 120 m): the score panel on its
 # first 1978 px (58 m), centred on the middle of each long side as on the photos (the halfway line);
 # the rest of the ring the boards' picture (its last 2118 px, 62 m) over and over, read from inside
@@ -681,7 +681,7 @@ flat(bm, OV, D_L + 0.5, Z_SOF, 2, -UPV)
 strip(bm, OV, Z_SOF - 0.25, Z_SOF, 2)
 ribbon(sf, OV, Z_SOF, Z_RT)
 flat(bm, OV, MID[0][0], Z_RT, 0)
-strip(bm, MID[0][0], Z_RT, MID[0][2] - 0.5, 2)
+strip(bm, MID[0][0], Z_RT, MID[0][2] - 0.36, 2)
 for i in range(0, RING.N, 2):                                       # the lights in the overhang's underside
     p = RING.P(i, .5, OV + 2.0); o = RING.nrm(i, OV)
     box(bm, (p.x, p.y), (o.y, -o.x), 0.3, (o.x, o.y), 0.3, Z_SOF - 0.08, Z_SOF - 0.01, 4)
@@ -724,10 +724,6 @@ for sx in (-1, 1):                                                  # the benche
         face(bd, [c + V(-2, -.4, 0), c + V(2, -.4, 0), c + V(2, -.4, 1.2), c + V(-2, -.4, 1.2)], V(0, -1), 2)
         face(bd, [c + V(-2, -.4, 1.2), c + V(2, -.4, 1.2), c + V(2, 1.5, 1.6), c + V(-2, 1.5, 1.6)], UPV, 3)
         obox(bd, c + V(0, .8, .4), V(1, 0), V(0, 1), UPV, 1.8, .45, .4, 4)
-abox(bd, -3.4, 3.4, 40.0, 48.0, 0, 0.05, 1)                         # the tunnel's floor, its mouth and walls
-face(bd, [(-3.4, 47.9, 0), (3.4, 47.9, 0), (3.4, 47.9, 3.6), (-3.4, 47.9, 3.6)], V(0, -1), 5)
-for w in (-1, 1): abox(bd, w * 3.4, w * 3.7, 40.0, 48.0, 0, 4.6, 5)
-abox(bd, -3.7, 3.7, 40.0, 48.0, 4.0, 4.6, 5, top=True, bottom=True)
 new_obj('Boards', bd, '02_Bowl', [IM['boards'], conc_dk, conc_dk, steel, seat_cols[RED1], dark])
 
 # ================================================================ the steel over the third tier: the rakers' frame at its back, the

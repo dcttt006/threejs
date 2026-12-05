@@ -157,7 +157,7 @@ const STADIUMS = [
         city: 'Barcelona',
         // built from nothing by tools/campnou_build.py, as it stands in December 2026 (the works going on,
         // the third tier closed, the compression ring on top, the cranes round it); ?v=: raise it with every new export
-        file: 'media/models/stadiums/campnou.glb?v=10',
+        file: 'media/models/stadiums/campnou.glb?v=12',
         capacity: '62.652',
         pitch: { x: 0, z: 0, w: 33.00, l: 21.37, angle: Math.PI, y: 0.02 },
         look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x4a86d8, 0xc9dff2] },
