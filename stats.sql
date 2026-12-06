@@ -38,3 +38,32 @@ create policy "owner reads events" on public.events
 
 grant insert on public.events to anon, authenticated;
 grant select on public.events to authenticated;
+
+-- ---------- statistieken: niet vol te spammen ----------
+-- Hoogstens 30 regels per bezoeker per minuut en 6.000 in totaal per 10
+-- minuten; daarboven weigert de database (de game merkt daar niets van).
+create index if not exists events_visitor_time on public.events (visitor, created_at);
+
+create or replace function public.pr_events_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+    if (select count(*) from public.events
+        where visitor = new.visitor and created_at > now() - interval '1 minute') >= 30 then
+        raise exception 'pr_too_many_events';
+    end if;
+    if (select count(*) from public.events where created_at > now() - interval '10 minutes') >= 6000 then
+        raise exception 'pr_events_busy';
+    end if;
+    new.created_at := now();
+    return new;
+end;
+$$;
+
+drop trigger if exists pr_events_limit on public.events;
+create trigger pr_events_limit
+    before insert on public.events
+    for each row execute function public.pr_events_limit();

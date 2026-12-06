@@ -9,9 +9,11 @@
 // browser (the guest, blue) only draws: it sends its keys and stick to the
 // host and gets the whole pitch back 15 times a second, which it plays out
 // a tenth of a second late so the movement stays smooth.
-// A room is a Supabase Realtime channel named after its four-digit code; the
-// lobby channel tells who is online and carries challenges and friend-request
-// nudges. Once a match starts the two browsers also try a direct connection
+// A room is a row in the rooms table (online.sql) and a private Supabase
+// Realtime channel named after its six-letter code: only its two players may
+// use it. The lobby channel (private too: logged-in players only) tells who
+// is online and carries challenges and friend-request nudges; a challenge is
+// checked against the rooms table before anyone joins. Once a match starts the two browsers also try a direct connection
 // (WebRTC): much quicker than going through Supabase, so then the pitch comes
 // 30 times a second. Where that can't be made (some mobile networks) the
 // match simply stays on the Supabase channel.
@@ -20,6 +22,16 @@ const ONLINE = (() => {
     const cfg = typeof STATS_CONFIG !== 'undefined' ? STATS_CONFIG : {};
     const ENABLED = !!(cfg.url && cfg.key);
     const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+    const LIB_SRI = 'sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o';   // the file's hash: a changed copy on the CDN won't run
+    // CAPTCHA on making an account and logging in (optional): a Cloudflare
+    // Turnstile site key in stats.config.js turns it on (ONLINE.md, stap 4)
+    const CAPTCHA_KEY = cfg.captcha || '';
+    const CAPTCHA_LIB = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    // room codes: six letters and digits without the ones that look alike (0/O, 1/I)
+    const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const CODE_LEN = 6;
+    const CODE_OK = /^[A-HJ-NP-Z2-9]{6}$/;
+    const PASS_MIN = 8;             // for a new account; older ones still log in with 6
     const AUTH_KEY = 'pitchRoyale.auth';
     // Supabase logs in with an email address: a username becomes an address
     // nobody reads (ONLINE.md: "Confirm email" must be off, so nothing is sent)
@@ -72,6 +84,8 @@ const ONLINE = (() => {
             libLoad = new Promise((resolve, reject) => {
                 const s = document.createElement('script');
                 s.src = LIB;
+                s.integrity = LIB_SRI;
+                s.crossOrigin = 'anonymous';
                 s.onload = resolve;
                 s.onerror = () => { libLoad = null; reject(new Error('lib')); };
                 document.head.appendChild(s);
@@ -97,17 +111,49 @@ const ONLINE = (() => {
         return clean(user && user.user_metadata && user.user_metadata.username)
             || clean(String(user && user.email || '').split('@')[0]);
     }
-    function setMe(user) {
-        me = { id: user.id, username: usernameOf(user) };
+    function setMe(session) {
+        me = { id: session.user.id, username: usernameOf(session.user) };
+        // the private channels check who you are with your login
+        try { sb.realtime.setAuth(session.access_token); } catch (_) {}
         startLobby();
         loadFriends();
+    }
+
+    // the CAPTCHA (only when a site key is set): one widget in the login form
+    let captchaId = null, captchaToken = '', captchaLoad = null;
+    function loadCaptcha() {
+        if (!CAPTCHA_KEY) return Promise.resolve();
+        if (!captchaLoad) {
+            captchaLoad = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = CAPTCHA_LIB;
+                s.async = true;
+                s.onload = resolve;
+                s.onerror = () => { captchaLoad = null; reject(new Error('lib')); };
+                document.head.appendChild(s);
+            });
+        }
+        return captchaLoad.then(() => {
+            const box = $('online-captcha');
+            if (!box || captchaId !== null || !window.turnstile) return;
+            box.hidden = false;
+            captchaId = window.turnstile.render(box, {
+                sitekey: CAPTCHA_KEY, theme: 'dark',
+                callback: (t) => { captchaToken = t; },
+                'expired-callback': () => { captchaToken = ''; },
+            });
+        });
+    }
+    function resetCaptcha() {
+        captchaToken = '';
+        if (captchaId !== null && window.turnstile) { try { window.turnstile.reset(captchaId); } catch (_) {} }
     }
     async function restore() {
         if (!ENABLED || !hasStoredSession()) return;
         try {
             await client();
             const { data } = await sb.auth.getSession();
-            if (data && data.session) setMe(data.session.user);
+            if (data && data.session) setMe(data.session);
         } catch (_) { /* offline: the Online screen tries again */ }
     }
 
@@ -115,7 +161,8 @@ const ONLINE = (() => {
         const m = String(err && err.message || '').toLowerCase();
         if (m.includes('already registered') || m.includes('already been registered')) return 'Deze gebruikersnaam is al bezet. Kies een andere.';
         if (m.includes('invalid login')) return 'Gebruikersnaam of wachtwoord klopt niet.';
-        if (m.includes('password') && (m.includes('6') || m.includes('short') || m.includes('weak'))) return 'Je wachtwoord moet minstens 6 tekens hebben.';
+        if (m.includes('password') && (m.includes('short') || m.includes('weak') || /\d/.test(m))) return `Je wachtwoord moet minstens ${PASS_MIN} tekens hebben.`;
+        if (m.includes('captcha')) return 'Bevestig eerst dat je geen robot bent.';
         if (m.includes('email not confirmed') || m.includes('confirm')) return 'Online staat nog niet goed aan: zet in Supabase "Confirm email" uit (zie ONLINE.md).';
         if (m.includes('email') && m.includes('invalid')) return 'Supabase weigert het adres achter je gebruikersnaam. Zie ONLINE.md, stap 2.';
         if (m.includes('signups not allowed') || m.includes('signup is disabled')) return 'Nieuwe accounts staan uit in Supabase. Zet bij Authentication "Allow new users to sign up" aan.';
@@ -130,24 +177,27 @@ const ONLINE = (() => {
         const user = clean($('online-user').value);
         const pass = $('online-pass').value;
         if (!NAME_OK.test(user)) return say('online-auth-msg', 'Een gebruikersnaam heeft 3 tot 16 tekens: kleine letters, cijfers, een punt of een _.');
-        if (pass.length < 6) return say('online-auth-msg', 'Je wachtwoord moet minstens 6 tekens hebben.');
+        if (pass.length < (signUp ? PASS_MIN : 6)) return say('online-auth-msg', `Je wachtwoord moet minstens ${signUp ? PASS_MIN : 6} tekens hebben.`);
+        if (CAPTCHA_KEY && !captchaToken) { loadCaptcha().catch(() => {}); return say('online-auth-msg', 'Bevestig eerst dat je geen robot bent.'); }
         const go = $('online-auth-go');
         go.disabled = true;
         say('online-auth-msg', '');
         try {
             await client();
             const email = `${user}@${EMAIL_DOMAIN}`;
+            const extra = CAPTCHA_KEY ? { captchaToken } : {};
             const res = signUp
-                ? await sb.auth.signUp({ email, password: pass, options: { data: { username: user } } })
-                : await sb.auth.signInWithPassword({ email, password: pass });
+                ? await sb.auth.signUp({ email, password: pass, options: { data: { username: user }, ...extra } })
+                : await sb.auth.signInWithPassword({ email, password: pass, options: extra });
             if (res.error) throw res.error;
             if (!res.data.session) throw new Error('confirm');
             $('online-pass').value = '';
-            setMe(res.data.session.user);
+            setMe(res.data.session);
             show('friends');
         } catch (err) {
             say('online-auth-msg', authError(err));
         } finally {
+            resetCaptcha();
             go.disabled = false;
         }
     }
@@ -167,7 +217,7 @@ const ONLINE = (() => {
     // ------------------------------------------------- lobby: who is online, challenges
     function startLobby() {
         if (lobby || !me) return;
-        lobby = sb.channel('pr-lobby', { config: { presence: { key: me.id }, broadcast: { self: false } } });
+        lobby = sb.channel('pr-lobby', { config: { private: true, presence: { key: me.id }, broadcast: { self: false } } });
         lobby
             .on('presence', { event: 'sync' }, () => { lobbyState = lobby.presenceState(); renderFriends(); })
             .on('broadcast', { event: 'invite' }, ({ payload }) => onInvite(payload))
@@ -193,6 +243,12 @@ const ONLINE = (() => {
     }
 
     // ------------------------------------------------- friends
+    // the rooms table or its function missing: beveiliging.sql has not been run yet
+    function notSetUp(error) {
+        const m = String(error && (error.code || '') + ' ' + (error.message || '')).toLowerCase();
+        return (m.includes('42p01') || m.includes('pgrst205') || m.includes('pgrst202') || m.includes('does not exist') || m.includes('schema cache'))
+            ? 'Online staat nog niet aan: run eerst beveiliging.sql in Supabase (zie ONLINE.md).' : '';
+    }
     function dbProblem(error) {
         const m = String(error && (error.code || '') + ' ' + (error.message || '')).toLowerCase();
         if (m.includes('42p01') || m.includes('pgrst205') || m.includes('does not exist') || m.includes('schema cache')) {
@@ -359,12 +415,14 @@ const ONLINE = (() => {
         });
         $('online-auth-go').textContent = up ? 'Account maken' : 'Inloggen';
         $('online-pass').autocomplete = up ? 'new-password' : 'current-password';
+        $('online-pass').placeholder = up ? `minstens ${PASS_MIN} tekens` : 'je wachtwoord';
         say('online-auth-msg', '');
     }
     async function open() {
         if (STATE.screen !== 'online') gotoScreen('online');
         if (!me && ENABLED && hasStoredSession()) await restore();
         show(me ? 'friends' : 'login');
+        if (!me && ENABLED && CAPTCHA_KEY) loadCaptcha().catch(() => {});
     }
     async function back() {
         if (view === 'wait' || view === 'land') { await leaveRoom(); show(me ? 'friends' : 'login'); return; }
@@ -390,11 +448,11 @@ const ONLINE = (() => {
         }));
         const codeIn = $('online-code-in');
         codeIn.addEventListener('input', () => {
-            codeIn.value = codeIn.value.replace(/\D/g, '').slice(0, 4);
-            $('online-join').disabled = codeIn.value.length !== 4;
+            codeIn.value = codeIn.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, '').slice(0, CODE_LEN);
+            $('online-join').disabled = codeIn.value.length !== CODE_LEN;
             say('online-code-msg', '');
         });
-        codeIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && codeIn.value.length === 4) $('online-join').click(); });
+        codeIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && codeIn.value.length === CODE_LEN) $('online-join').click(); });
         $('online-join').addEventListener('click', () => joinRoom(codeIn.value));
         $('online-copy').addEventListener('click', async () => {
             if (!room) return;
@@ -413,7 +471,7 @@ const ONLINE = (() => {
     //           over, wantAgain: { me, opp }, oppGone, invite }
     function roomChannel(code) {
         return sb.channel('pr-room-' + code, {
-            config: { presence: { key: me.id }, broadcast: { self: false, ack: false } },
+            config: { private: true, presence: { key: me.id }, broadcast: { self: false, ack: false } },
         });
     }
     function others(ch) {
@@ -529,9 +587,16 @@ const ONLINE = (() => {
         try {
             await client();
             for (let tries = 0; tries < 6; tries++) {
-                const code = String(1000 + Math.floor(Math.random() * 9000));
+                const code = newCode();
+                // the room's row first: it says who may use the channel (online.sql)
+                const ins = await sb.from('rooms').insert({ code, guest: opts.invite ? opts.invite.id : null });
+                if (ins.error) {
+                    if (String(ins.error.code) === '23505') continue;      // that code is taken: another
+                    say('online-code-msg', notSetUp(ins.error) || 'Er ging iets mis bij het maken van een code. Probeer het nog eens.');
+                    return;
+                }
                 const ch = await enter(code, 'host');
-                if (!ch) continue;
+                if (!ch) { sb.from('rooms').delete().eq('code', code).then(() => {}, () => {}); continue; }
                 room = { code, role: 'host', ch, opp: null, started: false, over: false, wantAgain: { me: false, opp: false },
                          invite: opts.invite || null, kind: opts.kind || 'match', lands: {} };
                 wireRoom(ch);
@@ -546,13 +611,31 @@ const ONLINE = (() => {
             $('online-make').disabled = false;
         }
     }
+    function newCode() {
+        const r = new Uint32Array(CODE_LEN);
+        crypto.getRandomValues(r);
+        return Array.from(r, v => CODE_ABC[v % CODE_ABC.length]).join('');
+    }
+    // fromInvite: the id of the friend who challenged you; the room must be theirs
     async function joinRoom(code, fromInvite) {
-        if (!me || !/^\d{4}$/.test(code)) return;
+        code = String(code || '').toUpperCase();
+        if (!me || !CODE_OK.test(code)) return;
         await leaveRoom();
         $('online-join').disabled = true;
         say('online-code-msg', fromInvite ? '' : 'Zoeken…', true);
         try {
             await client();
+            // take the guest's place in the room (online.sql): only then may you use its channel
+            const j = await sb.rpc('pr_join_room', { p_code: code });
+            const why = j.error ? String(j.error.message || '') : '';
+            if (j.error || (fromInvite && j.data !== fromInvite)) {
+                if (fromInvite) { show('friends'); say('online-add-msg', 'Die uitdaging bestaat niet meer.'); }
+                else say('online-code-msg', why.includes('pr_own_room') ? 'Dat is je eigen code.'
+                    : why.includes('pr_room_full') ? 'Deze wedstrijd is al vol.'
+                    : why.includes('pr_no_room') ? 'Er is geen wedstrijd met deze code.'
+                    : notSetUp(j.error) || 'Dat lukte niet. Probeer het nog eens.');
+                return;
+            }
             const ch = await enter(code, 'guest');
             if (!ch) {
                 if (fromInvite) { show('friends'); say('online-add-msg', 'Die uitdaging bestaat niet meer.'); }
@@ -574,7 +657,7 @@ const ONLINE = (() => {
         } catch (_) {
             say('online-code-msg', 'Geen verbinding. Ben je online?');
         } finally {
-            $('online-join').disabled = ($('online-code-in').value || '').length !== 4;
+            $('online-join').disabled = ($('online-code-in').value || '').length !== CODE_LEN;
         }
     }
     async function leaveRoom() {
@@ -585,6 +668,7 @@ const ONLINE = (() => {
         try { send({ t: 'bye' }); } catch (_) {}
         room = null;
         try { r.ch.send({ type: 'broadcast', event: 'm', payload: { t: 'bye' } }); } catch (_) {}
+        if (r.role === 'host') sb.from('rooms').delete().eq('code', r.code).then(() => {}, () => {});   // the code is free again
         setTimeout(() => closePeer(r), 200);        // let the bye go out first
         try { await sb.removeChannel(r.ch); } catch (_) {}
         setStatus('menu');
@@ -634,7 +718,7 @@ const ONLINE = (() => {
         const friend = friends.find(f => f.id === p.from && f.kind === 'friend');
         if (!friend) return;
         // already in a match or about to start one: say no straight away
-        if (room || STATE.screen === 'playing') { shout('answer', { to: p.from, code: p.code, ok: false, busy: true }); return; }
+        if (room || STATE.screen === 'playing') { shout('answer', { to: p.from, from: me.id, code: p.code, ok: false, busy: true }); return; }
         invite = p;
         $('online-invite-title').textContent = `${p.name} daagt je uit`;
         $('online-invite-sub').textContent =
@@ -662,15 +746,16 @@ const ONLINE = (() => {
         const p = invite;
         hideInvite();
         if (!p) return;
-        if (!timedOut) shout('answer', { to: p.from, code: p.code, ok });
+        if (!timedOut) shout('answer', { to: p.from, from: me.id, code: p.code, ok });
         if (!ok) return;
         if (STATE.screen !== 'online') gotoScreen('online');
         show('code');
         say('online-code-msg', `Verbinden met ${p.name}…`, true);
-        joinRoom(p.code, true);
+        joinRoom(p.code, p.from);
     }
     function onAnswer(p) {
         if (!me || !p || p.to !== me.id || !room || room.code !== p.code || room.started || p.ok) return;
+        if (room.invite && p.from !== room.invite.id) return;        // only the one you challenged can say no
         const who = room.invite ? room.invite.username : 'Je vriend';
         $('online-wait-lead').textContent = p.busy ? `${who} is al bezig met een wedstrijd.` : `${who} wil nu niet spelen.`;
         clearTimeout(waitTimer);

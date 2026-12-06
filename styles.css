@@ -3646,7 +3646,8 @@ html .splash__name { color: #fff; font-weight: 900; }
 .o-msg--good { border-left-color: #3fbf5a; }
 .o-or { display: flex; align-items: center; gap: 12px; color: var(--dim); font: italic 700 15px/1 var(--font-text); }
 .o-or::before, .o-or::after { content: ''; flex: 1; height: 1px; background: var(--edge); }
-.o-code-input { height: 64px !important; font-size: 36px !important; letter-spacing: .3em; text-align: center; }
+.o-code-input { height: 64px !important; font-size: 32px !important; letter-spacing: .25em; text-align: center; text-transform: uppercase; }
+.o-captcha { min-height: 65px; }
 
 /* the head: title, and the field to add a friend */
 .o-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 20px; }
@@ -3741,21 +3742,21 @@ html .splash__name { color: #fff; font-weight: 900; }
 .o-team--blue { border-right: 10px solid var(--blue); text-align: right; }
 .o-team--wait { color: var(--dim); }
 .o-vs b { color: var(--dim); font: italic 800 20px/1 var(--font-cond); }
-.o-code { display: flex; gap: 10px; }
+.o-code { display: flex; gap: 8px; }
 .o-code span {
     display: grid;
     place-items: center;
-    width: clamp(56px, 16vw, 96px);
-    height: clamp(68px, 19vw, 116px);
+    width: clamp(40px, 12.5vw, 80px);
+    height: clamp(54px, 16vw, 100px);
     border: 1px solid var(--amber);
     border-radius: 3px;
     background: var(--pit);
     color: #fff;
-    font: italic 900 clamp(40px, 12vw, 72px)/1 var(--font-cond);
+    font: italic 900 clamp(30px, 9vw, 60px)/1 var(--font-cond);
 }
 @media (orientation: landscape) and (max-height: 519px) {
     .o-center { gap: 10px; padding-top: 4px; }
-    .o-code span { width: 54px; height: 64px; font-size: 40px; }
+    .o-code span { width: 44px; height: 58px; font-size: 34px; }
     .o-team { padding: 10px 14px; }
 }
 
@@ -3921,3 +3922,6 @@ html .splash__name { color: #fff; font-weight: 900; }
     .set__list { gap: 6px; }
     .set__tune { gap: 8px; }
 }
+
+/* the privacy link in the note about the statistics */
+.home__note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

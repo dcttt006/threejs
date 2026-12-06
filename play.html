@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,500;1,600;1,700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&family=Saira+Condensed:wght@900&family=Barlow+Semi+Condensed:wght@700&family=Montserrat:wght@500;600;700;800&family=Silkscreen&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=151">
+    <link rel="stylesheet" href="styles.css?v=152">
 </head>
 <body>
     <!-- shared icons -->
@@ -130,7 +130,7 @@
         </main>
 
         <!-- shown only while statistics are on (game.stats.js) -->
-        <p class="home__note" id="stats-note" hidden>Deze game houdt anoniem bij hoe er gespeeld wordt: apparaat, gekozen namen en uitslagen. Geen IP-adressen of accounts.</p>
+        <p class="home__note" id="stats-note" hidden>Deze game houdt anoniem bij hoe er gespeeld wordt: apparaat, gekozen namen en uitslagen. Geen IP-adressen of accounts. <a href="privacy.html">Privacy</a></p>
     </div>
 
     <!-- ============ SETUP ============ -->
@@ -521,8 +521,9 @@
                     </label>
                     <label class="field" for="online-pass">
                         <span class="field__label">Wachtwoord</span>
-                        <input id="online-pass" class="field__input" type="password" autocomplete="current-password" placeholder="minstens 6 tekens">
+                        <input id="online-pass" class="field__input" type="password" autocomplete="current-password" placeholder="je wachtwoord">
                     </label>
+                    <div class="o-captcha" id="online-captcha" hidden></div>
                     <p class="o-msg" id="online-auth-msg" role="alert" hidden></p>
                     <button class="btn" type="submit" id="online-auth-go">Inloggen</button>
                     <p class="o-hint">Je hebt alleen een gebruikersnaam en een wachtwoord nodig. Geen e-mail.</p>
@@ -555,7 +556,7 @@
                     <div class="o-or">of</div>
                     <label class="field" for="online-code-in">
                         <span class="field__label">Code van je vriend</span>
-                        <input id="online-code-in" class="field__input o-code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off">
+                        <input id="online-code-in" class="field__input o-code-input" type="text" inputmode="text" maxlength="6" placeholder="ABC234" autocomplete="off" autocapitalize="characters" spellcheck="false">
                     </label>
                     <p class="o-msg" id="online-code-msg" role="status" hidden></p>
                     <button class="btn btn--line" type="button" id="online-join" disabled>Meedoen</button>
@@ -777,15 +778,15 @@
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" integrity="sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
     <script src="game.core.js?v=229"></script>
     <script src="game.screen.js?v=68"></script>
     <script src="game.stadium.js?v=141"></script>
     <script src="game.ui.js?v=142"></script>
     <script src="game.wk.js?v=118"></script>
-    <script src="stats.config.js?v=116"></script>
+    <script src="stats.config.js?v=117"></script>
     <script src="game.stats.js?v=118"></script>
     <script src="game.players.js?v=1"></script>
     <script src="game.js?v=158"></script>
@@ -794,6 +795,6 @@
     <script src="game.varroom.js?v=1"></script>
     <script src="game.var.js?v=2"></script>
     <script src="game.latje.js?v=1"></script>
-    <script src="game.online.js?v=8"></script>
+    <script src="game.online.js?v=9"></script>
 </body>
 </html>

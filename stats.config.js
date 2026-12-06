@@ -10,4 +10,6 @@
 const STATS_CONFIG = {
     url: 'https://rgyvgdsizfrgikgsomac.supabase.co',
     key: 'sb_publishable_Y4YP209t5x_FjGDOh4_tXQ_zBhV80lq',   // publishable: safe to be public
+    // a Cloudflare Turnstile site key turns on the CAPTCHA for online accounts (ONLINE.md, stap 4)
+    captcha: '',
 };

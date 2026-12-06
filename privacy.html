@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pitch Royale · Privacy</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <style>
+        :root { color-scheme: dark; }
+        body { margin: 0; background: #0d1210; color: #e8ece8; font: 16px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; }
+        main { max-width: 680px; margin: 0 auto; padding: 32px 16px 56px; }
+        h1 { font-size: 30px; margin: 0 0 4px; }
+        h2 { font-size: 19px; margin: 32px 0 6px; }
+        p, li { color: #c6ccc6; }
+        ul { padding-left: 20px; }
+        a { color: #ffc21a; }
+        .en { margin-top: 40px; padding-top: 20px; border-top: 1px solid #2a332e; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Privacy</h1>
+    <p>Pitch Royale is een spel in je browser. Dit is wat het bijhoudt, en wat niet.</p>
+
+    <h2>Statistieken (anoniem)</h2>
+    <p>Om te zien hoe het spel gebruikt wordt, stuurt het een paar regels naar een database (Supabase):</p>
+    <ul>
+        <li>dat er een bezoek was en hoe lang het spel open stond;</li>
+        <li>gespeelde wedstrijden: de namen die je intypte, de uitslag, het niveau en het stadion;</li>
+        <li>het soort apparaat, het besturingssysteem, de browser, de schermgrootte, de taal en de site waar je vandaan kwam.</li>
+    </ul>
+    <p>Een bezoeker is een willekeurige code die in je eigen browser bewaard wordt (localStorage). Er wordt geen IP-adres, account of precieze locatie opgeslagen, en er zijn geen cookies of advertenties.</p>
+    <p>Liever niet? Zet <em>Global Privacy Control</em> of <em>Do Not Track</em> aan in je browser: dan stuurt het spel niets. Je kunt de code ook wissen door de sitegegevens van deze site te verwijderen.</p>
+
+    <h2>Online spelen (alleen als je een account maakt)</h2>
+    <ul>
+        <li>Je account bestaat uit een gebruikersnaam en een wachtwoord; het wachtwoord wordt versleuteld opgeslagen. Er is geen e-mailadres nodig.</li>
+        <li>Je vrienden, vriendschapsverzoeken en de uitslagen van online wedstrijden worden bewaard. Alleen jij en de betrokken vriend zien ze.</li>
+        <li>Tijdens een wedstrijd proberen de twee browsers rechtstreeks met elkaar te verbinden (WebRTC). Dan zien ze elkaars IP-adres; het spel slaat dat nergens op.</li>
+    </ul>
+
+    <h2>Gegevens laten wissen</h2>
+    <p>Wil je dat je account of je gegevens verwijderd worden? Stuur een bericht via de plek waar je het spel vond (bijvoorbeeld Reddit), met je gebruikersnaam.</p>
+
+    <div class="en">
+        <h2>In English</h2>
+        <p>The game sends anonymous usage rows (visits, play time, finished matches, device type, browser, screen size, language and referring site) tagged with a random id stored in your browser. No IP address, no cookies, no ads. Turn on Global Privacy Control or Do Not Track and nothing is sent. Online play stores a username, a hashed password, your friends and your match results; during a match the two browsers may connect directly (WebRTC) and see each other's IP address, which is not stored. To have your data deleted, message the developer where you found the game.</p>
+    </div>
+
+    <p><a href="index.html">Terug naar het spel</a></p>
+</main>
+</body>
+</html>
