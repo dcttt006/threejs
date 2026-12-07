@@ -430,7 +430,8 @@ const STADIUMS = [
         screen: 'att',                 // the board over the middle: the match, the score in a ribbon under it
         wk: true,
         capacity: '80.000',
-        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // y: the model's lowest point is a steel leg 3.4 m under the street, so the grass stands 1.31 over it in rough-fit units
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 1.31 },
         look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b92dc, 0xd8e6f2] },
         view: { lookZ: -15 },
     },
