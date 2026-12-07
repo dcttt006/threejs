@@ -7,7 +7,7 @@
 #   - OSM: the bowl's front (128 x 81 m), the outline, the two roofs over the sides (36 m high, 62 m
 #     deep over the upper decks), the scoreboard tower over the north end (60 m), the Hawks Nest's wedge
 #   - the photos: the white arches over both roofs, the sides' lower bowl, suites and upper deck under
-#     the roofs, the south end's two tiers with its board, the open north end with the steep Hawks Nest
+#     the roofs, the south end's two tiers with its board between them, the open north end with the steep Hawks Nest
 #     rising to the tower's tall World Cup board (FIFA WORLD CUP 2026, the emblem, SEATTLE) and a
 #     screen on each corner showing the match; the blue ribbons with SEATTLE
 # Estimated: the rows, the roofs' slope, the arches' height (58 m), the boards' sizes.
@@ -378,7 +378,8 @@ def foliage_tex():
     t = np.ones((128, 128, 3), 'f') * np.array((0.05, 0.09, 0.03), 'f'); return np.clip(t * (1 + 0.35 * vnoise(128, 128, 6, 6) + 0.2 * rng.normal(0, 1, (128, 128)).astype('f'))[..., None], 0, 1)
 
 
-def city_f(t, y, x): t[((x % 24) > 6) & ((x % 24) < 17) & ((y % 24) > 7) & ((y % 24) < 18)] = (0.10, 0.11, 0.13)
+def city_f(t, y, x): t[((x % 24) > 6) & ((x % 24) < 17) & ((y % 24) > 7) & ((y % 24) < 18)] = (0.20, 0.25, 0.31)
+def glass_f(t, y, x): t[(x % 16) < 1] *= 1.35; t[(y % 24) < 2] *= 1.5; t[((y % 24) > 12) & ((y % 24) < 16)] *= .82
 
 
 
@@ -391,7 +392,8 @@ conc = principled('M_Concrete', (0.58, 0.58, 0.57), 0.9); conc_dk = principled('
 dark = principled('M_Dark', (0.02, 0.02, 0.024), 0.9); white_p = principled('M_White', (0.82, 0.82, 0.80), 0.6)
 steel_w = principled('M_SteelWhite', (0.85, 0.85, 0.84), 0.45); roof_m = principled('M_RoofTop', (0.42, 0.44, 0.46), 0.6)
 IM = {n: image_material('M_' + n, load_asset(n + '.png'), 0.8) for n in ('fascia', 'boards', 'glass', 'skin', 'truss', 'ground')}
-city = [image_material('M_City%d' % k, painted('lu_city%d' % k, tex(96, 96, c, city_f)), .9) for k, c in enumerate(((.62, .64, .66), (.52, .56, .60), (.70, .70, .68)))]
+city = [image_material('M_City%d' % k, painted('lu_city%d' % k, tex(96, 96, c, city_f)), .9) for k, c in enumerate(((.62, .64, .66), (.52, .56, .60), (.70, .68, .62)))]
+city += [image_material('M_City%d' % (3 + k), painted('lu_city%d' % (3 + k), np.clip(tex(96, 96, c, glass_f), 0, 1)), .5) for k, c in enumerate(((.26, .38, .50), (.10, .13, .17), (.36, .47, .56)))]
 foliage = image_material('M_Foliage', painted('lu_foliage', foliage_tex()), .95); trunk = principled('M_Trunk', (0.16, 0.12, 0.09), 0.9)
 
 # ================================================================ the plan (metres; the pitch at z = 0 and the ground round it as high)
@@ -458,7 +460,8 @@ def colour(p, k, q, s):
     return G2 if g < .04 else G1 if h < .25 else N2 if h < .55 else N1
 
 
-SIDE = lambda p: abs(p.y) > 40 and abs(p.x) < 110                    # the sides under the roofs
+X_CUT = 88.0                                                         # the sides' upper decks end here, before the corner screens (the photos)
+SIDE = lambda p: abs(p.y) > 40 and -110 < p.x < X_CUT                # the sides under the roofs
 SOUTH = lambda p: p.x < -58 and abs(p.y) <= 40                       # the south end's two tiers
 NORTH = lambda p: p.x > 58                                           # the open north end: the lower bowl only, then the Hawks Nest
 
@@ -528,18 +531,79 @@ tunnel = lambda p, k: p.y > 0 and abs(p.x) < 3.2 and k < 9
 tier('Low', FRONT, LOW, ALL, colour, keep=lambda p, k: not (NORTH(p) and k >= 12), gone=tunnel, z0=.38, mouths=((11, 4, 11),), aisle=3)
 # the upper decks over the sides and the south end, the suites under their fronts
 UP = [(29.5 + .84 * k, 30.34 + .84 * k, 19.5 + .52 * (k + 1)) for k in range(34)]
-tier('Up', FRONT, UP, ALL, colour, keep=lambda p, k: SIDE(p) or (SOUTH(p) and k < 30), z0=.52, mouths=((8, 4, 10), (21, 4, 10)), aisle=3)
-# the Hawks Nest: a steep wedge of bleachers rising from the north end to the tower (OSM: x 75-113)
-bm, se = bmesh.new(), bmesh.new(); hn = 0
-for k in range(34):
-    x0 = 70.0 + 1.05 * k; z = 2.5 + .66 * k; hw = max(6.0, 26.0 - (x0 - 72.0) * 0.52)
-    face(bm, [(x0, -hw, z), (x0, hw, z), (x0 + 1.05, hw, z), (x0 + 1.05, -hw, z)], UPV, 0)
-    face(bm, [(x0, -hw, z - .66), (x0, hw, z - .66), (x0, hw, z), (x0, -hw, z)], Vector((-1, 0, 0)), 1)
-    n = int(2 * hw / SEAT_W); hn += n
-    face(se, [(x0 + .3, -hw + .5, z + .42), (x0 + .3, hw - .5, z + .42), (x0 + .7, hw - .5, z + .42), (x0 + .7, -hw + .5, z + .42)], UPV, (k // 4) % 2, [(0, 0), (n, 0), (n, .45), (0, .45)])
-    face(se, [(x0 + .7, -hw + .5, z + .42), (x0 + .7, hw - .5, z + .42), (x0 + .78, hw - .5, z + .84), (x0 + .78, -hw + .5, z + .84)], Vector((-1, 0, 0)), (k // 4) % 2, [(0, .45), (n, .45), (n, 1), (0, 1)])
-    for sy in (-1, 1): face(bm, [(x0, sy * hw, 0), (x0 + 1.05, sy * hw, 0), (x0 + 1.05, sy * hw, z), (x0, sy * hw, z)], Vector((0, sy, 0)), 1)
-new_obj('HawksNest', bm, '02_Bowl', [conc, conc_dk]); new_obj('Seats_HawksNest', se, '03_Seats', seat_cols); SEATS['HawksNest'] = hn
+tier('Up', FRONT, UP, ALL, colour, keep=lambda p, k: SIDE(p) or (SOUTH(p) and k < 30), gone=lambda p, k: SOUTH(p) and abs(p.y) < 4.6 and k >= 14, z0=.52, mouths=((8, 4, 10), (21, 4, 10)), aisle=3)
+# the north end behind the lower bowl's 12 rows (the photos of Belgium - Egypt): a walkway, a wide band
+# of 12 rows between the corners, and on the podium behind it the Hawks Nest, a steep wedge of
+# bleachers narrowing to the tower (OSM: x 75-113)
+def cross(d, ax, val, pred):
+    # where the bowl's line at d out crosses x (ax 0) or y (ax 1) = val
+    for i in range(FRONT.N):
+        a_, b_ = FRONT.P(i, 0, d), FRONT.P(i, 1, d)
+        if (a_[ax] - val) * (b_[ax] - val) <= 0 and abs(b_[ax] - a_[ax]) > 1e-9:
+            q_ = a_.lerp(b_, (val - a_[ax]) / (b_[ax] - a_[ax]))
+            if pred(q_): return q_
+    raise ValueError((d, ax, val))
+
+
+def xprism(bm_, x0, x1, yz, mat):
+    # a slab between x0 and x1 with the outline yz
+    cy_, cz_ = sum(q_[0] for q_ in yz) / len(yz), sum(q_[1] for q_ in yz) / len(yz)
+    face(bm_, [(x0, y, z) for y, z in yz], Vector((-1, 0, 0)), mat); face(bm_, [(x1, y, z) for y, z in yz], Vector((1, 0, 0)), mat)
+    for k in range(len(yz)):
+        (ya, za), (yb, zb) = yz[k], yz[(k + 1) % len(yz)]
+        face(bm_, [(x0, ya, za), (x0, yb, zb), (x1, yb, zb), (x1, ya, za)], Vector((0, (ya + yb) / 2 - cy_, (za + zb) / 2 - cz_)), mat)
+
+
+BAND_X, BAND_HW, POD_Z, NEST_X, NEST_END = 76.5, 34.0, 12.6, 88.5, 106.8
+def bleachers(bm_, se_, x0, z0, rows, dx, dz, hw_fn, base, salt):
+    n_all = 0
+    for k in range(rows):
+        xa, xb = x0 + dx * k, x0 + dx * (k + 1); z = z0 + dz * (k + 1); hw = hw_fn(k)
+        face(bm_, [(xa, -hw, z), (xa, hw, z), (xb, hw, z), (xb, -hw, z)], UPV, 0)
+        face(bm_, [(xa, -hw, z - dz), (xa, hw, z - dz), (xa, hw, z), (xa, -hw, z)], Vector((-1, 0, 0)), 1)
+        for sy in (-1, 1): face(bm_, [(xa, sy * hw, base), (xb, sy * hw, base), (xb, sy * hw, z), (xa, sy * hw, z)], Vector((0, sy, 0)), 1)
+        nb = max(1, round(2 * hw / 8.6)); bw = 2 * hw / nb                 # the blocks between the aisles
+        for j in range(nb):
+            ya, yb = -hw + j * bw + .45, -hw + (j + 1) * bw - .45; n = int((yb - ya) / SEAT_W); n_all += n
+            m = N2 if h01(k // 3, j, salt) < .4 else N1
+            face(se_, [(xa + .3, ya, z + .42), (xa + .3, yb, z + .42), (xa + .62, yb, z + .42), (xa + .62, ya, z + .42)], UPV, m, [(0, 0), (n, 0), (n, .45), (0, .45)])
+            face(se_, [(xa + .62, ya, z + .42), (xa + .62, yb, z + .42), (xa + .70, yb, z + .84), (xa + .70, ya, z + .84)], Vector((-1, 0, 0)), m, [(0, .45), (n, .45), (n, 1), (0, 1)])
+    return n_all
+
+
+D_N, Z_N = LOW[11][1], LOW[11][2]
+bm, se, fn_ = bmesh.new(), bmesh.new(), bmesh.new(); hn = 0
+for i in range(FRONT.N):                                             # the walkway behind the 12 rows
+    a_, b_ = FRONT.P(i, 0, D_N), FRONT.P(i, 1, D_N)
+    if a_.x < 58 or b_.x < 58 or max(abs(a_.y), abs(b_.y)) > BAND_HW: continue
+    face(bm, [(a_.x, a_.y, Z_N), (b_.x, b_.y, Z_N), (BAND_X, b_.y, Z_N), (BAND_X, a_.y, Z_N)], UPV, 0)
+for sy in (-1, 1):
+    q_ = cross(D_N, 1, sy * (BAND_HW - 1.5), lambda q_: q_.x > 58)
+    face(bm, [(q_.x - 2, sy * BAND_HW, 0), (BAND_X, sy * BAND_HW, 0), (BAND_X, sy * BAND_HW, Z_N + 1.1), (q_.x - 2, sy * BAND_HW, Z_N + 1.1)], Vector((0, sy, 0)), 1)
+    for k in range(5): abox(bm, BAND_X - 3.6, BAND_X - .8, sy * (6.0 + k * 5.4) - 1.9, sy * (6.0 + k * 5.4) + 1.9, Z_N, Z_N + 2.5, 2)   # the white boxes along it
+BAND_Z0 = Z_N + 1.5
+face(fn_, [(BAND_X, BAND_HW, Z_N), (BAND_X, -BAND_HW, Z_N), (BAND_X, -BAND_HW, BAND_Z0), (BAND_X, BAND_HW, BAND_Z0)], Vector((-1, 0, 0)), 0, [(0, 0), (2 * BAND_HW / 48, 0), (2 * BAND_HW / 48, 1), (0, 1)])
+BAND_DZ = (POD_Z - BAND_Z0) / 12
+hn += bleachers(bm, se, BAND_X, BAND_Z0, 12, .85, BAND_DZ, lambda k: BAND_HW, 0.0, 31)
+BX1 = BAND_X + 12 * .85
+face(bm, [(BX1, -BAND_HW, POD_Z), (BX1, BAND_HW, POD_Z), (NEST_END, BAND_HW, POD_Z), (NEST_END, -BAND_HW, POD_Z)], UPV, 1)       # the podium
+for sy in (-1, 1):
+    face(bm, [(BX1, sy * BAND_HW, 0), (NEST_END, sy * BAND_HW, 0), (NEST_END, sy * BAND_HW, POD_Z + 1.1), (BX1, sy * BAND_HW, POD_Z + 1.1)], Vector((0, sy, 0)), 1)
+    face(bm, [(NEST_END, sy * 9.2, 0), (NEST_END, sy * BAND_HW, 0), (NEST_END, sy * BAND_HW, POD_Z + 1.1), (NEST_END, sy * 9.2, POD_Z + 1.1)], Vector((1, 0, 0)), 1)
+    abox(bm, 95.0, 105.5, sy * 28.5 - 4.0, sy * 28.5 + 4.0, POD_Z, POD_Z + 4.2, 1)                                             # the stalls beside the wedge
+NEST_Z0, NEST_ROWS = POD_Z + 1.5, 22; NEST_DX = (NEST_END - .6 - NEST_X) / NEST_ROWS
+NEST_HW = lambda k: 26.5 - (26.5 - 9.0) * k / (NEST_ROWS - 1)
+face(fn_, [(NEST_X, 26.5, POD_Z), (NEST_X, -26.5, POD_Z), (NEST_X, -26.5, NEST_Z0), (NEST_X, 26.5, NEST_Z0)], Vector((-1, 0, 0)), 0, [(0, 0), (53 / 48, 0), (53 / 48, 1), (0, 1)])
+hn += bleachers(bm, se, NEST_X, NEST_Z0, NEST_ROWS, NEST_DX, .56, NEST_HW, POD_Z, 57)
+# the blue walls closing the sides' ends: the lower bowl's at x 58, the upper decks' at X_CUT
+for sy in (-1, 1):
+    ok = lambda q_: q_.y * sy > 30 and q_.x > 0
+    ya, yb = cross(D_N, 0, 58.0, ok).y, cross(LOW[-1][1] + .9, 0, 58.0, ok).y
+    xprism(bm, 57.0, 59.8, [(ya, 0), (yb, 0), (yb, LOW[-1][2] + 1.2), (ya, Z_N + 1.2)], 3)
+    yc, yd = cross(LOW[-1][1] + .6, 0, X_CUT, ok).y, cross(UP[-1][1] + 3, 0, X_CUT, ok).y
+    xprism(bm, X_CUT - 1.7, X_CUT + 1.7, [(yc, 0), (yd, 0), (yd, UP[-1][2] + 1.3), (yc, 19.8)], 3)
+blue_wall = principled('M_BlueWall', (0.035, 0.075, 0.36), 0.8)
+new_obj('HawksNest', bm, '02_Bowl', [conc, conc_dk, white_p, blue_wall]); new_obj('Seats_HawksNest', se, '03_Seats', seat_cols); new_obj('NestFascia', fn_, '02_Bowl', [IM['fascia']]); SEATS['HawksNest'] = hn
 print('SEATS', SEATS, sum(SEATS.values()))
 
 # ================================================================ the walls, the ribbons, the suites
@@ -571,10 +635,11 @@ strip(fs, D_L + .9, Z_L, Z_L + 1.0, 0, uv_w=48.0, keep=UPK); strip(gl, D_L + 1.2
 flat(bm, D_L + .9, 29.5, 19.0, 2, -UPV, keep=UPK); strip(fs, 29.2, 18.0, 19.5, 0, uv_w=48.0, keep=UPK); flat(bm, 29.2, 29.5, 19.5, 2, keep=UPK)
 flat(bm, D_U, D_U + 3, Z_U + .1, 0, keep=SIDE); strip(bm, D_U, Z_U, Z_U + 1.1, 2, keep=SIDE)
 flat(bm, D_S, D_S + 3, Z_S + .1, 0, keep=SOUTH); strip(bm, D_S, Z_S, Z_S + 1.1, 2, keep=SOUTH)
+strip(bm, D_L + .9, 0, Z_L + .1, 1, keep=lambda p: NORTH(p) and SIDE(p))
 # the outside of the stands: concrete frames and dark glass up to their tops
 for i in range(FRONT.N):
     m = FRONT.P(i, .5, 30)
-    if NORTH(m): continue
+    if NORTH(m) and not SIDE(FRONT.P(i, .5, D_U)): continue
     d_b, z_b = (D_U + 3, Z_U + 1.1) if SIDE(m) else (D_S + 3, Z_S + 1.1) if SOUTH(m) else (D_U + 3, Z_U + 1.1)
     a, b = FRONT.P(i, 0, d_b), FRONT.P(i, 1, d_b); L = (b - a).length
     face(bm, [a, b, b + UPV * z_b, a + UPV * z_b], FRONT.nrm(i), 3, [(0, 0), (L / 8, 0), (L / 8, z_b / 8), (0, z_b / 8)])
@@ -623,17 +688,34 @@ U = lambda a, b, c, d: [(a, c), (b, c), (b, d), (a, d)]
 abox(bm, 106.8, 113.2, -9.2, 9.2, 0, 60.0, 0)
 TX, TW, TZ0, TZ1 = 106.6, 13.0, 25.0, 57.0
 face(sf_, [Vector((TX, TW / 2, TZ0)), Vector((TX, -TW / 2, TZ0)), Vector((TX, -TW / 2, TZ1)), Vector((TX, TW / 2, TZ1))], Vector((-1, 0, 0)), 0, U(0, .25, 0, 1))
-for sy in (-1, 1):                                                   # the corner screens, turned to the middle
-    c = Vector((99.0, sy * 43.0, 0)); nm = Vector((-1.0, -sy * .55, 0)).normalized(); r = Vector((nm.y, -nm.x, 0)) * -1
-    a, b = c - r * 8.0, c + r * 8.0
-    face(sf_, [a + UPV * 19.0, b + UPV * 19.0, b + UPV * 28.0, a + UPV * 28.0], nm, 0, U(.25, .75, 1 - 576 / 1024, 1))
-    obox(bm, c - nm * .7 + UPV * 23.5, r.normalized(), (-nm).normalized(), UPV, 8.5, .6, 5.0, 0)
-    tube(bm, c - nm * 1.6, c - nm * 1.6 + UPV * 19.0, .6, 0, 8, step=99)
-SX, SW, SZ0, SZ1 = -116.0, 32.0, 31.0, 41.0
+for sy in (-1, 1):                                                   # the corner screens on their towers, turned to the middle
+    c = Vector((97.0, sy * 47.0, 0)); nm = Vector((-1.0, -sy * .55, 0)).normalized(); r = Vector((nm.y, -nm.x, 0)) * -1
+    HWS, ZS0 = 9.5, 20.0; ZS1 = ZS0 + 2 * HWS * 9 / 16
+    a, b = c - r * HWS, c + r * HWS
+    face(sf_, [a + UPV * ZS0, b + UPV * ZS0, b + UPV * ZS1, a + UPV * ZS1], nm, 0, U(.25, .75, 1 - 576 / 1024, 1))
+    obox(bm, c - nm * .7 + UPV * (ZS0 + ZS1) / 2, r.normalized(), (-nm).normalized(), UPV, HWS + .5, .6, (ZS1 - ZS0) / 2 + .5, 0)
+    obox(bm, c - nm * 3.6 + UPV * (ZS1 / 2), r.normalized(), (-nm).normalized(), UPV, 4.2, 2.4, ZS1 / 2, 1)
+# the south end (the photo of the attendance board): the board between the tiers, in the suites' band;
+# over the upper tier a board on each corner and the flag tower in the gap in the middle
+SX = FC.x - FA - LOW[-1][1] - .55; SW = 17.0; SZ0 = LOW[-1][2] + .9; SZ1 = SZ0 + SW * 448 / 1536
 face(sf_, [Vector((SX, -SW / 2, SZ0)), Vector((SX, SW / 2, SZ0)), Vector((SX, SW / 2, SZ1)), Vector((SX, -SW / 2, SZ1))], Vector((1, 0, 0)), 0, U(.25, 1, 0, 448 / 1024))
-abox(bm, SX - 1.6, SX - .1, -SW / 2 - .6, SW / 2 + .6, SZ0 - .6, SZ1 + .6, 0)
-for y in (-12, 0, 12): tube(bm, Vector((SX - 1, y, 0)), Vector((SX - 1, y, SZ0)), .5, 0, 8, step=99)
-new_obj('ScreenBody', bm, '04_Roof', [body_mat]); SCREEN_FACES = [new_obj('ScreenFace_0', sf_, '04_Roof', [live])]
+abox(bm, SX - .5, SX - .05, -SW / 2 - .35, SW / 2 + .35, SZ0 - .3, SZ1 + .3, 0)
+TOPX, TOPZ = FC.x - FA - UP[29][1] - 2.0, UP[29][2] + 3.0
+for sy in (-1, 1):
+    yc = sy * 24.0; HWT = 8.0
+    face(sf_, [Vector((TOPX, yc - HWT, TOPZ)), Vector((TOPX, yc + HWT, TOPZ)), Vector((TOPX, yc + HWT, TOPZ + 9.0)), Vector((TOPX, yc - HWT, TOPZ + 9.0))], Vector((1, 0, 0)), 0, U(.25, .75, 1 - 576 / 1024, 1))
+    abox(bm, TOPX - 1.3, TOPX - .1, yc - HWT - .5, yc + HWT + .5, TOPZ - .5, TOPZ + 9.5, 0, bottom=True)
+    for y in (yc - 5, yc + 5): tube(bm, Vector((TOPX - .7, y, UP[29][2])), Vector((TOPX - .7, y, TOPZ)), .35, 0, 8, step=99)
+TWX0 = FC.x - FA - UP[14][0]; TWZ = UP[13][2]
+abox(bm, TWX0 - 9.0, TWX0, -4.4, 4.4, TWZ - 6.0, TWZ + 1.2, 2, bottom=True)                       # its deck, where the 12th man's flag is raised
+abox(bm, TOPX - 4.0, TWX0 - 9.0, -4.4, 4.4, TWZ - 6.0, TOPZ + 3.0, 2)
+abox(bm, TOPX - 4.6, TWX0 - 8.0, -6.0, 6.0, TOPZ + 3.0, TOPZ + 3.5, 2, bottom=True)
+for sy in (-1, 1):
+    for x in (TOPX - 4.2, TWX0 - 8.4): tube(bm, Vector((x, sy * 5.6, TOPZ + 3.5)), Vector((x, sy * 5.6, TOPZ + 8.0)), .22, 2, 6, step=99)
+abox(bm, TOPX - 4.6, TWX0 - 8.0, -6.0, 6.0, TOPZ + 8.0, TOPZ + 8.5, 2, bottom=True)
+abox(bm, TWX0 - 8.2, TWX0 - 7.9, -5.6, 5.6, TOPZ + 8.5, TOPZ + 10.6, 3)
+tube(bm, Vector((TOPX - 2.0, 0, TOPZ + 8.5)), Vector((TOPX - 2.0, 0, TOPZ + 24.0)), .14, 2, 6, step=99)
+new_obj('ScreenBody', bm, '04_Roof', [body_mat, conc_dk, white_p, blue_wall]); SCREEN_FACES = [new_obj('ScreenFace_0', sf_, '04_Roof', [live])]
 
 # ================================================================ boards round the pitch, the benches on the west
 bm = bmesh.new(); V = lambda x, y, z=0: Vector((x, y, z))
@@ -667,7 +749,20 @@ def ground_cells(bm, x0, x1, y0, y1, step, skip):
             q = [(xa, ya), (xb, ya), (xb, yb), (xa, yb)]; face(bm, [(x, y, G_Z) for x, y in q], UPV, 0, [((x + 360) / 720, (y + 360) / 720) for x, y in q])
 
 
-bm = bmesh.new(); ground_cells(bm, -AP, AP, -AP, AP, 5.0, lambda xa, xb, ya, yb: all(inside_poly(x, y, OUT_POLY) for x in (xa, xb) for y in (ya, yb))); new_obj('Ground', bm, '05_Outside', [IM['ground']])
+# the open north end: the lower bowl has only 12 rows there, so between their back and the outline lies
+# the concourse round the Hawks Nest: a floor (else the model stood open there, the sky under it) and
+# the back wall of those 12 rows
+LOWN_POLY = [(FRONT.P(i, 0, D_N).x, FRONT.P(i, 0, D_N).y) for i in range(FRONT.N)]
+UNDER_POLY = [(FRONT.P(i, 0, 20.0).x, FRONT.P(i, 0, 20.0).y) for i in range(FRONT.N)]   # the ground runs on under the stands (the outline lies outside their skin in places)
+north_gap = lambda x, y: x > 58 and not inside_poly(x, y, LOWN_POLY)
+bm = bmesh.new(); ground_cells(bm, -AP, AP, -AP, AP, 5.0, lambda xa, xb, ya, yb: all(inside_poly(x, y, UNDER_POLY) for x in (xa, xb) for y in (ya, yb)) and not north_gap((xa + xb) / 2, (ya + yb) / 2)); new_obj('Ground', bm, '05_Outside', [IM['ground']])
+bm = bmesh.new()
+for i in range(FRONT.N):
+    a_, b_ = FRONT.P(i, 0, D_N), FRONT.P(i, 1, D_N)
+    if not NORTH(a_.lerp(b_, .5)): continue
+    zt_ = Z_N if max(abs(a_.y), abs(b_.y)) <= BAND_HW else Z_N + 1.1
+    face(bm, [(a_.x, a_.y, G_Z), (b_.x, b_.y, G_Z), (b_.x, b_.y, zt_), (a_.x, a_.y, zt_)], FRONT.nrm(i), 0)
+new_obj('NorthBack', bm, '02_Bowl', [conc])
 def prism_poly(bm, pts_, z0, z1, wall, top_):
     pts_ = pts_[:-1] if pts_[0] == pts_[-1] else pts_
     sa = sum(pts_[k][0] * pts_[(k + 1) % len(pts_)][1] - pts_[(k + 1) % len(pts_)][0] * pts_[k][1] for k in range(len(pts_)))
@@ -694,19 +789,41 @@ for x, y in OSM['trees']:
     tree(tb, x, y, trng.uniform(5, 9), trng.uniform(2.0, 3.0))
 new_obj('Trees', near_t, '05_Outside', [trunk, foliage]); far_trees = new_obj('Trees_Far', far_t, '06_Backdrop', [trunk, foliage])
 bm = bmesh.new(); ground_cells(bm, -G_HALF, G_HALF, -G_HALF, G_HALF, 10.0, lambda xa, xb, ya, yb: -AP <= xa and xb <= AP and -AP <= ya and yb <= AP); far_ground = new_obj('Ground_Far', bm, '06_Backdrop', [IM['ground']])
-bm = bmesh.new()
+bm = bmesh.new(); placed = []
+def raise_block(pts_, h):
+    # one block of the town; a part standing inside a block already there only adds what rises over it,
+    # in the same stone (two walls in one place flicker in the game)
+    cx_, cy_ = sum(q_[0] for q_ in pts_) / len(pts_), sum(q_[1] for q_ in pts_) / len(pts_); z0, m = G_Z, trng.randrange(3)
+    for poly_, h_, m_ in placed:
+        if inside_poly(cx_, cy_, poly_):
+            if h <= h_ + .5: return
+            z0, m = max(z0, G_Z + h_), m_
+    placed.append((pts_, h, m)); prism_poly(bm, pts_, z0, G_Z + h, m, 6)
+
+
+blocks = []
 for b in OSM['buildings']:
     pts_ = b['pts'][:-1] if b['pts'][0] == b['pts'][-1] else b['pts']
     if len(pts_) < 3 or max(max(abs(x), abs(y)) for x, y in pts_) > G_HALF - 2 or any(inside_poly(x, y, OUT_POLY) for x, y in pts_): continue
     try: h = float(b.get('height') or 0) or float(b.get('levels') or 0) * 3.4 or trng.choice((8, 12, 16, 20))
     except ValueError: h = 12
-    prism_poly(bm, pts_, G_Z, G_Z + h, trng.randrange(3), 3)
+    blocks.append((pts_, h))
 for p_ in OSM['parts']:
     try: h = float(p_.get('height') or 0)
     except ValueError: h = 0
     pts_ = p_['pts'][:-1] if p_['pts'][0] == p_['pts'][-1] else p_['pts']
     if h < 20 or len(pts_) < 3 or max(max(abs(x), abs(y)) for x, y in pts_) > G_HALF - 2 or any(inside_poly(x, y, OUT_POLY) for x, y in pts_) or min(abs(x) for x, y in pts_) < 140: continue
-    prism_poly(bm, pts_, G_Z, G_Z + h, trng.randrange(3), 3)
+    blocks.append((pts_, h))
+for pts_, h in sorted(blocks, key=lambda q_: -abs(sum(q_[0][k][0] * q_[0][(k + 1) % len(q_[0])][1] - q_[0][(k + 1) % len(q_[0])][0] * q_[0][k][1] for k in range(len(q_[0]))))): raise_block(pts_, h)
+# downtown beyond Pioneer Square, as it stands over the north end on the photos: glass towers, drawn
+# nearer than they are (the model ends 340 m out)
+srng = random.Random(1962)
+for k in range(15):
+    x = srng.uniform(262, 322); y = -185 + 370 * (k + .5) / 15 + srng.uniform(-6, 6); w_, d_ = srng.uniform(22, 34), srng.uniform(20, 30)
+    h = srng.uniform(85, 150) * (1.25 if abs(y) < 90 else .85); m = 3 + srng.randrange(3)
+    if any(inside_poly(x, y, poly_) for poly_, h_, m_ in placed): x = 326 - d_ / 2
+    prism_poly(bm, [(x - d_ / 2, y - w_ / 2), (x + d_ / 2, y - w_ / 2), (x + d_ / 2, y + w_ / 2), (x - d_ / 2, y + w_ / 2)], G_Z, G_Z + h, m, 6)
+    if k % 3 == 0: prism_poly(bm, [(x - d_ / 4, y - w_ / 4), (x + d_ / 4, y - w_ / 4), (x + d_ / 4, y + w_ / 4), (x - d_ / 4, y + w_ / 4)], G_Z + h, G_Z + h + srng.uniform(8, 20), m, 6)
 buildings = new_obj('Buildings', bm, '06_Backdrop', city + [conc])
 FLOOR_Z = -0.05; FX0, FX1, FY0, FY1 = -65.0, 66.0, -41.5, 41.0
 bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); f = bm.faces.new([bm.verts.new((x, y, FLOOR_Z)) for x, y in ((FX0, FY0), (FX1, FY0), (FX1, FY1), (FX0, FY1))])
@@ -774,7 +891,8 @@ if QUICK:
     sc.cycles.max_bounces = 3
     which = [a for a in ARGS[3:] if a != 'quick']
     shots = {
-        'p7': ((-15.0, -80.0, 30.0), (10.0, 20.0, 10.0), 62.0), 'air': ((-330.0, -300.0, 260.0), (0.0, 0.0, 20.0), 40), 'north': ((-40.0, 10.0, 22.0), (110.0, 0.0, 34.0), 58),
+        'p7': ((-15.0, -80.0, 30.0), (10.0, 20.0, 10.0), 62.0), 'air': ((-330.0, -300.0, 260.0), (0.0, 0.0, 20.0), 40), 'north': ((-40.0, 10.0, 22.0), (110.0, 0.0, 34.0), 58), 'ne': ((20.0, -150.0, 75.0), (85.0, 0.0, 5.0), 50), 'nw': ((20.0, 150.0, 75.0), (85.0, 0.0, 5.0), 50),
+        'n6': ((-112.0, 4.0, 44.0), (95.0, 0.0, 14.0), 52), 's5': ((35.0, 0.0, 20.0), (-110.0, 0.0, 26.0), 34),
         'up': ((0.0, 0.0, 2.0), (0.0, 0.001, 60.0), 100), 'cam': ((0.0, 70.0, 34.0), (0.0, -12.0, 0.0), 46), 'south': ((50.0, 20.0, 24.0), (-110.0, 0.0, 30.0), 60),
     }
     for nm in (which or list(shots)):

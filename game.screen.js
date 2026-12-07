@@ -93,8 +93,8 @@
 // screen: 'att' (AT&T Stadium, 'Dallas Stadium') is the board hung over the middle: the match on both
 // long faces with the score and the clock in a ribbon under each, the teams' score at the ends.
 // screen: 'lumen' (Lumen Field, 'Seattle Stadium') is the tall board on the tower over the north end
-// with the World Cup's emblem, a screen on each north corner with the match, and the south end's board
-// with each team's panel either side of the match.
+// with the World Cup's emblem, a screen on each north corner and on each corner over the south end with
+// the match, and the south end's board between its tiers with each team's panel either side of the match.
 // screen: 'hardrock' (Hard Rock Stadium, 'Miami Stadium') is the four corner boards, all the same: the match
 // in the middle, each team's blue panel with its flag over its score either side, a black strip under them;
 // a navy FIFA WORLD CUP 2026 band under each board.
@@ -2122,11 +2122,12 @@ const STADIUM_SCREEN = (() => {
     // the tall board on the tower over the north end showing the World Cup's emblem (FIFA WORLD CUP
     // 2026, the 2 over the 6 with the cup between, SEATTLE, stars and gold stripes), a screen on each
     // north corner with the match (the world feed's score in its corner; before it SEATTLE), and the
-    // south end's board with each team's panel either side of the match. 2048 x 1024: the tower
-    // x 0-512 (13 x 32 m), the corner screens x 512-1536 rows 0-576 (16 x 9 m), the south board
-    // x 512-2048 rows 576-1024 (32 x 10 m)
+    // south end's board between its tiers with each team's panel either side of the match (the photo
+    // of the attendance board at Belgium - Egypt). 2048 x 1024: the tower x 0-512 (13 x 32 m), the
+    // corner screens and the two over the south end x 512-1536 rows 0-576 (16 : 9), the south board
+    // x 512-2048 rows 576-1024 (17 x 5 m)
     let luCanvas = null, luCtx = null, luTexture = null;
-    const LU_KT = (512 / 13) / (1024 / 32), LU_KC = (1024 / 16) / (576 / 9), LU_KS = (1536 / 32) / (448 / 10);
+    const LU_KT = (512 / 13) / (1024 / 32), LU_KC = (1024 / 16) / (576 / 9), LU_KS = (1536 / 17) / (448 / 4.96);
     function luCup(c, cx, cy, h, k) {
         // the World Cup's trophy, plainly: the globe on the spiralling body, the green rings at its foot
         const w = h * .34;

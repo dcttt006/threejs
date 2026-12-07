@@ -553,7 +553,7 @@ const STADIUMS = [
         club: 'Seattle',
         city: 'Seattle',
         // built from nothing by tools/lumen_build.py ('Seattle Stadium' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
-        file: 'media/models/stadiums/lumen.glb?v=1',
+        file: 'media/models/stadiums/lumen.glb?v=3',
         screen: 'lumen',               // the tower's World Cup board, the corner screens, the south board with each team's panel
         wk: true,
         capacity: '68.740',

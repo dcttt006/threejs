@@ -75,14 +75,16 @@ const CEREMONY = (() => {
         g.beginPath(); g.arc(m, m, R, 0, Math.PI * 2); g.strokeStyle = '#d6a93c'; g.lineWidth = 14; g.stroke();
         return c;
     }
+    // a flag picture: `ready` comes when it is in (or failed); no time limit, so a slow
+    // connection (the stadium coming in at the same time) still gets its flag, late
     function loadFlag(code) {
-        return new Promise((resolve) => {
-            const img = new Image();
-            const t0 = setTimeout(() => resolve(null), 2500);
-            img.onload = () => { clearTimeout(t0); resolve(img); };
-            img.onerror = () => { clearTimeout(t0); resolve(null); };
-            img.src = wkFlagSrc(code);
+        const img = new Image();
+        const ready = new Promise((resolve) => {
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
         });
+        img.src = wkFlagSrc(code);
+        return ready;
     }
 
     // ------------------------------------------------ the flags on the grass
@@ -349,15 +351,24 @@ const CEREMONY = (() => {
         lineUp();
         // the two flags: your side's over its own half, the other's over the other
         const codes = [STATE.p1.team === 1 ? m.me : m.opp, STATE.p1.team === 1 ? m.opp : m.me];
-        const imgs = await Promise.all(codes.map(loadFlag));
+        // wait for both pictures, but not for ever: after 6 s the cloth goes down plain
+        // and each flag is painted on it the moment its picture arrives
+        const loads = codes.map(loadFlag);
+        const imgs = await Promise.race([Promise.all(loads), new Promise(r => setTimeout(() => r(null), 6000))]);
         if (!on) return;                                  // skipped while the flags came in
         flags = codes.map((code, k) => {
-            const img = imgs[k];
+            const img = imgs ? imgs[k] : null;
             const aspect = img && img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1.5;
             const fl = makeFlag(k === 0 ? -FLAG_X : FLAG_X, aspect);
-            fl.mesh.material.map = canvasTexture(flagCanvas(img, aspect));
+            const tex = canvasTexture(flagCanvas(img, aspect));
+            fl.mesh.material.map = tex;
             fl.mesh.material.needsUpdate = true;
             group.add(fl.mesh);
+            if (!img) loads[k].then((late) => {
+                if (!late || !on || fl.mesh.material.map !== tex) return;
+                tex.image = flagCanvas(late, aspect);
+                tex.needsUpdate = true;
+            });
             return fl;
         });
         const disc = new THREE.Mesh(new THREE.CircleGeometry(DISC_R, 72),
