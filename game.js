@@ -1109,6 +1109,12 @@ function animate(now) {
         renderer.render(scene, camera);
         return;
     }
+    // the opening before a WK match: the flags, the line-up (game.ceremony.js)
+    if (typeof CEREMONY !== 'undefined' && CEREMONY.active()) {
+        CEREMONY.frame(frameDt);
+        renderer.render(scene, camera);
+        return;
+    }
     // Jij bent de VAR plays its own scripted scenes, no match (game.var.js)
     if (STATE.varGame && typeof VARGAME !== 'undefined' && VARGAME.active()) {
         if (!STATE.paused) VARGAME.frame(frameDt);

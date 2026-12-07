@@ -3925,3 +3925,93 @@ html .splash__name { color: #fff; font-weight: 900; }
 
 /* the privacy link in the note about the statistics */
 .home__note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* =====================================================
+   The opening before a WK match (game.ceremony.js): the
+   round in the top corner, the two countries and the
+   ground at the bottom, a button to skip. Flat, in the
+   navy of the scoreboard.
+   ===================================================== */
+.ceremony {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    cursor: pointer;
+    color: #fff;
+    font-family: var(--font-cond);
+    user-select: none;
+    -webkit-user-select: none;
+}
+.ceremony__fade { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; }
+.ceremony__tag {
+    position: absolute;
+    top: calc(14px + var(--safe-t, 0px));
+    left: calc(16px + var(--safe-l, 0px));
+    display: flex;
+    height: 30px;
+    font: 800 17px/1 var(--font-cond);
+    text-transform: uppercase;
+}
+.ceremony__wk { display: grid; place-items: center; padding: 0 10px; background: var(--yellow); color: var(--ink); }
+.ceremony__round { display: grid; place-items: center; padding: 0 12px; background: #0d1a6e; }
+.ceremony__bar {
+    position: absolute;
+    left: 50%;
+    bottom: calc(28px + var(--safe-b, 0px));
+    transform: translateX(-50%);
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    max-width: calc(100% - 32px);
+}
+.ceremony__label { padding: 5px 10px; background: var(--yellow); color: var(--ink); font: 800 15px/1 var(--font-cond); text-transform: uppercase; }
+.ceremony__teams {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1.6vw, 18px);
+    max-width: 100%;
+    padding: 10px clamp(12px, 2vw, 20px);
+    border-bottom: 4px solid #fff;
+    background: #0d1a6e;
+}
+.ceremony__team {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    font: italic 900 clamp(20px, 4vw, 40px)/1 var(--font-cond);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.ceremony__name { overflow: hidden; text-overflow: ellipsis; }
+.ceremony__flag { flex: none; height: clamp(18px, 3.2vw, 32px); width: auto; outline: 1px solid rgba(255, 255, 255, .45); }
+.ceremony__vs { flex: none; color: #aab4ff; font: 700 clamp(13px, 1.5vw, 17px)/1 var(--font-cond); text-transform: uppercase; }
+.ceremony__venue { padding: 5px 12px; background: #0d1a6e; font: 700 clamp(13px, 1.5vw, 16px)/1 var(--font-cond); text-transform: uppercase; }
+.ceremony__skip {
+    position: absolute;
+    right: calc(16px + var(--safe-r, 0px));
+    bottom: calc(28px + var(--safe-b, 0px));
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 2px solid #fff;
+    background: var(--ink);
+    color: #fff;
+    font: 800 16px/1 var(--font-cond);
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.ceremony__skip kbd { padding: 3px 6px; background: #fff; color: var(--ink); font: 700 12px/1 var(--font-cond); }
+.ceremony__skip:hover, .ceremony__skip:focus-visible { background: #fff; color: var(--ink); }
+.ceremony__skip:hover kbd, .ceremony__skip:focus-visible kbd { background: var(--ink); color: #fff; }
+/* the match's own HUD waits until the kick-off; the loading note stays */
+#game-screen.is-ceremony > :not(canvas):not(.ceremony):not(.stadium-loading) { visibility: hidden !important; }
+#game-screen.is-ceremony .stadium-loading { z-index: 30; }
+@media (max-width: 760px) {
+    .ceremony__bar { bottom: calc(78px + var(--safe-b, 0px)); }
+}
+@media (orientation: landscape) and (max-height: 519px) {
+    .ceremony__bar { bottom: calc(14px + var(--safe-b, 0px)); left: calc(16px + var(--safe-l, 0px)); transform: none; justify-items: start; max-width: calc(100% - 200px); }
+    .ceremony__skip { bottom: calc(14px + var(--safe-b, 0px)); }
+}

@@ -223,8 +223,21 @@ const ONLINE = (() => {
             .on('broadcast', { event: 'invite' }, ({ payload }) => onInvite(payload))
             .on('broadcast', { event: 'answer' }, ({ payload }) => onAnswer(payload))
             .on('broadcast', { event: 'friends' }, ({ payload }) => { if (me && payload && payload.to === me.id) loadFriends(); })
-            .subscribe((status) => { if (status === 'SUBSCRIBED') track(); });
+            .subscribe((status, err) => {
+                if (status === 'SUBSCRIBED') { lobbyDown = false; say('online-add-msg', ''); track(); return; }
+                if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                    // no lobby: nobody shows as online, so Uitdagen stays off. Say why and try again
+                    lobbyDown = true;
+                    console.warn('Pitch Royale lobby:', status, err && err.message);
+                    say('online-add-msg', 'Geen verbinding met de lobby: niemand staat online. Is beveiliging.sql gedraaid in Supabase (zie ONLINE.md)? Opnieuw proberen…');
+                    const ch = lobby; lobby = null; lobbyState = {}; renderFriends();
+                    try { sb.removeChannel(ch); } catch (_) {}
+                    clearTimeout(startLobby.retry);
+                    startLobby.retry = setTimeout(() => { if (me) startLobby(); }, 8000);
+                }
+            });
     }
+    let lobbyDown = false;
     function track() {
         if (lobby && me) lobby.track({ username: me.username, status: myStatus }).catch(() => {});
     }

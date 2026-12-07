@@ -558,7 +558,7 @@ function startGame() {
 
     initThree();
     showKeeperTip();
-    runKickoffCountdown(() => {
+    const countdown = () => runKickoffCountdown(() => {
         STATE.gameStartTime = Date.now();
         STATE.inputLocked = false;
         if (STATE.keeperMode) setTimeout(() => { const tip = $('keeper-tip'); if (tip) tip.hidden = true; }, 7000);
@@ -567,6 +567,11 @@ function startGame() {
         // (online the match can't wait: the turn-your-phone notice is enough)
         if (IS_TOUCH && isPortrait() && STATE.mode !== 'online') togglePause(true);
     });
+    // a WK match opens with the flags on the pitch and the line-up (game.ceremony.js)
+    if (STATE.wkMatch && STATE.mode !== 'online' && typeof CEREMONY !== 'undefined') {
+        STATE.inputLocked = true;
+        CEREMONY.start(countdown);
+    } else countdown();
 }
 
 // Alleen keeper: what the keys do, under the scoreboard until a few seconds
