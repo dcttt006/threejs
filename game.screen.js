@@ -2271,7 +2271,7 @@ const STADIUM_SCREEN = (() => {
     // (Netherlands - Tunisia), the two oval ('football') boards over the ends: the match in the middle with the
     // world feed's score in its corner, each team's flag over its score in its colour in the oval's ends;
     // before the match the World Cup's emblem between gold stripes and stars in the ends and KANSAS CITY in the
-    // middle. 2048 x 1024: the oval rows 0-714 (33 x 11.5 m; its pointed ends cut the canvas's corners)
+    // middle. 2048 x 1024: the oval rows 0-714 (50 x 17.4 m; its pointed ends cut the canvas's corners)
     let ahCanvas = null, ahCtx = null, ahTexture = null;
     const AH_K = 1, AH_H = 714, AH_CAP = 470;
     function ahCup(c, cx, cy, h, k) {

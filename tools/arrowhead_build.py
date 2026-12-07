@@ -9,7 +9,7 @@
 #     highest on the sides and dipping to the ends, the light rigs on both sides' rims, the two oval
 #     ('football') boards over the ends on their pylons with the speakers on top and FIFA WORLD CUP 2026 on
 #     their backs, the emblem boards beside them, the navy ribbons with KANSAS CITY
-# Estimated: the rows, the heights (the rims 40-47 m), the ovals' size (33 x 11.5 m), the press box.
+# Estimated: the rows, the heights (the rims 40-47 m), the ovals' size (50 x 17.4 m), the press box.
 # The frame: x along the pitch, y a quarter turn left (the west, the press box's side).
 import bpy, bmesh, math, os, random, sys, time, json, bisect
 import numpy as np
@@ -610,7 +610,7 @@ new_obj('Rims', bm, '05_Outside', [white_p, conc_dk, steel_w, lamp, IM['skin']])
 live = principled('M_LiveScreen', (1, 1, 1), 0.4, (0.1, 0.1, 0.1), 1.0)
 body_mat = principled('M_ScreenBody', (0.10, 0.10, 0.11), 0.6)
 sf_, bm, bk_ = bmesh.new(), bmesh.new(), bmesh.new()
-OW, OH, OZ = 33.0, 11.5, 50.0
+OW, OH, OZ = 50.0, 17.4, 50.2                                         # as wide as on the photos: three times the boards beside it, standing right on the end's rim
 V0 = 1 - 714 / 1024
 R_L = (OW ** 2 / 4 + OH ** 2 / 4) / OH; D_Lens = R_L - OH / 2
 def oval(w, h, n=72):
@@ -623,7 +623,7 @@ def oval(w, h, n=72):
         out.append((xl, .55 * ell + .45 * lens))
     return out
 for sx in (-1, 1):
-    X = sx * 117.0 + FC.x; n_ = Vector((-sx, 0, 0)); rt = Vector((0, -sx, 0))
+    X = sx * 120.0 + FC.x; n_ = Vector((-sx, 0, 0)); rt = Vector((0, -sx, 0))
     C = Vector((X, FC.y, OZ))
     P = [C + rt * xl + UPV * yl for xl, yl in oval(OW, OH)]
     face(sf_, P, n_, 0, [(xl / OW + .5, V0 + (yl / OH + .5) * (1 - V0)) for xl, yl in oval(OW, OH)])
@@ -632,16 +632,17 @@ for sx in (-1, 1):
     face(bm, Q, n_, 0)
     for k in range(len(Q)): face(bm, [Q[k], Q[(k + 1) % len(Q)], Qb[(k + 1) % len(Q)], Qb[k]], ((Q[k] + Q[(k + 1) % len(Q)]) / 2 - C).normalized(), 0)
     face(bk_, Qb, -n_, 0, [(.5 - xl / (OW + 1.4), .5 + yl / (OH + 1.4)) for xl, yl in oval(OW + 1.4, OH + 1.4)])
-    for e in (-1, 1):                                                # the pylon's legs and the speakers on top
-        tube(bm, Vector((X + sx * 2.5, FC.y + e * 6, 0)), Vector((X + sx * 1.2, FC.y + e * 6, OZ - OH / 2 + 1)), .7, 1, 8, step=99)
-    tube(bm, C - n_ * .8 + UPV * (OH / 2), C - n_ * .8 + UPV * (OH / 2 + 2.5), .6, 1, 8, step=99)
-    obox(bm, C - n_ * .8 + UPV * (OH / 2 + 4.5), rt, -n_, UPV, 3.5, 2.0, 2.0, 0)
-    for sy in (-1, 1):                                               # the emblem boards
-        Ye, Xe = FC.y + sy * 34.0, sx * 108.0 + FC.x
-        L_, R_ = Ye + sx * 10.0, Ye - sx * 10.0
-        face(bk_, [Vector((Xe, L_, 42.0)), Vector((Xe, R_, 42.0)), Vector((Xe, R_, 48.25)), Vector((Xe, L_, 48.25))], n_, 1, [(0, 0), (1, 0), (1, 1), (0, 1)])
-        abox(bm, min(Xe + sx * .08, Xe + sx * 1.0), max(Xe + sx * .08, Xe + sx * 1.0), Ye - 10.2, Ye + 10.2, 41.8, 48.45, 2)
-        for e in (-1, 1): tube(bm, Vector((Xe + sx * .6, Ye + e * 6, 36.0)), Vector((Xe + sx * .6, Ye + e * 6, 42.0)), .3, 2, 6, step=99)
+    Z_RIM = UP[21][2]                                                # the board's foot on the rim, its legs behind it, the speakers on their mast over it
+    abox(bm, min(X + sx * .3, X + sx * 2.6), max(X + sx * .3, X + sx * 2.6), FC.y - 13.0, FC.y + 13.0, Z_RIM, OZ - OH / 2 + 2.5, 0)
+    for e in (-1, 1): tube(bm, Vector((X + sx * 5.0, FC.y + e * 9, 0)), Vector((X + sx * 1.6, FC.y + e * 9, OZ - 2)), .8, 1, 8, step=99)
+    tube(bm, C - n_ * 1.0 + UPV * (OH / 2), C - n_ * 1.0 + UPV * (OH / 2 + 3.5), .5, 0, 8, step=99)
+    obox(bm, C - n_ * 1.0 + UPV * (OH / 2 + 6.0), rt, -n_, UPV, 3.2, 2.2, 2.6, 0)
+    for sy in (-1, 1):                                               # the emblem boards in their white frames
+        Ye, Xe = FC.y + sy * 41.0, sx * 110.0 + FC.x
+        L_, R_ = Ye + sx * 9.6, Ye - sx * 9.6
+        face(bk_, [Vector((Xe, L_, 42.6)), Vector((Xe, R_, 42.6)), Vector((Xe, R_, 48.6)), Vector((Xe, L_, 48.6))], n_, 1, [(0, 0), (1, 0), (1, 1), (0, 1)])
+        abox(bm, min(Xe + sx * .08, Xe + sx * 1.4), max(Xe + sx * .08, Xe + sx * 1.4), Ye - 10.6, Ye + 10.6, 41.5, 49.7, 2, bottom=True)
+        for e in (-1, 1): tube(bm, Vector((Xe + sx * .8, Ye + e * 6, 34.0)), Vector((Xe + sx * .8, Ye + e * 6, 41.5)), .45, 2, 6, step=99)
 new_obj('ScreenBody', bm, '04_Roof', [body_mat, steel_w, white_p]); new_obj('BoardFaces', bk_, '04_Roof', [IM['ovalback'], IM['emblemboard']])
 SCREEN_FACES = [new_obj('ScreenFace_0', sf_, '04_Roof', [live])]
 
@@ -779,6 +780,7 @@ if QUICK:
     which = [a for a in ARGS[3:] if a != 'quick']
     shots = {
         'p45': ((10.0, 34.0, 6.0), (-10.0, -100.0, 26.0), 92.0), 'air': ((-330.0, -300.0, 260.0), (0.0, 0.0, 20.0), 40), 'p134': ((0.0, -38.0, 6.0), (110.0, 10.0, 44.0), 60),
+        'p7': ((-40.0, -75.0, 48.0), (105.0, 10.0, 34.0), 44), 'p8': ((-200.0, 30.0, 95.0), (40.0, 0.0, 14.0), 40),
         'up': ((0.0, 0.0, 2.0), (0.0, 0.001, 60.0), 100), 'cam': ((0.0, 70.0, 34.0), (0.0, -12.0, 0.0), 46), 'p000': ((70.0, 80.0, 42.0), (-60.0, -30.0, 10.0), 72),
     }
     for nm in (which or list(shots)):

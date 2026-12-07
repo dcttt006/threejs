@@ -525,7 +525,7 @@ const STADIUMS = [
         club: 'Kansas City',
         city: 'Kansas City',
         // built from nothing by tools/arrowhead_build.py ('Kansas City Stadium' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
-        file: 'media/models/stadiums/arrowhead.glb?v=1',
+        file: 'media/models/stadiums/arrowhead.glb?v=2',
         screen: 'arrowhead',           // the two oval boards: each team's flag and score in the oval's ends, the match between
         wk: true,
         capacity: '71.958',
