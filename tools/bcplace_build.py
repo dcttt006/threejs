@@ -380,7 +380,8 @@ def foliage_tex():
     t = np.ones((128, 128, 3), 'f') * np.array((0.05, 0.09, 0.03), 'f'); return np.clip(t * (1 + 0.35 * vnoise(128, 128, 6, 6) + 0.2 * rng.normal(0, 1, (128, 128)).astype('f'))[..., None], 0, 1)
 
 
-def city_f(t, y, x): t[((x % 24) > 6) & ((x % 24) < 17) & ((y % 24) > 7) & ((y % 24) < 18)] = (0.10, 0.11, 0.13)
+def city_f(t, y, x): t[((x % 24) > 6) & ((x % 24) < 17) & ((y % 24) > 7) & ((y % 24) < 18)] = (0.20, 0.25, 0.31)
+def glass_f(t, y, x): t[(x % 16) < 1] *= 1.35; t[(y % 24) < 2] *= 1.5; t[((y % 24) > 12) & ((y % 24) < 16)] *= .82
 
 
 
@@ -395,6 +396,8 @@ roof_w = principled('M_RoofWhite', (0.84, 0.85, 0.85), 0.5); steel_w = principle
 hub_m = principled('M_Hub', (0.62, 0.62, 0.63), 0.6)
 IM = {n: image_material('M_' + n, load_asset(n + '.png'), 0.8) for n in ('fascia', 'boards', 'glass', 'glazing', 'skin', 'truss', 'panels', 'ground')}
 city = [image_material('M_City%d' % k, painted('bc_city%d' % k, tex(96, 96, c, city_f)), .9) for k, c in enumerate(((.72, .70, .66), (.60, .64, .68), (.78, .78, .76)))]
+# the glass towers of Yaletown and False Creek round it (the photos): green-blue glass, a darker one
+city += [image_material('M_City%d' % (3 + k), painted('bc_city%d' % (3 + k), np.clip(tex(96, 96, c, glass_f), 0, 1)), .5) for k, c in enumerate(((.30, .46, .50), (.22, .34, .44), (.40, .52, .56)))]
 foliage = image_material('M_Foliage', painted('bc_foliage', foliage_tex()), .95); trunk = principled('M_Trunk', (0.16, 0.12, 0.09), 0.9)
 
 # ================================================================ the plan (metres; the pitch at z = 0 and the ground round it as high)
@@ -704,8 +707,25 @@ bm = bmesh.new()
 def height_of(b):
     try: return float(str(b.get('height') or 0).replace('m', '').strip()) or float(b.get('levels') or 0) * 3.2
     except ValueError: return 0.0
-for b in OSM['buildings'] + [dict(p_, name=None) for p_ in OSM['parts'] if height_of(p_) >= 20]:
-    pts_ = b['pts'][:-1] if b['pts'][0] == b['pts'][-1] else b['pts']
+def ring_of(b): return b['pts'][:-1] if b['pts'][0] == b['pts'][-1] else b['pts']
+def mid_of(pts_): return sum(q_[0] for q_ in pts_) / len(pts_), sum(q_[1] for q_ in pts_) / len(pts_)
+# a building drawn in parts is not drawn as a whole as well (OSM's rule; else two walls stand in one
+# place and flicker in the game), and its parts are all of one stone
+B_RINGS = [ring_of(b) for b in OSM['buildings']]
+def owner_of(pts_):
+    cx_, cy_ = mid_of(pts_)
+    for k, r_ in enumerate(B_RINGS):
+        if len(r_) >= 3 and inside_poly(cx_, cy_, r_): return k
+    return None
+
+
+PART_OWNER = [owner_of(ring_of(p_)) if len(ring_of(p_)) >= 3 else None for p_ in OSM['parts']]
+IN_PARTS = {k for k in PART_OWNER if k is not None}
+B_MAT = [trng.randrange(3) for _ in OSM['buildings']]
+todo = [(b, B_MAT[k]) for k, b in enumerate(OSM['buildings']) if k not in IN_PARTS or (b.get('name') or '') == 'Rogers Arena']
+todo += [(dict(p_, name=None), B_MAT[o] if o is not None else trng.randrange(3)) for p_, o in zip(OSM['parts'], PART_OWNER) if (o is not None and (OSM['buildings'][o].get('name') or '') != 'Rogers Arena') or (o is None and height_of(p_) >= 20)]
+for b, m_ in todo:
+    pts_ = ring_of(b)
     if len(pts_) < 3 or max(max(abs(x), abs(y)) for x, y in pts_) > G_HALF - 2 or any(inside_poly(x, y, OUT_POLY) for x, y in pts_): continue
     h = height_of(b) or trng.choice((7, 9, 12, 15))
     if (b.get('name') or '') == 'Rogers Arena': h = 34.0
@@ -714,8 +734,8 @@ for b in OSM['buildings'] + [dict(p_, name=None) for p_ in OSM['parts'] if heigh
         try: z0 = float(str(b['min_height']).replace('m', ''))
         except ValueError: z0 = 0.0
     if z0 >= h - 1: z0 = 0.0                                          # a part hung under a bridge or a bad tag: from the ground
-    prism_poly(bm, pts_, G_Z + z0, G_Z + h, trng.randrange(3), 3)
-abox(bm, 330, 331, 330, 331, 0, .1, 3)
+    prism_poly(bm, pts_, G_Z + z0, G_Z + h, 3 + m_ if h >= 38 else m_, 6)
+abox(bm, 330, 331, 330, 331, 0, .1, 6)
 buildings = new_obj('Buildings', bm, '06_Backdrop', city + [conc])
 FLOOR_Z = -0.05; FX0, FX1, FY0, FY1 = -66.0, 66.0, -44.0, 44.0
 bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); f = bm.faces.new([bm.verts.new((x, y, FLOOR_Z)) for x, y in ((FX0, FY0), (FX1, FY0), (FX1, FY1), (FX0, FY1))])

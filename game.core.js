@@ -179,9 +179,13 @@ const STADIUMS = [
         name: 'Etihad Stadium',
         club: 'Manchester City',
         city: 'Manchester',
-        file: 'media/models/stadiums/ETIHAD STADIUM.glb',
         capacity: '53.400',
-        pitch: { x: -0.66, z: 0.69, w: 85.5, l: 55.46, angle: 1.397, y: 17.03 },
+        // built from its plan by tools/ground_build.py (tools/etihad/plan.py: OSM, what is known of the ground); ?v=: raise it with every new export
+        file: 'media/models/stadiums/etihad.glb?v=1',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // an afternoon's sun baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        view: { lookZ: -15 },
     },
     {
         id: 'anfield',
@@ -320,7 +324,7 @@ const STADIUMS = [
         club: 'Royale Union Saint-Gilloise',
         city: 'Vorst · Brussel',
         // built from nothing by tools/marien_build.py; ?v=: raise it with every new export
-        file: 'media/models/stadiums/joseph_marien.glb?v=7',
+        file: 'media/models/stadiums/joseph_marien.glb?v=8',
         capacity: '9.400',
         // measured with the Duden Park and the town round it (the 'StadiumBackdrop' in the model)
         pitch: { x: 0.22, z: -0.23, w: 43.24, l: 28.00, angle: Math.PI, y: 0.05 },
@@ -483,7 +487,7 @@ const STADIUMS = [
         club: 'Vancouver',
         city: 'Vancouver',
         // built from nothing by tools/bcplace_build.py ('BC Place Vancouver' at the World Cup of 2026: OSM, the free photos on Commons); ?v=: raise it with every new export
-        file: 'media/models/stadiums/bcplace.glb?v=1',
+        file: 'media/models/stadiums/bcplace.glb?v=2',
         screen: 'bcplace',             // the four-sided board under the hub: the match, the World Cup's maroon panel on the short sides
         wk: true,
         capacity: '54.500',

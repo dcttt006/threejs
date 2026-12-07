@@ -1,0 +1,6 @@
+{"fascia": {"bg": [16, 40, 86], "ink": [246, 246, 242], "accent": [108, 172, 228], "words": ["MANCHESTER CITY", "ETIHAD STADIUM", "CITY", "MANCHESTER CITY"]},
+ "boards": {"bg": [108, 172, 228], "bg2": [16, 40, 86], "ink": [16, 40, 86], "ink2": [246, 246, 242], "words": ["MANCHESTER CITY", "ETIHAD STADIUM", "CITY", "MAN CITY"]},
+ "glass": {"dark": [30, 36, 46], "low": [70, 110, 150], "bar": [210, 212, 214]},
+ "skin": {"fill": [70, 86, 100], "frame": [176, 180, 182], "step": 128, "bar": 12},
+ "truss": {"sheet": [196, 200, 204], "steel": [120, 124, 128]},
+ "ground": {"base": [156, 152, 144]}}

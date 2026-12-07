@@ -616,6 +616,17 @@ def strip(bm, a, b, d0, z0, d1, z1, nrm, mat, want=None, step=3.0, uv=None):
         face(bm, [(q[0].x, q[0].y, z0), (q[1].x, q[1].y, z0), (q[2].x, q[2].y, z1), (q[3].x, q[3].y, z1)], w, mat, uvs)
 
 
+# who stands on the park side: one level face over each step, counted in people along it. The game
+# puts its spectators on the faces of a material named M_Seat... (game.crowd.js); 'Stand' in the
+# name: they stand
+sd = bmesh.new()
+LP = PX1 - PX0 - 1.0
+for k in range(PARK['rows']):
+    r0, z = PARK['r'] + PARK['depth'] * k, PARK['z'] + PARK['rise'] * k
+    strip(sd, (PX0 + .5, PARK_Y), (PX1 - .5, PARK_Y), r0 + .12, z + .012, r0 + PARK['depth'] - .12, z + .012, (0, -1), 0, 'up',
+          uv=lambda f0, f1: [(f0 * LP / .52, 0), (f1 * LP / .52, 0), (f1 * LP / .52, .45), (f0 * LP / .52, .45)])
+new_obj('Stand_Park', sd, '02_Bowl', [principled('M_SeatStand', (0.25, 0.245, 0.235), 0.9)])
+
 # ---------------------------------------------------------------- the main stand's walls, building, roof
 # its white front (the dugouts' wall), the walkway behind the last row and the
 # back with its windows up to the roof
