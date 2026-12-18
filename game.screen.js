@@ -137,6 +137,21 @@
 // screen: 'palmaseca' (Estadio Deportivo Cali) is the white-framed screen on the north
 // end's top: Deportivo Cali's green roundel and name on the left, América's red on the
 // right, the score big and the clock under it.
+// screen: 'allianz' (Allianz Arena) is the pair of video walls under the roof over the goals,
+// as on the photo of the day they were first used: the wall red, top left FC Bayern's crest,
+// the score and the visitors' badge, bottom left the clock in white; the rest the picture
+// (media/hud/bayern.png).
+// screen: 'maracana' (Maracanã) is the four screens hung under the roof over the corners, as
+// on the photos of Flamengo's match of September 2021: the whole screen the picture, top
+// middle a dark bar with both badges and the score (1 X 0), bottom right the clock in its own
+// bar, bottom left a small mark (here the stadium's own, media/hud/maracana.png).
+// screen: 'river' (Mâs Monumental) is the screen on the Sívori end, laid out as River's board
+// on the photos of 2023 and 2024: on the left the club's red panel with the clock on top, the
+// two crests and the score under them; the rest the picture (media/hud/river.png).
+// screen: 'spurs' (Tottenham Hotspur Stadium) is the four corner screens as on the photos of
+// November 2021: a dark panel on the left with the clock, both badges and the score under
+// them, the rest the picture. 'stamford', 'sansiro' and 'galgenwaard' use the same board in
+// their own colours (no photo of theirs during a match was found).
 // =====================================================
 
 const STADIUM_SCREEN = (() => {
@@ -375,6 +390,10 @@ const STADIUM_SCREEN = (() => {
         [pgCanvas, pgCtx, pgTexture] = make(PGW, PGH, 1);
         [dcCanvas, dcCtx, dcTexture] = make(DCW, DCH, 1);
         [adoCanvas, adoCtx, adoTexture] = make(ADW, ADH, 1);
+        [alCanvas, alCtx, alTexture] = make(ALW, ALH, 1);
+        [maCanvas, maCtx, maTexture] = make(MAW, MAH, 1);
+        [rvCanvas, rvCtx, rvTexture] = make(RVW, RVH, 1);
+        [clCanvas, clCtx, clTexture] = make(CLW, CLH, 1);
         cnTexture.wrapS = THREE.RepeatWrapping;               // the ribbon's picture repeats all round the bowl
         cCtx.setTransform(1024 / CW_, 0, 0, 512 / CH_, 0, 0);
         pCtx.setTransform(1024 / PW_, 0, 0, 512 / PH_, 0, 0);
@@ -1137,7 +1156,7 @@ const STADIUM_SCREEN = (() => {
     // called by the game right after it draws the match: twice a second the
     // frame goes onto the screen as its television picture
     function frame(src, now) {
-        if ((activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano' && activeStyle !== 'sofi' && activeStyle !== 'azteca' && activeStyle !== 'levis' && activeStyle !== 'akron' && activeStyle !== 'bbva' && activeStyle !== 'att' && activeStyle !== 'lumen' && activeStyle !== 'hardrock' && activeStyle !== 'arrowhead' && activeStyle !== 'nrg' && activeStyle !== 'lincoln' && activeStyle !== 'bcplace' && activeStyle !== 'mbs' && activeStyle !== 'bmo' && activeStyle !== 'gillette') || !src || !src.width) return;
+        if ((!CLUBS[activeStyle] && activeStyle !== 'maracana' && activeStyle !== 'river' && activeStyle !== 'allianz' && activeStyle !== 'bernabeu' && activeStyle !== 'parc' && activeStyle !== 'pichincha' && activeStyle !== 'metropolitano' && activeStyle !== 'sofi' && activeStyle !== 'azteca' && activeStyle !== 'levis' && activeStyle !== 'akron' && activeStyle !== 'bbva' && activeStyle !== 'att' && activeStyle !== 'lumen' && activeStyle !== 'hardrock' && activeStyle !== 'arrowhead' && activeStyle !== 'nrg' && activeStyle !== 'lincoln' && activeStyle !== 'bcplace' && activeStyle !== 'mbs' && activeStyle !== 'bmo' && activeStyle !== 'gillette') || !src || !src.width) return;
         if (now - vLast < 500) return;
         vLast = now;
         ensureVideo();
@@ -1147,7 +1166,7 @@ const STADIUM_SCREEN = (() => {
         try {
             vCtx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, VW, VH);
         } catch (_) { return; }
-        if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else if (activeStyle === 'sofi') drawSofi(current.clock, current.s1, current.s2); else if (activeStyle === 'azteca') drawAzteca(current.clock, current.s1, current.s2); else if (activeStyle === 'levis') drawLevis(current.clock, current.s1, current.s2); else if (activeStyle === 'akron') drawAkron(current.clock, current.s1, current.s2); else if (activeStyle === 'bbva') drawBbva(current.clock, current.s1, current.s2); else if (activeStyle === 'att') drawAtt(current.clock, current.s1, current.s2); else if (activeStyle === 'lumen') drawLumen(current.clock, current.s1, current.s2); else if (activeStyle === 'hardrock') drawHardRock(current.clock, current.s1, current.s2); else if (activeStyle === 'arrowhead') drawArrowhead(current.clock, current.s1, current.s2); else if (activeStyle === 'nrg') drawNrg(current.clock, current.s1, current.s2); else if (activeStyle === 'lincoln') drawLincoln(current.clock, current.s1, current.s2); else if (activeStyle === 'bcplace') drawBcPlace(current.clock, current.s1, current.s2); else if (activeStyle === 'mbs') drawMbs(current.clock, current.s1, current.s2); else if (activeStyle === 'bmo') drawToronto(current.clock, current.s1, current.s2); else if (activeStyle === 'gillette') drawGillette(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
+        if (CLUBS[activeStyle]) drawClub(current.clock, current.s1, current.s2); else if (activeStyle === 'maracana') drawMaracana(current.clock, current.s1, current.s2); else if (activeStyle === 'river') drawRiver(current.clock, current.s1, current.s2); else if (activeStyle === 'allianz') drawAllianz(current.clock, current.s1, current.s2); else if (activeStyle === 'parc') drawParc(current.clock, current.s1, current.s2); else if (activeStyle === 'pichincha') drawPichincha(current.clock, current.s1, current.s2); else if (activeStyle === 'metropolitano') drawMetro(current.clock, current.s1, current.s2); else if (activeStyle === 'sofi') drawSofi(current.clock, current.s1, current.s2); else if (activeStyle === 'azteca') drawAzteca(current.clock, current.s1, current.s2); else if (activeStyle === 'levis') drawLevis(current.clock, current.s1, current.s2); else if (activeStyle === 'akron') drawAkron(current.clock, current.s1, current.s2); else if (activeStyle === 'bbva') drawBbva(current.clock, current.s1, current.s2); else if (activeStyle === 'att') drawAtt(current.clock, current.s1, current.s2); else if (activeStyle === 'lumen') drawLumen(current.clock, current.s1, current.s2); else if (activeStyle === 'hardrock') drawHardRock(current.clock, current.s1, current.s2); else if (activeStyle === 'arrowhead') drawArrowhead(current.clock, current.s1, current.s2); else if (activeStyle === 'nrg') drawNrg(current.clock, current.s1, current.s2); else if (activeStyle === 'lincoln') drawLincoln(current.clock, current.s1, current.s2); else if (activeStyle === 'bcplace') drawBcPlace(current.clock, current.s1, current.s2); else if (activeStyle === 'mbs') drawMbs(current.clock, current.s1, current.s2); else if (activeStyle === 'bmo') drawToronto(current.clock, current.s1, current.s2); else if (activeStyle === 'gillette') drawGillette(current.clock, current.s1, current.s2); else drawBernabeu(current.clock, current.s1, current.s2);
     }
 
     // ---- Parc des Princes: the giant screens (1024 x 576 at the top of a 1024 x 1024
@@ -2899,6 +2918,231 @@ const STADIUM_SCREEN = (() => {
         adoTexture.needsUpdate = true;
     }
 
+    // ---- Allianz Arena: the two video walls under the roof over the goals (each 18.9 x 10.6 m,
+    // 16:9), as on the photo of FC Bayern - Leverkusen in 2017, the day they were first used: the
+    // wall FC Bayern's red; top left the club's crest, the score and the visitors' badge in a row;
+    // bottom left the clock in white. The rest is the picture: during the match the television
+    // picture under a red edge on the left, before it the red wall with the crest large and
+    // MIA SAN MIA. 1024 x 576.
+    let alCanvas = null, alCtx = null, alTexture = null, alCrest = null, alLoading = false;
+    const ALW = 1024, ALH = 576;
+    function loadAllianz() {
+        if (alLoading) return; alLoading = true;
+        const im = new Image(); im.onload = () => { alCrest = im; last = ''; redraw(); drawAllianz(current.clock, current.s1, current.s2); }; im.src = 'media/hud/bayern.png';
+    }
+    function drawAllianz(clock, s1, s2) {
+        const c = alCtx;
+        if (!c || activeStyle !== 'allianz') return;
+        ensureVideo();
+        const live = sfLive() && vCanvas;
+        const wall = c.createLinearGradient(0, 0, ALW, ALH);
+        wall.addColorStop(0, '#e30a30'); wall.addColorStop(0.55, '#c40025'); wall.addColorStop(1, '#84001a');
+        c.fillStyle = wall; c.fillRect(0, 0, ALW, ALH);
+        c.textBaseline = 'middle';
+        if (live) {
+            c.drawImage(vCanvas, 0, 0, ALW, ALH);
+            const edge = c.createLinearGradient(0, 0, 400, 0);           // the wall's red runs into the picture from the left
+            edge.addColorStop(0, 'rgba(196,0,37,0.96)'); edge.addColorStop(0.5, 'rgba(196,0,37,0.82)'); edge.addColorStop(1, 'rgba(196,0,37,0)');
+            c.fillStyle = edge; c.fillRect(0, 0, 400, ALH);
+        } else {
+            c.save(); c.globalAlpha = 0.10; c.fillStyle = '#ffffff';     // the slanted bands of the club's look
+            for (let k = 0; k < 9; k++) { c.beginPath(); c.moveTo(380 + k * 130, 0); c.lineTo(440 + k * 130, 0); c.lineTo(240 + k * 130, ALH); c.lineTo(180 + k * 130, ALH); c.closePath(); c.fill(); }
+            c.restore();
+            crestAt(c, alCrest, 730, 262, 330, 330);
+            c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.font = `800 74px ${B_FONT}`;
+            c.fillText('MIA SAN MIA', 730, 492);
+        }
+        // top left: the crest, the score, the visitors
+        const away = wkTeams()[1], cy = 92;
+        crestAt(c, alCrest, 86, cy, 112, 112);
+        c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.font = `800 92px ${B_FONT}`;
+        c.fillText(`${s1}:${s2}`, 224, cy + 4);
+        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(362, cy, 56, 0, Math.PI * 2); c.fill();
+        c.fillStyle = away.color; c.beginPath(); c.arc(362, cy, 50, 0, Math.PI * 2); c.fill();
+        const n = parseInt(String(away.color).replace('#', ''), 16), lum = (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+        c.fillStyle = lum > 0.62 ? '#1a1a1a' : '#ffffff'; c.font = `800 44px ${B_FONT}`;
+        c.fillText(String(away.code).slice(0, 3), 362, cy + 3, 88);
+        // bottom left: the clock
+        c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.font = `800 96px ${B_FONT}`;
+        c.fillText(clock, 34, ALH - 70);
+        alTexture.needsUpdate = true;
+    }
+
+    // a team's badge where there is no crest: a white-rimmed disc in its colour with its code
+    function teamDisc(c, team, x, y, r, size) {
+        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+        c.fillStyle = team.color; c.beginPath(); c.arc(x, y, r * 0.89, 0, Math.PI * 2); c.fill();
+        const n = parseInt(String(team.color).replace('#', ''), 16), lum = (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+        c.fillStyle = lum > 0.62 ? '#1a1a1a' : '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${size}px ${B_FONT}`;
+        c.fillText(String(team.code).slice(0, 3), x, y + 2, r * 1.6);
+    }
+    function pill(c, x, y, w, h) {
+        const r = h / 2;
+        c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2); c.lineTo(x + r, y + h); c.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5); c.closePath();
+    }
+
+    // ---- Maracanã: the four screens under the roof over the corners (each 13.2 x 7.4 m, 98 m2),
+    // as on the photos of Flamengo - Barcelona SC, September 2021: the whole screen is the
+    // picture; top middle a dark bar with the score (0 X 0) between both badges; bottom right
+    // the clock in its own bar; bottom left a small white mark. Before the match the stadium's
+    // mark on white. 1024 x 576.
+    let maCanvas = null, maCtx = null, maTexture = null, maLogo = null, maLogoW = null, maLoading = false;
+    const MAW = 1024, MAH = 576;
+    function loadMaracana() {
+        if (maLoading) return; maLoading = true;
+        const im = new Image();
+        im.onload = () => {
+            maLogo = im;
+            maLogoW = document.createElement('canvas'); maLogoW.width = im.width; maLogoW.height = im.height;      // the same mark in white, for over the picture
+            const g = maLogoW.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#ffffff'; g.fillRect(0, 0, im.width, im.height);
+            last = ''; redraw(); drawMaracana(current.clock, current.s1, current.s2);
+        };
+        im.src = 'media/hud/maracana.png';
+    }
+    function drawMaracana(clock, s1, s2) {
+        const c = maCtx;
+        if (!c || activeStyle !== 'maracana') return;
+        ensureVideo();
+        const live = sfLive() && vCanvas;
+        c.textBaseline = 'middle';
+        if (live) {
+            c.drawImage(vCanvas, 0, 0, MAW, MAH);
+            if (maLogoW) { c.save(); c.globalAlpha = 0.92; crestAt(c, maLogoW, 104, MAH - 62, 150, 150); c.restore(); }
+        } else {
+            c.fillStyle = '#f3f4f6'; c.fillRect(0, 0, MAW, MAH);
+            crestAt(c, maLogo, MAW / 2 + 4, MAH / 2 + 30, 640, 640);
+        }
+        // top middle: badge, score, badge
+        const [home, away] = wkTeams(), cy = 62;
+        c.fillStyle = 'rgba(38,10,16,0.90)'; pill(c, MAW / 2 - 150, cy - 36, 300, 72); c.fill();
+        c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.font = `800 62px ${B_FONT}`;
+        c.fillText(`${s1} X ${s2}`, MAW / 2, cy + 3);
+        teamDisc(c, home, MAW / 2 - 150, cy, 42, 34); teamDisc(c, away, MAW / 2 + 150, cy, 42, 34);
+        // bottom right: the clock
+        c.fillStyle = 'rgba(38,10,16,0.90)'; pill(c, MAW - 226, MAH - 96, 190, 62); c.fill();
+        c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.font = `800 50px ${B_FONT}`;
+        c.fillText(clock, MAW - 131, MAH - 63);
+        maTexture.needsUpdate = true;
+    }
+
+    // ---- Mâs Monumental: the screen on the Sívori end (25.6 x 14.4 m, 16:9, new in November
+    // 2024), laid out as River's board on the photos of 2023 and 2024: the left of it the club's
+    // red panel, the clock big on top, under it the two crests side by side and the score under
+    // them; the rest the picture. Before the match the crest on the white shirt with its red
+    // band. 1024 x 576.
+    let rvCanvas = null, rvCtx = null, rvTexture = null, rvCrest = null, rvLoading = false;
+    const RVW = 1024, RVH = 576, RVP = 300;
+    function loadRiver() {
+        if (rvLoading) return; rvLoading = true;
+        const im = new Image(); im.onload = () => { rvCrest = im; last = ''; redraw(); drawRiver(current.clock, current.s1, current.s2); }; im.src = 'media/hud/river.png';
+    }
+    function drawRiver(clock, s1, s2) {
+        const c = rvCtx;
+        if (!c || activeStyle !== 'river') return;
+        ensureVideo();
+        const live = sfLive() && vCanvas;
+        c.textBaseline = 'middle';
+        if (live) {
+            const sw = VH * (RVW - RVP) / RVH;                              // the middle of the picture, as high as the screen
+            c.drawImage(vCanvas, (VW - sw) / 2, 0, sw, VH, RVP, 0, RVW - RVP, RVH);
+        } else {
+            c.fillStyle = '#f5f5f2'; c.fillRect(RVP, 0, RVW - RVP, RVH);
+            c.fillStyle = '#e2132c';                                       // the band of the shirt, from the right shoulder down
+            c.beginPath(); c.moveTo(RVW - 250, 0); c.lineTo(RVW - 40, 0); c.lineTo(RVP + 250, RVH); c.lineTo(RVP + 40, RVH); c.closePath(); c.fill();
+            crestAt(c, rvCrest, RVP + (RVW - RVP) / 2, RVH / 2, 380, 380);
+        }
+        const red = c.createLinearGradient(0, 0, 0, RVH);
+        red.addColorStop(0, '#e2132c'); red.addColorStop(1, '#b30d22');
+        c.fillStyle = red; c.fillRect(0, 0, RVP, RVH);
+        c.fillStyle = '#8f0a1b'; c.fillRect(RVP - 4, 0, 4, RVH);
+        // the clock on top
+        c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.font = `800 108px ${B_FONT}`;
+        c.fillText(clock, RVP / 2, 86, RVP - 36);
+        c.fillStyle = 'rgba(255,255,255,0.85)'; c.fillRect(34, 158, RVP - 68, 4);
+        // the two crests, the score under them
+        const away = wkTeams()[1];
+        crestAt(c, rvCrest, 82, 262, 124, 124);
+        teamDisc(c, away, 218, 262, 54, 42);
+        c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.font = `800 150px ${B_FONT}`;
+        c.fillText(String(s1), 82, 420); c.fillText(String(s2), 218, 420);
+        c.fillRect(138, 412, 24, 8);
+        c.fillStyle = 'rgba(255,255,255,0.92)'; c.font = `800 30px ${B_FONT}`;
+        c.fillText('RIVER PLATE', RVP / 2, RVH - 38);
+        rvTexture.needsUpdate = true;
+    }
+
+    // ---- the club boards: Tottenham Hotspur Stadium's corner screens as on the photos of
+    // November 2021 (a dark panel on the left: the clock, both badges side by side, the
+    // score under them; the rest the picture), and the same board in their own colours for
+    // Stamford Bridge, San Siro, Galgenwaard, the Juventus stadium, Stayen and the Euroborg. A home crest is used when media/hud/<mark>
+    // exists; without it both teams get a disc with their code. 1024 x 576.
+    const CLUBS = {
+        spurs: { panel: '#0b1030', edge: '#1c2a6a', idle: '#0b1030', ink: '#ffffff', words: 'TO DARE IS TO DO', mark: 'media/hud/spurs.png' },
+        stamford: { panel: '#0a2a9a', edge: '#061c6e', idle: '#0a2a9a', ink: '#ffffff', words: 'THE PRIDE OF LONDON', crest: true, mark: 'media/hud/chelsea.png' },
+        sansiro: { panel: '#101216', edge: '#c8102e', idle: '#101216', ink: '#ffffff', words: 'SAN SIRO', mark: 'media/hud/sansiro.png' },
+        juventus: { panel: '#0c0c0e', edge: '#f2f2ee', idle: '#0c0c0e', ink: '#ffffff', words: 'FINO ALLA FINE', crest: true, mark: 'media/hud/juventus.png' },
+        stayen: { panel: '#14328c', edge: '#f6d01e', idle: '#f6d01e', ink: '#ffffff', idleInk: '#14328c', words: 'STVV', crest: true, mark: 'media/hud/stvv.png' },
+        euroborg: { panel: '#0f7a3e', edge: '#0a5a2c', idle: '#0f7a3e', ink: '#ffffff', words: 'TROTS VAN HET NOORDEN', crest: true, mark: 'media/hud/groningen.png' },
+        galgenwaard: { panel: '#c8141f', edge: '#8e0c14', idle: '#c8141f', ink: '#ffffff', words: 'FC UTRECHT', crest: true, mark: 'media/hud/utrecht.png' },
+        dortmund: { panel: '#0e0e10', edge: '#fde100', idle: '#fde100', ink: '#fde100', idleInk: '#0e0e10', words: 'ECHTE LIEBE', crest: true, mark: 'media/hud/dortmund.png' },
+        luz: { panel: '#c8101e', edge: '#8e0a14', idle: '#c8101e', ink: '#ffffff', words: 'E PLURIBUS UNUM', crest: true, mark: 'media/hud/benfica.png' },
+        // wide: a board four times as wide as it is high (30 x 7.5 m behind each end): the middle band of the canvas, the score left, the picture, the club's words right
+        corinthians: { panel: '#0c0c0e', edge: '#f2f2ee', idle: '#0c0c0e', ink: '#ffffff', words: 'CORINTHIANS', side: 'FIEL TORCIDA', wide: true, crest: true, mark: 'media/hud/corinthians.png' },
+    };
+    let clCanvas = null, clCtx = null, clTexture = null;
+    const clMarks = {}, CLW = 1024, CLH = 576, CLP = 300, CLB = 256;
+    function loadClub(style) {
+        if (style in clMarks) return; clMarks[style] = null;
+        const im = new Image(); im.onload = () => { clMarks[style] = im; last = ''; redraw(); drawClub(current.clock, current.s1, current.s2); }; im.onerror = () => {}; im.src = CLUBS[style].mark;
+    }
+    function drawClub(clock, s1, s2) {
+        const c = clCtx, k = CLUBS[activeStyle];
+        if (!c || !k) return;
+        ensureVideo();
+        const live = sfLive() && vCanvas, mark = clMarks[activeStyle];
+        c.textBaseline = 'middle';
+        if (k.wide) {
+            const y0 = (CLH - CLB) / 2, pw = 250, mw = CLW - 2 * pw, [home, away] = wkTeams();
+            if (live) { const sh = VW * CLB / mw; c.drawImage(vCanvas, 0, (VH - sh) / 2, VW, sh, pw, y0, mw, CLB); }
+            else {
+                c.fillStyle = k.idle; c.fillRect(pw, y0, mw, CLB);
+                if (mark) crestAt(c, mark, CLW / 2, y0 + CLB / 2, 190, 190);
+                else { c.fillStyle = k.idleInk || k.ink; c.textAlign = 'center'; c.font = `800 72px ${B_FONT}`; c.fillText(k.words, CLW / 2, y0 + CLB / 2, mw - 50); }
+            }
+            c.fillStyle = k.panel; c.fillRect(0, y0, pw, CLB); c.fillRect(CLW - pw, y0, pw, CLB);
+            c.fillStyle = k.edge; c.fillRect(pw - 4, y0, 4, CLB); c.fillRect(CLW - pw, y0, 4, CLB);
+            c.fillStyle = k.ink; c.textAlign = 'center'; c.font = `800 46px ${B_FONT}`; c.fillText(clock, pw / 2, y0 + 36, pw - 30);
+            if (mark && k.crest) crestAt(c, mark, 66, y0 + 112, 72, 72); else teamDisc(c, home, 66, y0 + 112, 34, 27);
+            teamDisc(c, away, 66, y0 + 200, 34, 27);
+            c.fillStyle = k.ink; c.textAlign = 'center'; c.font = `800 80px ${B_FONT}`;
+            c.fillText(String(s1), 176, y0 + 116); c.fillText(String(s2), 176, y0 + 204);
+            const lines = String(k.side || k.words).split(' ');
+            c.font = `800 58px ${B_FONT}`;
+            lines.forEach((t, i) => c.fillText(t, CLW - pw / 2, y0 + CLB / 2 + (i - (lines.length - 1) / 2) * 66, pw - 30));
+            clTexture.needsUpdate = true;
+            return;
+        }
+        if (live) {
+            const sw = VH * (CLW - CLP) / CLH;
+            c.drawImage(vCanvas, (VW - sw) / 2, 0, sw, VH, CLP, 0, CLW - CLP, CLH);
+        } else {
+            c.fillStyle = k.idle; c.fillRect(CLP, 0, CLW - CLP, CLH);
+            if (mark) crestAt(c, mark, CLP + (CLW - CLP) / 2, CLH / 2 - 30, 330, 330);
+            c.fillStyle = k.idleInk || k.ink; c.textAlign = 'center'; c.font = `800 ${mark ? 46 : 78}px ${B_FONT}`;
+            c.fillText(k.words, CLP + (CLW - CLP) / 2, mark ? CLH - 70 : CLH / 2, CLW - CLP - 60);
+        }
+        c.fillStyle = k.panel; c.fillRect(0, 0, CLP, CLH);
+        c.fillStyle = k.edge; c.fillRect(CLP - 6, 0, 6, CLH);
+        c.fillStyle = k.ink; c.textAlign = 'center'; c.font = `800 104px ${B_FONT}`;
+        c.fillText(clock, CLP / 2, 88, CLP - 36);
+        const [home, away] = wkTeams();
+        if (mark && k.crest) crestAt(c, mark, 82, 262, 120, 120); else teamDisc(c, home, 82, 262, 54, 42);
+        teamDisc(c, away, 218, 262, 54, 42);
+        c.fillStyle = k.ink; c.textAlign = 'center'; c.font = `800 150px ${B_FONT}`;
+        c.fillText(String(s1), 82, 424); c.fillText(String(s2), 218, 424);
+        clTexture.needsUpdate = true;
+    }
+
     function drawKuip(clock, s1, s2) {
         const c = kCtx, mid = KTOP + (KH - KTOP) / 2;
         c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, KW, KH);
@@ -3016,6 +3260,10 @@ const STADIUM_SCREEN = (() => {
         drawPascual(current.clock, current.s1, current.s2);
         drawPalmaseca(current.clock, current.s1, current.s2);
         drawAdo(current.clock, current.s1, current.s2);
+        drawAllianz(current.clock, current.s1, current.s2);
+        drawMaracana(current.clock, current.s1, current.s2);
+        drawRiver(current.clock, current.s1, current.s2);
+        drawClub(current.clock, current.s1, current.s2);
     }
 
     // put the screen on a loaded model; returns true if it has screens
@@ -3038,6 +3286,10 @@ const STADIUM_SCREEN = (() => {
         if (style === 'campnou') loadBernabeuLogos();
         if (style === 'atanasio' || style === 'pascual' || style === 'palmaseca') loadAtanasio();
         if (style === 'ado') loadAdo();
+        if (style === 'allianz') { loadAllianz(); vLast = 0; if (vCtx) stillPicture(); }
+        if (style === 'maracana') { loadMaracana(); vLast = 0; if (vCtx) stillPicture(); }
+        if (style === 'river') { loadRiver(); vLast = 0; if (vCtx) stillPicture(); }
+        if (CLUBS[style]) { loadClub(style); vLast = 0; if (vCtx) stillPicture(); }
         if (style === 'philips') loadPhilipsLogos();
         if (style === 'campin') loadCampinLogos();
         if (style === 'centenario') loadCentenarioLogos();
@@ -3045,7 +3297,7 @@ const STADIUM_SCREEN = (() => {
         if (style === 'metropolitano') { loadJunior(); vLast = 0; if (vCtx) stillPicture(); }
         if (style === 'sofi' || style === 'azteca' || style === 'levis' || style === 'akron' || style === 'bbva' || style === 'att' || style === 'lumen' || style === 'hardrock' || style === 'arrowhead' || style === 'nrg' || style === 'lincoln' || style === 'bcplace' || style === 'mbs' || style === 'bmo' || style === 'gillette') { vLast = 0; if (vCtx) stillPicture(); }
         if (node) activeStyle = style;
-        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : style === 'akron' ? akTexture : style === 'bbva' ? bbTexture : style === 'att' ? atTexture : style === 'lumen' ? luTexture : style === 'hardrock' ? hrTexture : style === 'arrowhead' ? ahTexture : style === 'nrg' ? nrTexture : style === 'lincoln' ? lfTexture : style === 'bcplace' ? bcTexture : style === 'mbs' ? mzTexture : style === 'bmo' ? tzTexture : style === 'gillette' ? gxTexture : style === 'campnou' ? cnTexture : style === 'atanasio' ? agTexture : style === 'pascual' ? pgTexture : style === 'palmaseca' ? dcTexture : style === 'ado' ? adoTexture : texture);
+        use(node, style === 'wk' ? wTexture : style === 'kuip' ? kTexture : style === 'campin' ? eTexture : style === 'arena' ? aTexture : style === 'montjuic' ? mTexture : style === 'bernabeu' ? bTexture : style === 'janbreydel' ? jTexture : style === 'marien' ? xTexture : style === 'philips' ? pTexture : style === 'centenario' ? cTexture : style === 'parc' ? qTexture : style === 'rabat' ? rbTexture : style === 'pichincha' ? gTexture : style === 'nacional' ? nTexture : style === 'metropolitano' ? mbTexture : style === 'sofi' ? sfTexture : style === 'azteca' ? azTexture : style === 'levis' ? lvTexture : style === 'akron' ? akTexture : style === 'bbva' ? bbTexture : style === 'att' ? atTexture : style === 'lumen' ? luTexture : style === 'hardrock' ? hrTexture : style === 'arrowhead' ? ahTexture : style === 'nrg' ? nrTexture : style === 'lincoln' ? lfTexture : style === 'bcplace' ? bcTexture : style === 'mbs' ? mzTexture : style === 'bmo' ? tzTexture : style === 'gillette' ? gxTexture : style === 'campnou' ? cnTexture : style === 'atanasio' ? agTexture : style === 'pascual' ? pgTexture : style === 'palmaseca' ? dcTexture : style === 'ado' ? adoTexture : style === 'allianz' ? alTexture : style === 'maracana' ? maTexture : style === 'river' ? rvTexture : CLUBS[style] ? clTexture : texture);
         use(band, rTexture);
         last = '';
         redraw();

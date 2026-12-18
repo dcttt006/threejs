@@ -1,0 +1,6 @@
+{"fascia": {"bg": [16, 120, 62], "ink": [248, 248, 244], "words": ["FC GRONINGEN", "TROTS VAN HET NOORDEN", "FC GRONINGEN", "EUROBORG"]},
+ "boards": {"bg": [16, 120, 62], "bg2": [246, 246, 242], "ink": [248, 248, 244], "ink2": [16, 120, 62], "words": ["FC GRONINGEN", "TROTS VAN HET NOORDEN", "EUROBORG", "FCGRONINGEN.NL"]},
+ "glass": {"dark": [28, 36, 34], "low": [48, 58, 54], "bar": [180, 184, 180]},
+ "skin": {"fill": [226, 226, 222], "frame": [150, 152, 150], "step": 128, "bar": 5},
+ "truss": {"sheet": [92, 100, 96], "steel": [40, 70, 54]},
+ "ground": {"base": [158, 156, 150], "grass": [96, 126, 70], "square": [180, 176, 168], "town": [160, 154, 146]}}

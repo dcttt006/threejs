@@ -681,7 +681,7 @@ def end_wall(bm_, x0, x1, y0, y1, prof, mat, axis='x'):
 def screen(sf_, bm_, c, nm, w, h, z, uv=(0, 1, 0, 1), body=0, legs=0.0):
     # a board with a live face: its middle c (plan), facing nm, w wide, h high, its foot at z
     nm = Vector((nm[0], nm[1], 0)).normalized(); r = Vector((-nm.y, nm.x, 0)); c = Vector((c[0], c[1], 0))
-    a, b = c + r * (w / 2), c - r * (w / 2)
+    a, b = c - r * (w / 2), c + r * (w / 2)                        # the picture's left on the reader's left
     face(sf_, [a + UPV * z, b + UPV * z, b + UPV * (z + h), a + UPV * (z + h)], nm, 0, U(*uv))
     obox(bm_, c - nm * .5 + UPV * (z + h / 2), r, nm, UPV, w / 2 + .4, .45, h / 2 + .4, body)
     if legs:

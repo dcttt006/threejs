@@ -1,0 +1,6 @@
+{"fascia": {"bg": [10, 14, 34], "ink": [240, 242, 248], "accent": [40, 200, 190], "words": ["TO DARE IS TO DO", "TOTTENHAM HOTSPUR", "TO DARE IS TO DO", "COME ON YOU SPURS"]},
+ "boards": {"bg": [12, 18, 46], "bg2": [244, 244, 240], "ink": [244, 244, 240], "ink2": [12, 18, 46], "words": ["TOTTENHAM HOTSPUR", "TO DARE IS TO DO", "COME ON YOU SPURS", "TOTTENHAMHOTSPUR.COM"]},
+ "glass": {"dark": [26, 30, 38], "low": [120, 104, 76], "bar": [70, 76, 88]},
+ "skin": {"fill": [150, 152, 156], "frame": [200, 200, 200]},
+ "truss": {"sheet": [78, 82, 90], "steel": [206, 210, 214]},
+ "ground": {"base": [152, 150, 146], "grass": [98, 124, 72], "square": [178, 174, 166], "town": [160, 154, 146]}}

@@ -1,0 +1,6 @@
+{"fascia": {"bg": [214, 16, 34], "ink": [250, 248, 244], "words": ["RIVER PLATE", "EL MÁS GRANDE", "RIVER PLATE", "MÂS MONUMENTAL"]},
+ "boards": {"bg": [214, 16, 34], "bg2": [246, 246, 242], "ink": [250, 248, 244], "ink2": [214, 16, 34], "words": ["RIVER PLATE", "MÂS MONUMENTAL", "EL MÁS GRANDE", "CARIVERPLATE.COM.AR"]},
+ "glass": {"dark": [24, 28, 34], "low": [34, 38, 44], "bar": [176, 176, 172]},
+ "skin": {"fill": [30, 34, 44], "frame": [200, 200, 196]},
+ "truss": {"sheet": [206, 208, 210], "steel": [238, 238, 236]},
+ "ground": {"base": [168, 164, 154], "grass": [104, 130, 72], "square": [186, 180, 166], "town": [164, 158, 146]}}

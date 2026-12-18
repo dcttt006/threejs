@@ -657,6 +657,201 @@ const STADIUMS = [
         view: { lookZ: -12 },
     },
     {
+        id: 'allianz-arena',
+        name: 'Allianz Arena',
+        club: 'FC Bayern München',
+        city: 'München',
+        // built from its plan by tools/ground_build.py (tools/allianz/plan.py: OSM, the operator's figures, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/allianz.glb?v=3',
+        capacity: '75.024',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // a May afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the two video walls under the roof over the goals: FC Bayern's red, the crest (game.screen.js)
+        screen: 'allianz',
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'stamford-bridge',
+        name: 'Stamford Bridge',
+        club: 'Chelsea',
+        city: 'Londen',
+        // built from its plan by tools/ground_build.py (tools/stamford/plan.py: OSM, an aerial picture, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/stamford.glb?v=1',
+        capacity: '40.173',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // an afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the screens over two corners: the blue panel with the clock, the badges and the score, beside it the picture (game.screen.js)
+        screen: 'stamford',
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'tottenham',
+        name: 'Tottenham Hotspur Stadium',
+        club: 'Tottenham Hotspur',
+        city: 'Londen',
+        // built from its plan by tools/ground_build.py (tools/spurs/plan.py: OSM, an aerial picture, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/spurs.glb?v=1',
+        capacity: '62.850',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // an afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the four corner screens: the dark panel with the clock, the badges and the score, beside it the picture (game.screen.js)
+        screen: 'spurs',
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'san-siro',
+        name: 'San Siro',
+        club: 'AC Milan · Inter',
+        city: 'Milaan',
+        // built from its plan by tools/ground_build.py (tools/sansiro/plan.py: OSM, an aerial picture, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/sansiro.glb?v=1',
+        capacity: '75.817',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // an afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the screens hung under the roof over both sides (game.screen.js)
+        screen: 'sansiro',
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'galgenwaard',
+        name: 'Stadion Galgenwaard',
+        club: 'FC Utrecht',
+        city: 'Utrecht',
+        // built from its plan by tools/ground_build.py (tools/galgenwaard/plan.py: OSM, an aerial picture, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/galgenwaard.glb?v=1',
+        capacity: '23.750',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // an afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the screens under the roofs of both ends: the red panel with the clock, the badges and the score (game.screen.js)
+        screen: 'galgenwaard',
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'juventus-stadium',
+        name: 'Allianz Stadium',
+        club: 'Juventus',
+        city: 'Turijn',
+        // built from its plan by tools/ground_build.py (tools/juventus/plan.py: OSM, an aerial picture, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/juventus.glb?v=1',
+        capacity: '41.507',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // an afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the screens under the roof over both goals: the black panel with the clock, the badges and the score, beside it the picture (game.screen.js)
+        screen: 'juventus',
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'stayen',
+        name: 'Stayen',
+        club: 'STVV',
+        city: 'Sint-Truiden',
+        // built from its plan by tools/ground_build.py (tools/stayen/plan.py: OSM, an aerial picture, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/stayen.glb?v=1',
+        capacity: '14.600',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // an afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the screen on the south stand: the blue panel with the clock, the badges and the score, beside it the picture (game.screen.js)
+        screen: 'stayen',
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'euroborg',
+        name: 'Euroborg',
+        club: 'FC Groningen',
+        city: 'Groningen',
+        // built from its plan by tools/ground_build.py (tools/euroborg/plan.py: OSM, an aerial picture, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/euroborg.glb?v=1',
+        capacity: '22.550',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // an afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the screens under the roof in two corners: the green panel with the clock, the badges and the score, beside it the picture (game.screen.js)
+        screen: 'euroborg',
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'signal-iduna-park',
+        name: 'Signal Iduna Park',
+        club: 'Borussia Dortmund',
+        city: 'Dortmund',
+        // built from its plan by tools/ground_build.py (tools/dortmund/plan.py: OSM, an aerial picture, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/dortmund.glb?v=1',
+        capacity: '81.365',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // an afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the screens in the four open corners: the black panel with the clock, the badges and the score, beside it the picture (game.screen.js)
+        screen: 'dortmund',
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'estadio-da-luz',
+        name: 'Estádio da Luz',
+        club: 'Benfica',
+        city: 'Lissabon',
+        // built from its plan by tools/ground_build.py (tools/luz/plan.py: OSM, an aerial picture, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/luz.glb?v=1',
+        capacity: '68.100',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // an afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the screens under the roof in two opposite corners: the red panel with the clock, the badges and the score, beside it the picture (game.screen.js)
+        screen: 'luz',
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'neo-quimica-arena',
+        name: 'Neo Química Arena',
+        club: 'Corinthians',
+        city: 'São Paulo',
+        // built from its plan by tools/ground_build.py (tools/corinthians/plan.py: OSM, an aerial picture, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/corinthians.glb?v=1',
+        capacity: '49.205',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // an afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the wide screen behind each end, four times as wide as high: the score, the picture, the club's words (game.screen.js)
+        screen: 'corinthians',
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'maracana',
+        name: 'Maracanã',
+        club: 'Flamengo · Fluminense',
+        city: 'Rio de Janeiro',
+        // built from its plan by tools/ground_build.py (tools/maracana/plan.py: OSM, an aerial picture, the builders' figures, the free photos on Commons); ?v=: raise it with every new export
+        file: 'media/models/stadiums/maracana.glb?v=2',
+        capacity: '78.838',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // a winter afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x4f8fe0, 0xcfe2f4] },
+        // the four screens hung under the roof over the corners: the picture, the score in a bar on top, the clock bottom right (game.screen.js)
+        screen: 'maracana',
+        view: { lookZ: -15 },
+    },
+    {
+        id: 'monumental-river',
+        name: 'Mâs Monumental',
+        club: 'River Plate',
+        city: 'Buenos Aires',
+        // built from its plan by tools/ground_build.py (tools/river/plan.py: OSM, an aerial picture after the works of 2020-2024, the club's figures and photos); ?v=: raise it with every new export
+        file: 'media/models/stadiums/river.glb?v=2',
+        capacity: '85.018',
+        pitch: { x: 0.00, z: 0.00, w: 40.76, l: 26.40, angle: Math.PI, y: 0.02 },
+        // an afternoon baked into the model, drawn unlit at twice the stored light
+        look: { photo: true, baked: true, gain: 2, sat: 1, contrast: 1, sky: [0x5b8fd6, 0xcfe0f2] },
+        // the screen on the Sívori end: the club's red panel with the clock, the crests and the score, beside it the picture (game.screen.js)
+        screen: 'river',
+        view: { lookZ: -15 },
+    },
+    {
         id: 'ado-den-haag-stadion',
         name: 'ADO Den Haag Stadion',
         club: 'ADO Den Haag',
@@ -818,13 +1013,17 @@ const STADIUMS = [
 // stadiums. A stadium that is in none of them shows up under 'Overig'.
 const LEAGUES = [
     { id: 'laliga',     name: 'La Liga',          land: 'Spanje',           flag: 'es',     stadiums: ['bernabeu', 'camp-nou', 'montjuic', 'wanda-metropolitano'] },
-    { id: 'premier',    name: 'Premier League',   land: 'Engeland',         flag: 'gb-eng', stadiums: ['old-trafford', 'anfield', 'emirates', 'etihad'] },
-    { id: 'eredivisie', name: 'Eredivisie',       land: 'Nederland',        flag: 'nl',     stadiums: ['johan-cruijff-arena', 'de-kuip', 'philips-stadion', 'ado-den-haag-stadion'] },
-    { id: 'proleague',  name: 'Pro League',       land: 'België',           flag: 'be',     stadiums: ['lotto-park', 'jan-breydel', 'joseph-marien'] },
+    { id: 'premier',    name: 'Premier League',   land: 'Engeland',         flag: 'gb-eng', stadiums: ['old-trafford', 'anfield', 'emirates', 'etihad', 'stamford-bridge', 'tottenham'] },
+    { id: 'eredivisie', name: 'Eredivisie',       land: 'Nederland',        flag: 'nl',     stadiums: ['johan-cruijff-arena', 'de-kuip', 'philips-stadion', 'galgenwaard', 'euroborg', 'ado-den-haag-stadion'] },
+    { id: 'proleague',  name: 'Pro League',       land: 'België',           flag: 'be',     stadiums: ['lotto-park', 'jan-breydel', 'joseph-marien', 'stayen'] },
     { id: 'efl',        name: 'EFL',              land: 'Engeland',         flag: 'gb-eng', stadiums: ['home-park', 'cheltenham'] },
     { id: 'ligue1',     name: 'Ligue 1',          land: 'Frankrijk',        flag: 'fr',     stadiums: ['parc-des-princes'] },
+    { id: 'seriea',     name: 'Serie A',          land: 'Italië',           flag: 'it',     stadiums: ['san-siro', 'juventus-stadium'] },
+    { id: 'liga-pt',    name: 'Liga Portugal',    land: 'Portugal',         flag: 'pt',     stadiums: ['estadio-da-luz'] },
+    { id: 'bundesliga', name: 'Bundesliga',       land: 'Duitsland',        flag: 'de',     stadiums: ['allianz-arena', 'signal-iduna-park'] },
     { id: 'bundesliga2', name: '2. Bundesliga',   land: 'Duitsland',        flag: 'de',     stadiums: ['olympiastadion'] },
-    { id: 'argentina',  name: 'Liga Profesional', land: 'Argentinië',       flag: 'ar',     stadiums: ['la-bombonera'] },
+    { id: 'argentina',  name: 'Liga Profesional', land: 'Argentinië',       flag: 'ar',     stadiums: ['monumental-river', 'la-bombonera'] },
+    { id: 'brasil',     name: 'Brasileirão',      land: 'Brazilië',         flag: 'br',     stadiums: ['maracana', 'neo-quimica-arena'] },
     { id: 'colombia',   name: 'Liga BetPlay',     land: 'Colombia',         flag: 'co',     stadiums: ['el-campin', 'metropolitano-barranquilla', 'atanasio-girardot', 'pascual-guerrero', 'estadio-deportivo-cali'] },
     { id: 'ecuador',    name: 'LigaPro',          land: 'Ecuador',          flag: 'ec',     stadiums: ['monumental-guayaquil'] },
     { id: 'peru',       name: 'Liga 1 Perú',      land: 'Peru',             flag: 'pe',     stadiums: ['nacional-lima'] },

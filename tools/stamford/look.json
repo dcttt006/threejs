@@ -1,0 +1,6 @@
+{"fascia": {"bg": [18, 44, 150], "ink": [248, 248, 244], "words": ["CHELSEA FOOTBALL CLUB", "THE PRIDE OF LONDON", "WORLD CHAMPIONS", "THE PRIDE OF LONDON"]},
+ "boards": {"bg": [16, 40, 148], "bg2": [246, 246, 242], "ink": [248, 248, 244], "ink2": [16, 40, 148], "words": ["CHELSEA FC", "STAMFORD BRIDGE", "THE PRIDE OF LONDON", "CHELSEAFC.COM"]},
+ "glass": {"dark": [30, 36, 46], "low": [150, 128, 70], "bar": [40, 62, 140]},
+ "skin": {"fill": [70, 96, 150], "frame": [206, 196, 170]},
+ "truss": {"sheet": [190, 214, 220], "steel": [30, 60, 140]},
+ "ground": {"base": [150, 148, 142], "grass": [96, 124, 70], "square": [176, 170, 158], "town": [158, 152, 142]}}

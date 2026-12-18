@@ -1,0 +1,6 @@
+{"fascia": {"bg": [0, 55, 130], "ink": [246, 246, 242], "words": ["Allianz Arena", "FC BAYERN MÜNCHEN", "Allianz Arena", "MIA SAN MIA"]},
+ "boards": {"bg": [200, 12, 40], "bg2": [0, 55, 130], "ink": [246, 246, 242], "ink2": [246, 246, 242], "words": ["FC BAYERN MÜNCHEN", "Allianz Arena", "MIA SAN MIA", "FCBAYERN.COM"]},
+ "glass": {"dark": [26, 30, 36], "low": [40, 44, 50], "bar": [150, 152, 154]},
+ "skin": {"fill": [200, 204, 208], "frame": [170, 174, 178]},
+ "truss": {"sheet": [96, 90, 84], "steel": [150, 146, 140]},
+ "ground": {"base": [158, 156, 150], "grass": [110, 128, 72], "square": [176, 174, 168]}}

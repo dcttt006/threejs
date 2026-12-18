@@ -1,0 +1,6 @@
+{"fascia": {"bg": [253, 225, 0], "ink": [14, 14, 14], "words": ["BORUSSIA DORTMUND", "ECHTE LIEBE", "BVB 09", "DORTMUNDER JUNGS"]},
+ "boards": {"bg": [14, 14, 14], "bg2": [253, 225, 0], "ink": [253, 225, 0], "ink2": [14, 14, 14], "words": ["BORUSSIA DORTMUND", "ECHTE LIEBE", "SIGNAL IDUNA PARK", "BVB.DE"]},
+ "glass": {"dark": [24, 28, 32], "low": [46, 52, 58], "bar": [170, 172, 172]},
+ "skin": {"fill": [150, 154, 156], "frame": [98, 104, 110], "step": 128, "bar": 10},
+ "truss": {"sheet": [54, 56, 58], "steel": [222, 190, 0]},
+ "ground": {"base": [150, 150, 146], "grass": [92, 124, 68], "square": [176, 172, 166], "town": [158, 154, 148]}}

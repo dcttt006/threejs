@@ -1,0 +1,6 @@
+{"fascia": {"bg": [20, 50, 140], "ink": [246, 208, 30], "words": ["STVV", "DE KANARIES", "STVV", "STAYEN"]},
+ "boards": {"bg": [246, 208, 30], "bg2": [20, 50, 140], "ink": [20, 50, 140], "ink2": [246, 208, 30], "words": ["STVV", "DE KANARIES", "STAYEN", "STVV.COM"]},
+ "glass": {"dark": [30, 36, 42], "low": [54, 60, 66], "bar": [180, 182, 182]},
+ "skin": {"fill": [158, 62, 40], "frame": [70, 80, 92], "step": 64, "bar": 22},
+ "truss": {"sheet": [120, 120, 116], "steel": [34, 34, 36]},
+ "ground": {"base": [156, 154, 148], "grass": [96, 126, 70], "square": [178, 174, 166], "town": [160, 154, 146]}}

@@ -1,0 +1,6 @@
+{"fascia": {"bg": [16, 16, 18], "ink": [246, 246, 242], "words": ["JUVENTUS", "FINO ALLA FINE", "JUVENTUS", "ALLIANZ STADIUM"]},
+ "boards": {"bg": [14, 14, 16], "bg2": [244, 244, 240], "ink": [244, 244, 240], "ink2": [14, 14, 16], "words": ["JUVENTUS", "FINO ALLA FINE", "ALLIANZ STADIUM", "JUVENTUS.COM"]},
+ "glass": {"dark": [26, 28, 32], "low": [46, 48, 52], "bar": [180, 180, 178]},
+ "skin": {"fill": [206, 208, 210], "frame": [240, 240, 238], "step": 64, "bar": 20},
+ "truss": {"sheet": [226, 226, 222], "steel": [120, 122, 126]},
+ "ground": {"base": [176, 174, 168], "grass": [96, 126, 70], "square": [196, 194, 188], "town": [160, 154, 146]}}

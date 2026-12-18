@@ -1,0 +1,6 @@
+{"fascia": {"bg": [16, 16, 16], "ink": [246, 246, 246], "words": ["CORINTHIANS", "FIEL TORCIDA", "SPORT CLUB CORINTHIANS PAULISTA", "NEO QUÍMICA ARENA"]},
+ "boards": {"bg": [16, 16, 16], "bg2": [246, 246, 246], "ink": [246, 246, 246], "ink2": [16, 16, 16], "words": ["CORINTHIANS", "FIEL TORCIDA", "NEO QUÍMICA ARENA", "TIMÃO"]},
+ "glass": {"dark": [40, 48, 54], "low": [70, 80, 86], "bar": [226, 226, 224]},
+ "skin": {"fill": [224, 224, 220], "frame": [170, 176, 180], "step": 128, "bar": 4},
+ "truss": {"sheet": [228, 228, 224], "steel": [196, 198, 198]},
+ "ground": {"base": [168, 164, 158], "grass": [100, 124, 70], "square": [196, 190, 180], "town": [170, 160, 150]}}

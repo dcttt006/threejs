@@ -1,0 +1,6 @@
+{"fascia": {"bg": [200, 16, 30], "ink": [250, 250, 250], "words": ["SL BENFICA", "E PLURIBUS UNUM", "BENFICA", "ESTÁDIO DA LUZ"]},
+ "boards": {"bg": [200, 16, 30], "bg2": [250, 250, 250], "ink": [250, 250, 250], "ink2": [200, 16, 30], "words": ["SL BENFICA", "E PLURIBUS UNUM", "ESTÁDIO DA LUZ", "SLBENFICA.PT"]},
+ "glass": {"dark": [30, 26, 28], "low": [60, 50, 52], "bar": [190, 60, 60]},
+ "skin": {"fill": [186, 186, 180], "frame": [190, 40, 44], "step": 128, "bar": 8},
+ "truss": {"sheet": [200, 202, 198], "steel": [196, 36, 40]},
+ "ground": {"base": [160, 156, 150], "grass": [104, 126, 70], "square": [186, 132, 116], "town": [164, 158, 150]}}
